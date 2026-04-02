@@ -1,0 +1,5 @@
+# vscode
+.vscode/
+
+# npm packages
+node_modules/
