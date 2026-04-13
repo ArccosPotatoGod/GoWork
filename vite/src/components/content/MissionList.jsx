@@ -31,18 +31,52 @@ export const reduceMissions = (state, action) => {
 
 export const initialMissions = [];
 
+const STORAGE_KEY = 'todolist-missions';
+
 export function MissionListProvider ({ children }) {
   const [missions, dispatch] = useReducer(reduceMissions, initialMissions);
   const isInitialLoad = useRef(true);
 
+  // 统一的数据加载函数
+  const loadData = async () => {
+    if (window.electronAPI) {
+      const result = await window.electronAPI.loadMissions();
+      if (result.success && result.data.length > 0) {
+        return result.data;
+      }
+    } else {
+      // Web 端使用 localStorage
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if (stored) {
+        try {
+          const data = JSON.parse(stored);
+          if (Array.isArray(data) && data.length > 0) {
+            return data;
+          }
+        } catch (e) {
+          console.error('Failed to parse stored missions:', e);
+        }
+      }
+    }
+    return null;
+  };
+
+  // 统一的数据保存函数
+  const saveData = async (data) => {
+    if (window.electronAPI) {
+      await window.electronAPI.saveMissions(data);
+    } else {
+      // Web 端使用 localStorage
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+  };
+
   // 加载数据
   useEffect(() => {
     const loadMissions = async () => {
-      if (window.electronAPI) {
-        const result = await window.electronAPI.loadMissions();
-        if (result.success && result.data.length > 0) {
-          dispatch({ type: "LOAD", payload: result.data });
-        }
+      const data = await loadData();
+      if (data) {
+        dispatch({ type: "LOAD", payload: data });
       }
     };
     loadMissions();
@@ -54,12 +88,7 @@ export function MissionListProvider ({ children }) {
       isInitialLoad.current = false;
       return;
     }
-    const saveMissions = async () => {
-      if (window.electronAPI) {
-        await window.electronAPI.saveMissions(missions);
-      }
-    };
-    saveMissions();
+    saveData(missions);
   }, [missions]);
 
   return (
