@@ -393,7 +393,7 @@ export default function TimeTable() {
   const { dispatch } = useMissionDispatch();
   const [currentDate, setCurrentDate] = useState(new Date());
   const [showSchedulePanel, setShowSchedulePanel] = useState(false);
-  const [reschedulePreview, setReschedulePreview] = useState<{ date: Date; hour: number; minute: number; top: number } | null>(null);
+  const [reschedulePreview, setReschedulePreview] = useState<{ date: Date; hour: number; minute: number; top: number; cardHeight: number } | null>(null);
 
   const weekDates = useMemo(() => getWeekDates(currentDate), [currentDate]);
   const weekLabel = useMemo(() => getWeekLabel(weekDates), [weekDates]);
@@ -426,6 +426,10 @@ export default function TimeTable() {
   const handleWeekViewDragStart = (e: React.DragEvent, mission: Mission) => {
     e.dataTransfer.setData("missionId", mission.id);
     e.dataTransfer.effectAllowed = "move";
+    // 卡片高度由时长决定，用于预览线偏移（鼠标在卡片中间，需要向下偏移半张卡片）
+    const tp = mission.timeProps as ShortTermTimeProps;
+    const cardHeight = Math.max(tp.expectedDuration || 30, 20);
+    setReschedulePreview((prev) => prev ? { ...prev, cardHeight } : null);
   };
 
   const handleWeekViewDragOver = (e: React.DragEvent, date: Date) => {
@@ -456,7 +460,7 @@ export default function TimeTable() {
       top = hour * 60 + snapped;
     }
 
-    setReschedulePreview({ date, hour: displayHour, minute: displayMinute, top });
+    setReschedulePreview({ date, hour: displayHour, minute: displayMinute, top, cardHeight: 0 });
   };
 
   const handleWeekViewDragLeave = () => {
@@ -581,7 +585,7 @@ export default function TimeTable() {
                       {reschedulePreview && isRescheduleTarget && (
                         <div
                           className="drop-preview"
-                          style={{ top: `${reschedulePreview.top}px` }}
+                          style={{ top: `${reschedulePreview.top + reschedulePreview.cardHeight / 2}px` }}
                         >
                           <span>
                             {String(reschedulePreview.hour).padStart(2, "0")}:
