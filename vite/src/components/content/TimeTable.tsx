@@ -424,19 +424,29 @@ export default function TimeTable() {
 
   // Week view task drag handlers
   const handleWeekViewDragStart = (e: React.DragEvent, mission: Mission) => {
+    const cardEl = e.currentTarget as HTMLDivElement;
+    const cardHeight = cardEl.offsetHeight;
+    const cardWidth = cardEl.offsetWidth;
+
     e.dataTransfer.setData("missionId", mission.id);
     e.dataTransfer.effectAllowed = "move";
-    // 卡片高度由时长决定，用于预览线偏移（鼠标在卡片中间，需要向下偏移半张卡片）
-    const tp = mission.timeProps as ShortTermTimeProps;
-    const cardHeight = Math.max(tp.expectedDuration || 30, 20);
-    setReschedulePreview((prev) => prev ? { ...prev, cardHeight } : null);
+    // 设置拖拽图像，使鼠标在卡片正中间
+    e.dataTransfer.setDragImage(cardEl, cardWidth / 2, cardHeight / 2);
+
+    // 初始化预览线（鼠标在卡片中间，所以预览线要偏移半张卡片）
+    setReschedulePreview({ date: new Date(), hour: 0, minute: 0, top: 0, cardHeight });
   };
 
   const handleWeekViewDragOver = (e: React.DragEvent, date: Date) => {
     e.preventDefault();
     e.dataTransfer.dropEffect = "move";
+
+    const cardHeight = reschedulePreview?.cardHeight || 0;
     const rect = e.currentTarget.getBoundingClientRect();
-    const y = e.clientY - rect.top;
+    // 鼠标在卡片中间，拖拽图像顶部 = 鼠标Y - 半张卡片高度
+    const dragImageTop = e.clientY - cardHeight / 2;
+    // 拖拽图像顶部相对于时间轴的偏移
+    const y = dragImageTop - rect.top;
     const totalMinutes = Math.floor(y);
     const rawMinute = totalMinutes % 60;
     const hour = Math.floor(totalMinutes / 60);
@@ -460,7 +470,7 @@ export default function TimeTable() {
       top = hour * 60 + snapped;
     }
 
-    setReschedulePreview({ date, hour: displayHour, minute: displayMinute, top, cardHeight: 0 });
+    setReschedulePreview((prev) => prev ? { ...prev, date, hour: displayHour, minute: displayMinute, top } : null);
   };
 
   const handleWeekViewDragLeave = () => {
@@ -585,7 +595,7 @@ export default function TimeTable() {
                       {reschedulePreview && isRescheduleTarget && (
                         <div
                           className="drop-preview"
-                          style={{ top: `${reschedulePreview.top + reschedulePreview.cardHeight / 2}px` }}
+                          style={{ top: `${reschedulePreview.top}px` }}
                         >
                           <span>
                             {String(reschedulePreview.hour).padStart(2, "0")}:
