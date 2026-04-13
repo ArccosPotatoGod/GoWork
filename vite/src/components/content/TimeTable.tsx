@@ -9,7 +9,8 @@ const HOURS = Array.from({ length: 24 }, (_, i) => i);
 const formatDate = (date: Date | string | null | undefined): string => {
   if (!date) return "";
   const d = new Date(date);
-  return d.toISOString().split("T")[0];
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 };
 
 const getWeekDates = (startDate: Date): Date[] => {
