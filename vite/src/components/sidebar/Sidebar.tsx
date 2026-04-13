@@ -1,7 +1,19 @@
-import React from "react";
+import { LucideIcon } from "lucide-react";
 import "./Sidebar.css";
 
-export default function Sidebar({ active, onChange, menuItems }) {
+interface MenuItem {
+  id: string;
+  icon: LucideIcon;
+  label: React.ComponentType;
+}
+
+interface SidebarProps {
+  active: string;
+  onChange: (id: string) => void;
+  menuItems: MenuItem[];
+}
+
+export default function Sidebar({ active, onChange, menuItems }: SidebarProps) {
   return (
     <div className="sidebar">
       {menuItems.map((item) => {

@@ -1,18 +1,29 @@
 import { useMemo } from "react";
 import { useMissionList } from "./MissionList";
+import { Mission, ShortTermTimeProps, LongTermTimeProps } from "../../types";
 import { CheckCircle, Clock, AlertCircle, Calendar } from "lucide-react";
 import "./Home.css";
 
-const formatDate = (date) => {
+const formatDate = (date: Date | string | null | undefined): string => {
   if (!date) return "";
   const d = new Date(date);
   return `${d.getMonth() + 1}月${d.getDate()}日`;
 };
 
+interface HomeStats {
+  total: number;
+  completed: number;
+  pending: number;
+  todayShortterm: Mission[];
+  overdue: Mission[];
+  longterm: Mission[];
+  repeating: Mission[];
+}
+
 export default function Home() {
   const { missions } = useMissionList();
 
-  const stats = useMemo(() => {
+  const stats = useMemo((): HomeStats => {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
@@ -20,31 +31,42 @@ export default function Home() {
     const completed = missions.filter((m) => m.completed).length;
     const pending = total - completed;
 
-    const shortterm = missions.filter((m) => m.type === "shortterm" && !m.completed && m.startTimeSet);
+    const shortterm = missions.filter(
+      (m) =>
+        m.type === "shortterm" &&
+        !m.completed &&
+        (m.timeProps as ShortTermTimeProps).startTimeSet
+    );
     const todayShortterm = shortterm.filter((m) => {
-      const expected = new Date(m.timeProps.expectedStartTime);
+      const tp = m.timeProps as ShortTermTimeProps;
+      if (!tp.expectedStartTime) return false;
+      const expected = new Date(tp.expectedStartTime);
       expected.setHours(0, 0, 0, 0);
       return expected.getTime() === today.getTime();
     });
 
     const overdue = shortterm.filter((m) => {
-      const due = new Date(m.timeProps.dueDate);
+      const tp = m.timeProps as ShortTermTimeProps;
+      const due = new Date(tp.dueDate);
       return due < today && !m.completed;
     });
 
     const longterm = missions.filter((m) => m.type === "longterm" && !m.completed);
     const repeating = missions.filter((m) => m.type === "repeating" && !m.completed);
 
-    return { total, completed, pending, todayShortterm, overdue, shortterm, longterm, repeating };
+    return { total, completed, pending, todayShortterm, overdue, longterm, repeating };
   }, [missions]);
 
-  const getLongtermProgress = (mission) => {
+  const getLongtermProgress = (mission: Mission): number => {
+    const tp = mission.timeProps as LongTermTimeProps;
     const now = new Date();
-    const start = new Date(mission.timeProps.startDate);
-    const end = new Date(mission.timeProps.endDate);
+    const start = new Date(tp.startDate);
+    const end = new Date(tp.endDate);
     if (now < start) return 0;
     if (now >= end) return 100;
-    return Math.round(((now - start) / (end - start)) * 100);
+    return Math.round(
+      ((now.getTime() - start.getTime()) / (end.getTime() - start.getTime())) * 100
+    );
   };
 
   return (
@@ -104,7 +126,9 @@ export default function Home() {
               {stats.overdue.slice(0, 5).map((m) => (
                 <div key={m.id} className="task-item overdue">
                   <span className="task-title">{m.title}</span>
-                  <span className="task-due">截止 {formatDate(m.timeProps.dueDate)}</span>
+                  <span className="task-due">
+                    截止 {formatDate((m.timeProps as ShortTermTimeProps).dueDate)}
+                  </span>
                 </div>
               ))}
             </div>
@@ -118,7 +142,9 @@ export default function Home() {
               {stats.todayShortterm.map((m) => (
                 <div key={m.id} className="task-item">
                   <span className="task-title">{m.title}</span>
-                  <span className="task-duration">{m.timeProps.expectedDuration}分钟</span>
+                  <span className="task-duration">
+                    {(m.timeProps as ShortTermTimeProps).expectedDuration}分钟
+                  </span>
                 </div>
               ))}
             </div>
@@ -129,17 +155,23 @@ export default function Home() {
           <div className="home-section longterm-section">
             <h3>长期任务进度</h3>
             <div className="longterm-list">
-              {stats.longterm.slice(0, 5).map((m) => (
-                <div key={m.id} className="longterm-item">
-                  <div className="longterm-header">
-                    <span className="task-title">{m.title}</span>
-                    <span className="progress-text">{getLongtermProgress(m)}%</span>
+              {stats.longterm.slice(0, 5).map((m) => {
+                const progress = getLongtermProgress(m);
+                return (
+                  <div key={m.id} className="longterm-item">
+                    <div className="longterm-header">
+                      <span className="task-title">{m.title}</span>
+                      <span className="progress-text">{progress}%</span>
+                    </div>
+                    <div className="progress-bar">
+                      <div
+                        className="progress-fill"
+                        style={{ width: `${progress}%` }}
+                      />
+                    </div>
                   </div>
-                  <div className="progress-bar">
-                    <div className="progress-fill" style={{ width: `${getLongtermProgress(m)}%` }} />
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         )}

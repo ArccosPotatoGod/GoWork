@@ -1,18 +1,25 @@
 import { useMemo } from "react";
 import { useMissionList } from "./MissionList";
+import { Mission, ShortTermTimeProps } from "../../types";
 import { User, CheckCircle, Clock, Target, TrendingUp } from "lucide-react";
 import "./Profile.css";
 
-const formatDate = (date) => {
-  if (!date) return "-";
-  const d = new Date(date);
-  return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`;
-};
+interface ProfileStats {
+  total: number;
+  completed: number;
+  pending: number;
+  completionRate: number;
+  shortterm: Mission[];
+  longterm: Mission[];
+  repeating: Mission[];
+  totalDuration: number;
+  classes: string[];
+}
 
 export default function Profile() {
   const { missions } = useMissionList();
 
-  const stats = useMemo(() => {
+  const stats = useMemo((): ProfileStats => {
     const total = missions.length;
     const completed = missions.filter((m) => m.completed).length;
     const pending = total - completed;
@@ -22,13 +29,9 @@ export default function Profile() {
     const longterm = missions.filter((m) => m.type === "longterm");
     const repeating = missions.filter((m) => m.type === "repeating");
 
-    const completedShortterm = shortterm.filter((m) => m.completed).length;
-    const completedLongterm = longterm.filter((m) => m.completed).length;
-    const completedRepeating = repeating.filter((m) => m.completed).length;
-
     const totalDuration = missions
       .filter((m) => m.type === "shortterm" && m.completed)
-      .reduce((sum, m) => sum + (m.timeProps.expectedDuration || 0), 0);
+      .reduce((sum, m) => sum + ((m.timeProps as ShortTermTimeProps).expectedDuration || 0), 0);
 
     const classes = [...new Set(missions.map((m) => m.class))];
 
@@ -40,9 +43,6 @@ export default function Profile() {
       shortterm,
       longterm,
       repeating,
-      completedShortterm,
-      completedLongterm,
-      completedRepeating,
       totalDuration,
       classes,
     };
@@ -144,7 +144,10 @@ export default function Profile() {
             stats.classes.map((cls) => {
               const classMissions = missions.filter((m) => m.class === cls);
               const completed = classMissions.filter((m) => m.completed).length;
-              const rate = classMissions.length > 0 ? Math.round((completed / classMissions.length) * 100) : 0;
+              const rate =
+                classMissions.length > 0
+                  ? Math.round((completed / classMissions.length) * 100)
+                  : 0;
               return (
                 <div key={cls} className="category-item">
                   <div className="category-info">

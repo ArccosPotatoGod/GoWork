@@ -1,11 +1,13 @@
 import { useState } from "react";
-import { Settings, Download, Upload, Trash2, Info } from "lucide-react";
+import { Settings as SettingsIcon, Download, Upload, Trash2, Info } from "lucide-react";
+import { useMissionList } from "./MissionList";
 import "./Settings.css";
 
 export default function SettingsPage() {
+  const { missions } = useMissionList();
   const [message, setMessage] = useState("");
 
-  const showMessage = (msg) => {
+  const showMessage = (msg: string) => {
     setMessage(msg);
     setTimeout(() => setMessage(""), 3000);
   };
@@ -27,7 +29,17 @@ export default function SettingsPage() {
           showMessage("导出成功");
         }
       } else {
-        showMessage("仅支持 Electron 桌面应用");
+        // Web fallback - export from current state
+        const blob = new Blob([JSON.stringify(missions, null, 2)], {
+          type: "application/json",
+        });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `missions-backup-${new Date().toISOString().split("T")[0]}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showMessage("导出成功");
       }
     } catch (err) {
       showMessage("导出失败");
@@ -38,8 +50,9 @@ export default function SettingsPage() {
     const input = document.createElement("input");
     input.type = "file";
     input.accept = ".json";
-    input.onchange = async (e) => {
-      const file = e.target.files[0];
+    input.onchange = async (e: Event) => {
+      const target = e.target as HTMLInputElement;
+      const file = target.files?.[0];
       if (!file) return;
 
       try {
@@ -48,14 +61,14 @@ export default function SettingsPage() {
         if (Array.isArray(data)) {
           if (window.electronAPI) {
             await window.electronAPI.saveMissions(data);
-            showMessage("导入成功，请刷新页面");
           } else {
-            showMessage("仅支持 Electron 桌面应用");
+            localStorage.setItem("todolist-missions", JSON.stringify(data));
           }
+          showMessage("导入成功，请刷新页面");
         } else {
           showMessage("文件格式不正确");
         }
-      } catch (err) {
+      } catch {
         showMessage("导入失败");
       }
     };
@@ -66,17 +79,17 @@ export default function SettingsPage() {
     if (window.confirm("确定要清空所有任务吗？此操作不可恢复。")) {
       if (window.electronAPI) {
         window.electronAPI.saveMissions([]);
-        showMessage("已清空，请刷新页面");
       } else {
-        showMessage("仅支持 Electron 桌面应用");
+        localStorage.setItem("todolist-missions", JSON.stringify([]));
       }
+      showMessage("已清空，请刷新页面");
     }
   };
 
   return (
     <div className="settings-container">
       <div className="settings-header">
-        <Settings size={28} />
+        <SettingsIcon size={28} />
         <h1>设置</h1>
       </div>
 
