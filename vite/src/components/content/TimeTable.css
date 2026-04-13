@@ -203,6 +203,19 @@
   border-bottom: 1px solid #f1f5f9;
 }
 
+.half-hour-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background-color: #f1f5f9;
+  pointer-events: none;
+}
+
+.day-column.drop-target {
+  background-color: #eff6ff;
+}
+
 /* Task Block */
 .task-block {
   position: absolute;

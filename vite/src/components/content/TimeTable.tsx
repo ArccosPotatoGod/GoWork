@@ -390,8 +390,10 @@ const SchedulePanel = ({ isOpen, onClose }: SchedulePanelProps) => {
 // 主组件
 export default function TimeTable() {
   const { missions } = useMissionList();
+  const { dispatch } = useMissionDispatch();
   const [currentDate, setCurrentDate] = useState(new Date());
   const [showSchedulePanel, setShowSchedulePanel] = useState(false);
+  const [reschedulePreview, setReschedulePreview] = useState<{ date: Date; hour: number; minute: number; top: number } | null>(null);
 
   const weekDates = useMemo(() => getWeekDates(currentDate), [currentDate]);
   const weekLabel = useMemo(() => getWeekLabel(weekDates), [weekDates]);
@@ -403,11 +405,6 @@ export default function TimeTable() {
 
   const longtermMissions = useMemo(
     () => missions.filter((m) => m.type === "longterm" && !m.completed),
-    [missions]
-  );
-
-  const unscheduledCount = useMemo(
-    () => missions.filter((m) => m.type === "shortterm" && !m.completed && !(m.timeProps as ShortTermTimeProps).startTimeSet).length,
     [missions]
   );
 
@@ -424,6 +421,91 @@ export default function TimeTable() {
   };
 
   const goToToday = () => setCurrentDate(new Date());
+
+  // Week view task drag handlers
+  const handleWeekViewDragStart = (e: React.DragEvent, mission: Mission) => {
+    e.dataTransfer.setData("missionId", mission.id);
+    e.dataTransfer.effectAllowed = "move";
+  };
+
+  const handleWeekViewDragOver = (e: React.DragEvent, date: Date) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "move";
+    const rect = e.currentTarget.getBoundingClientRect();
+    const y = e.clientY - rect.top;
+    const totalMinutes = Math.floor(y);
+    const rawMinute = totalMinutes % 60;
+    const hour = Math.floor(totalMinutes / 60);
+    const snapped = snapToHalfHour(rawMinute);
+
+    let displayMinute: number;
+    let displayHour: number;
+    let top: number;
+
+    if (snapped === -1) {
+      displayMinute = rawMinute;
+      displayHour = hour;
+      top = totalMinutes;
+    } else if (snapped === 60) {
+      displayMinute = 0;
+      displayHour = hour + 1;
+      top = (hour + 1) * 60;
+    } else {
+      displayMinute = snapped;
+      displayHour = hour;
+      top = hour * 60 + snapped;
+    }
+
+    setReschedulePreview({ date, hour: displayHour, minute: displayMinute, top });
+  };
+
+  const handleWeekViewDragLeave = () => {
+    setReschedulePreview(null);
+  };
+
+  const handleWeekViewDrop = (e: React.DragEvent, date: Date) => {
+    e.preventDefault();
+    const missionId = e.dataTransfer.getData("missionId");
+    if (!missionId) return;
+
+    const mission = missions.find((m) => m.id === missionId);
+    if (!mission) return;
+
+    const rect = e.currentTarget.getBoundingClientRect();
+    const y = e.clientY - rect.top;
+    const totalMinutes = Math.floor(y);
+    const rawMinute = totalMinutes % 60;
+    const hour = Math.floor(totalMinutes / 60);
+    const snapped = snapToHalfHour(rawMinute);
+
+    let minute = rawMinute;
+    let finalHour = hour;
+    if (snapped !== -1) {
+      if (snapped === 60) {
+        minute = 0;
+        finalHour = hour + 1;
+      } else {
+        minute = snapped;
+      }
+    }
+
+    const dropTime = new Date(date.getFullYear(), date.getMonth(), date.getDate(), finalHour, minute, 0, 0);
+    const tp = mission.timeProps as ShortTermTimeProps;
+
+    dispatch({
+      type: "UPDATE",
+      payload: {
+        ...mission,
+        timeProps: {
+          ...tp,
+          expectedStartTime: dropTime,
+          startTimeSet: true,
+        },
+      },
+    });
+
+    setReschedulePreview(null);
+  };
 
   const getTasksForDay = (date: Date) => {
     return shorttermMissions.filter((m) =>
@@ -450,8 +532,15 @@ export default function TimeTable() {
             <div className="days-columns">
               {weekDates.map((date) => {
                 const dayTasks = getTasksForDay(date);
+                const isRescheduleTarget = reschedulePreview !== null;
                 return (
-                  <div key={getDateKey(date)} className={`day-column ${isToday(date) ? "today" : ""}`}>
+                  <div
+                    key={getDateKey(date)}
+                    className={`day-column ${isToday(date) ? "today" : ""} ${isRescheduleTarget ? "drop-target" : ""}`}
+                    onDragOver={(e) => handleWeekViewDragOver(e, date)}
+                    onDragLeave={handleWeekViewDragLeave}
+                    onDrop={(e) => handleWeekViewDrop(e, date)}
+                  >
                     <div className="day-header">
                       <span className="day-name">{getDayName(date)}</span>
                       <span className={`day-number ${isToday(date) ? "today" : ""}`}>
@@ -462,19 +551,42 @@ export default function TimeTable() {
                       {HOURS.map((hour) => (
                         <div key={hour} className="hour-cell" />
                       ))}
+                      {/* 30分钟分割线 */}
+                      {HOURS.map((hour) => (
+                        <div
+                          key={`half-${hour}`}
+                          className="half-hour-line"
+                          style={{ top: `${hour * 60 + 30}px` }}
+                        />
+                      ))}
                       {dayTasks.map((mission) => (
                         <div
                           key={mission.id}
                           className="task-block shortterm"
                           style={getTaskStyle(mission)}
+                          draggable
+                          onDragStart={(e) => handleWeekViewDragStart(e, mission)}
                           title={`${mission.title} (${(mission.timeProps as ShortTermTimeProps).expectedDuration}分钟)`}
                         >
+                          <GripVertical size={12} className="drag-handle" />
                           <span className="task-block-title">{mission.title}</span>
                           <span className="task-block-time">
                             {(mission.timeProps as ShortTermTimeProps).expectedDuration}分钟
                           </span>
                         </div>
                       ))}
+                      {/* 重排预览 */}
+                      {reschedulePreview && isRescheduleTarget && (
+                        <div
+                          className="drop-preview"
+                          style={{ top: `${reschedulePreview.top}px` }}
+                        >
+                          <span>
+                            {String(reschedulePreview.hour).padStart(2, "0")}:
+                            {String(reschedulePreview.minute).padStart(2, "0")}
+                          </span>
+                        </div>
+                      )}
                     </div>
                   </div>
                 );
@@ -539,12 +651,10 @@ export default function TimeTable() {
         </div>
         <div className="nav-right">
           <button className="nav-btn view-btn active">周视图</button>
-          {unscheduledCount > 0 && (
-            <button className="nav-btn schedule-btn" onClick={() => setShowSchedulePanel(true)}>
-              <Clock size={16} />
-              排程 ({unscheduledCount})
-            </button>
-          )}
+          <button className="nav-btn schedule-btn" onClick={() => setShowSchedulePanel(true)}>
+            <Clock size={16} />
+            排程
+          </button>
         </div>
       </div>
 
