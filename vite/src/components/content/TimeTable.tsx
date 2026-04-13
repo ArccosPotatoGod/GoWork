@@ -396,6 +396,45 @@ export default function TimeTable() {
   const [reschedulePreview, setReschedulePreview] = useState<{ date: Date; hour: number; minute: number; top: number; cardHeight: number } | null>(null);
   const [draggingCard, setDraggingCard] = useState<{ mission: Mission; cardEl: HTMLDivElement; x: number; y: number; cardWidth: number; cardHeight: number } | null>(null);
 
+  // 根据鼠标坐标计算预览线位置
+  const calcPreview = (clientX: number, clientY: number, cardHeight: number) => {
+    const target = document.elementFromPoint(clientX, clientY);
+    const timeline = target?.closest(".day-timeline");
+    if (!timeline) return null;
+
+    const rect = timeline.getBoundingClientRect();
+    const dragImageTop = clientY - cardHeight / 2;
+    const y = dragImageTop - rect.top;
+    const totalMinutes = Math.floor(y);
+    const rawMinute = totalMinutes % 60;
+    const hour = Math.floor(totalMinutes / 60);
+    const snapped = snapToHalfHour(rawMinute);
+
+    let displayMinute: number;
+    let displayHour: number;
+    let top: number;
+
+    if (snapped === -1) {
+      displayMinute = rawMinute;
+      displayHour = hour;
+      top = totalMinutes;
+    } else if (snapped === 60) {
+      displayMinute = 0;
+      displayHour = hour + 1;
+      top = (hour + 1) * 60;
+    } else {
+      displayMinute = snapped;
+      displayHour = hour;
+      top = hour * 60 + snapped;
+    }
+
+    const dayColumn = timeline.closest(".day-column");
+    const dateAttr = dayColumn?.getAttribute("data-date");
+    const date = dateAttr ? new Date(dateAttr) : new Date();
+
+    return { date, hour: displayHour, minute: displayMinute, top, cardHeight };
+  };
+
   // 全局指针事件处理拖拽
   useEffect(() => {
     const handlePointerMove = (e: PointerEvent) => {
@@ -404,43 +443,8 @@ export default function TimeTable() {
       setDraggingCard((prev) => prev ? { ...prev, x: e.clientX, y: e.clientY } : null);
 
       // 计算并更新预览线
-      const target = document.elementFromPoint(e.clientX, e.clientY);
-      const timeline = target?.closest(".day-timeline");
-      if (timeline) {
-        const rect = timeline.getBoundingClientRect();
-        const dragImageTop = e.clientY - draggingCard.cardHeight / 2;
-        const y = dragImageTop - rect.top;
-        const totalMinutes = Math.floor(y);
-        const rawMinute = totalMinutes % 60;
-        const hour = Math.floor(totalMinutes / 60);
-        const snapped = snapToHalfHour(rawMinute);
-
-        let displayMinute: number;
-        let displayHour: number;
-        let top: number;
-
-        if (snapped === -1) {
-          displayMinute = rawMinute;
-          displayHour = hour;
-          top = totalMinutes;
-        } else if (snapped === 60) {
-          displayMinute = 0;
-          displayHour = hour + 1;
-          top = (hour + 1) * 60;
-        } else {
-          displayMinute = snapped;
-          displayHour = hour;
-          top = hour * 60 + snapped;
-        }
-
-        const dayColumn = timeline.closest(".day-column");
-        const dateAttr = dayColumn?.getAttribute("data-date");
-        const date = dateAttr ? new Date(dateAttr) : new Date();
-
-        setReschedulePreview({ date, hour: displayHour, minute: displayMinute, top, cardHeight: draggingCard.cardHeight });
-      } else {
-        setReschedulePreview(null);
-      }
+      const preview = calcPreview(e.clientX, e.clientY, draggingCard.cardHeight);
+      setReschedulePreview(preview);
     };
 
     const handlePointerUp = (e: PointerEvent) => {
@@ -540,7 +544,7 @@ export default function TimeTable() {
     const cardHeight = rect.height;
 
     setDraggingCard({ mission, cardEl, x: e.clientX, y: e.clientY, cardWidth, cardHeight });
-    setReschedulePreview({ date: new Date(), hour: 0, minute: 0, top: 0, cardHeight });
+    setReschedulePreview(calcPreview(e.clientX, e.clientY, cardHeight));
   };
 
   const getTasksForDay = (date: Date) => {
