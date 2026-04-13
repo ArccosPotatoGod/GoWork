@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useMissionList, useMissionDispatch } from './MissionList';
 import './Missions.css';
-import { Plus, Trash2, Check, ChevronDown, ChevronUp, X } from 'lucide-react';
+import { Plus, Trash2, Check, ChevronDown, ChevronUp, X, Clock } from 'lucide-react';
 
 const generateId = () => {
   if (typeof crypto !== 'undefined' && crypto.randomUUID) return crypto.randomUUID();
@@ -26,6 +26,11 @@ const parseDate = (dateStr) => {
   return new Date(dateStr);
 };
 
+// 判断短期任务是否已排时间
+const isScheduled = (mission) => {
+  return mission.type === 'shortterm' && mission.startTimeSet === true;
+};
+
 // 任务卡片
 const TaskCard = ({ mission, onToggle, onDelete }) => {
   const [expanded, setExpanded] = useState(false);
@@ -38,13 +43,16 @@ const TaskCard = ({ mission, onToggle, onDelete }) => {
     else if (field === 'class') updated.class = value;
     else if (field === 'type') {
       let newTimeProps;
-      if (value === 'shortterm') newTimeProps = { dueDate: new Date(), expectedStartTime: new Date(), expectedDuration: 60 };
+      if (value === 'shortterm') newTimeProps = { dueDate: new Date(), expectedDuration: 60 };
       else if (value === 'longterm') newTimeProps = { startDate: new Date(), endDate: new Date() };
       else newTimeProps = { repeatInterval: 'weekly', nextDueDate: new Date() };
-      updated = { ...updated, type: value, timeProps: newTimeProps };
+      updated = { ...updated, type: value, timeProps: newTimeProps, startTimeSet: value === 'shortterm' ? false : undefined };
     } else if (field.startsWith('timeProps.')) {
       const key = field.split('.')[1];
       updated.timeProps = { ...updated.timeProps, [key]: parseDate(value) };
+      if (field === 'timeProps.expectedStartTime') {
+        updated.startTimeSet = true;
+      }
     } else return;
     dispatch({ type: 'UPDATE', payload: updated });
   };
@@ -62,6 +70,9 @@ const TaskCard = ({ mission, onToggle, onDelete }) => {
         </button>
         <span className="task-title">{mission.title}</span>
         {renderTypeBadge()}
+        {mission.type === 'shortterm' && !isScheduled(mission) && (
+          <span className="unscheduled-badge"><Clock size={14} /></span>
+        )}
         <span className="expand-icon">{expanded ? <ChevronUp size={18} /> : <ChevronDown size={18} />}</span>
       </div>
 
@@ -109,7 +120,7 @@ const TaskCard = ({ mission, onToggle, onDelete }) => {
                 <input
                   type="datetime-local"
                   className="meta-input datetime"
-                  value={formatDateTime(mission.timeProps.expectedStartTime)}
+                  value={mission.timeProps.expectedStartTime ? formatDateTime(mission.timeProps.expectedStartTime) : ''}
                   onChange={(e) => updateField('timeProps.expectedStartTime', e.target.value)}
                   onClick={(e) => e.stopPropagation()}
                 />
@@ -200,7 +211,6 @@ const AddModal = ({ isOpen, onClose, onAdd, defaultClass }) => {
     class: defaultClass || '',
     type: 'shortterm',
     dueDate: formatDate(new Date()),
-    expectedStartTime: formatDateTime(new Date()),
     expectedDuration: 60,
   });
 
@@ -214,7 +224,6 @@ const AddModal = ({ isOpen, onClose, onAdd, defaultClass }) => {
     const now = new Date();
     let timeProps = {
       dueDate: parseDate(form.dueDate),
-      expectedStartTime: parseDate(form.expectedStartTime),
       expectedDuration: parseInt(form.expectedDuration, 10),
     };
 
@@ -229,11 +238,12 @@ const AddModal = ({ isOpen, onClose, onAdd, defaultClass }) => {
       timeProps,
       subTasks: [],
       completed: false,
+      startTimeSet: form.type === 'shortterm' ? false : undefined,
     };
 
     onAdd(newMission);
     onClose();
-    setForm({ title: '', class: form.class, type: 'shortterm', dueDate: formatDate(new Date()), expectedStartTime: formatDateTime(new Date()), expectedDuration: 60 });
+    setForm({ title: '', class: form.class, type: 'shortterm', dueDate: formatDate(new Date()), expectedDuration: 60 });
   };
 
   return (
@@ -274,16 +284,10 @@ const AddModal = ({ isOpen, onClose, onAdd, defaultClass }) => {
             <input type="date" value={form.dueDate} onChange={(e) => setForm({ ...form, dueDate: e.target.value })} />
           </div>
           {form.type === 'shortterm' && (
-            <>
-              <div className="form-group">
-                <label>预期开始时间</label>
-                <input type="datetime-local" value={form.expectedStartTime} onChange={(e) => setForm({ ...form, expectedStartTime: e.target.value })} />
-              </div>
-              <div className="form-group">
-                <label>预计耗时（分钟）</label>
-                <input type="number" value={form.expectedDuration} onChange={(e) => setForm({ ...form, expectedDuration: e.target.value })} min="1" />
-              </div>
-            </>
+            <div className="form-group">
+              <label>预计耗时（分钟）</label>
+              <input type="number" value={form.expectedDuration} onChange={(e) => setForm({ ...form, expectedDuration: e.target.value })} min="1" />
+            </div>
           )}
           <div className="modal-footer">
             <button type="button" className="cancel-btn" onClick={onClose}>取消</button>
@@ -331,9 +335,10 @@ export default function Missions() {
       description: null,
       createdDate: now,
       type: 'shortterm',
-      timeProps: { dueDate: now, expectedStartTime: now, expectedDuration: 60 },
+      timeProps: { dueDate: now, expectedDuration: 60 },
       subTasks: [],
       completed: false,
+      startTimeSet: false,
     });
     setQuickTitle('');
   };

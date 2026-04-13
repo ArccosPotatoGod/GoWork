@@ -20,7 +20,7 @@ export default function Home() {
     const completed = missions.filter((m) => m.completed).length;
     const pending = total - completed;
 
-    const shortterm = missions.filter((m) => m.type === "shortterm" && !m.completed);
+    const shortterm = missions.filter((m) => m.type === "shortterm" && !m.completed && m.startTimeSet);
     const todayShortterm = shortterm.filter((m) => {
       const expected = new Date(m.timeProps.expectedStartTime);
       expected.setHours(0, 0, 0, 0);

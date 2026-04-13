@@ -290,6 +290,13 @@
   color: #065f46;
 }
 
+.unscheduled-badge {
+  display: inline-flex;
+  align-items: center;
+  color: #f59e0b;
+  margin-left: 4px;
+}
+
 .expand-icon {
   color: #9ca3af;
 }
