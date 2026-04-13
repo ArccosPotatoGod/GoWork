@@ -532,14 +532,11 @@ export default function TimeTable() {
             <div className="days-columns">
               {weekDates.map((date) => {
                 const dayTasks = getTasksForDay(date);
-                const isRescheduleTarget = reschedulePreview !== null;
+                const isRescheduleTarget = reschedulePreview !== null && getDateKey(reschedulePreview.date) === getDateKey(date);
                 return (
                   <div
                     key={getDateKey(date)}
                     className={`day-column ${isToday(date) ? "today" : ""} ${isRescheduleTarget ? "drop-target" : ""}`}
-                    onDragOver={(e) => handleWeekViewDragOver(e, date)}
-                    onDragLeave={handleWeekViewDragLeave}
-                    onDrop={(e) => handleWeekViewDrop(e, date)}
                   >
                     <div className="day-header">
                       <span className="day-name">{getDayName(date)}</span>
@@ -547,7 +544,12 @@ export default function TimeTable() {
                         {date.getDate()}
                       </span>
                     </div>
-                    <div className="day-timeline">
+                    <div
+                      className="day-timeline"
+                      onDragOver={(e) => handleWeekViewDragOver(e, date)}
+                      onDragLeave={handleWeekViewDragLeave}
+                      onDrop={(e) => handleWeekViewDrop(e, date)}
+                    >
                       {HOURS.map((hour) => (
                         <div key={hour} className="hour-cell" />
                       ))}
