@@ -381,6 +381,7 @@ export default function TimeTable() {
           </div>
         </div>
 
+        {/* 右侧下方：长期任务 */}
         <div className="longterm-section">
           <div className="section-header">
             <h3>长期任务</h3>
