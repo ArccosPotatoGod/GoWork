@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect } from "react";
 import { useMissionList, useMissionDispatch } from "./MissionList";
 import { Mission, ShortTermTimeProps, LongTermTimeProps } from "../../types";
-import { ChevronLeft, ChevronRight, Calendar, Clock, X, GripVertical } from "lucide-react";
+import { ChevronLeft, ChevronRight, Calendar, Clock, GripVertical } from "lucide-react";
 import "./TimeTable.css";
 
 const HOURS = Array.from({ length: 24 }, (_, i) => i);
@@ -90,18 +90,15 @@ const getLongtermProgress = (mission: Mission): number => {
 };
 
 // 未排时间的任务卡片（可拖拽）
-interface DraggableTaskProps {
-  mission: Mission;
-}
-
-const DraggableTask = ({ mission }: DraggableTaskProps) => {
-  const handleDragStart = (e: React.DragEvent) => {
-    e.dataTransfer.setData("missionId", mission.id);
-    e.dataTransfer.effectAllowed = "move";
-  };
-
+const UnscheduledTask = ({ mission, onPointerDown }: { mission: Mission; onPointerDown: (e: React.PointerEvent, mission: Mission, cardEl: HTMLDivElement) => void }) => {
   return (
-    <div className="draggable-task" draggable onDragStart={handleDragStart}>
+    <div
+      className="draggable-task"
+      onPointerDown={(e) => {
+        const cardEl = e.currentTarget as HTMLDivElement;
+        onPointerDown(e, mission, cardEl);
+      }}
+    >
       <GripVertical size={14} className="drag-handle" />
       <div className="task-info">
         <span className="task-name">{mission.title}</span>
@@ -113,286 +110,11 @@ const DraggableTask = ({ mission }: DraggableTaskProps) => {
   );
 };
 
-interface DropPreview {
-  date: string;
-  hour: number;
-  minute: number;
-  top: number;
-}
-
-// 排程面板
-interface SchedulePanelProps {
-  isOpen: boolean;
-  onClose: () => void;
-}
-
-const SchedulePanel = ({ isOpen, onClose }: SchedulePanelProps) => {
-  const { missions } = useMissionList();
-  const { dispatch } = useMissionDispatch();
-  const [currentDate, setCurrentDate] = useState(new Date());
-  const [dropTarget, setDropTarget] = useState<string | null>(null);
-  const [dropPreview, setDropPreview] = useState<DropPreview | null>(null);
-
-  const weekDates = useMemo(() => getWeekDates(currentDate), [currentDate]);
-  const weekLabel = useMemo(() => getWeekLabel(weekDates), [weekDates]);
-
-  // 未排时间的短期任务
-  const unscheduledTasks = useMemo(
-    () => missions.filter((m) => m.type === "shortterm" && !m.completed && !(m.timeProps as ShortTermTimeProps).startTimeSet),
-    [missions]
-  );
-
-  // 已排时间的短期任务
-  const scheduledTasks = useMemo(
-    () => missions.filter((m) => m.type === "shortterm" && !m.completed && (m.timeProps as ShortTermTimeProps).startTimeSet),
-    [missions]
-  );
-
-  const goToPrevWeek = () => {
-    const newDate = new Date(currentDate);
-    newDate.setDate(newDate.getDate() - 7);
-    setCurrentDate(newDate);
-  };
-
-  const goToNextWeek = () => {
-    const newDate = new Date(currentDate);
-    newDate.setDate(newDate.getDate() + 7);
-    setCurrentDate(newDate);
-  };
-
-  const goToToday = () => setCurrentDate(new Date());
-
-  // 获取某天的已排任务
-  const getTasksForDay = (date: Date) => {
-    return scheduledTasks.filter((m) => isSameDay((m.timeProps as ShortTermTimeProps).expectedStartTime, date));
-  };
-
-  // 处理拖拽进入
-  const handleDragOver = (e: React.DragEvent, date: Date) => {
-    e.preventDefault();
-    e.dataTransfer.dropEffect = "move";
-    setDropTarget(getDateKey(date));
-  };
-
-  const handleDragLeave = () => {
-    setDropTarget(null);
-    setDropPreview(null);
-  };
-
-  // 计算放置位置的时间
-  const calculateDropTime = (e: React.DragEvent, date: Date): Date => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const y = e.clientY - rect.top;
-    const totalMinutes = Math.floor(y);
-
-    let hour = Math.floor(totalMinutes / 60);
-    let minute = totalMinutes % 60;
-
-    // 30分钟吸附
-    const snapped = snapToHalfHour(minute);
-    if (snapped !== -1) {
-      if (snapped === 60) {
-        hour += 1;
-        minute = 0;
-      } else {
-        minute = snapped;
-      }
-    }
-
-    // 创建新的日期对象，保留原日期的年月日
-    const dropDate = new Date(date.getFullYear(), date.getMonth(), date.getDate(), hour, minute, 0, 0);
-    return dropDate;
-  };
-
-  // 处理放置
-  const handleDrop = (e: React.DragEvent, date: Date) => {
-    e.preventDefault();
-    e.stopPropagation();
-
-    const missionId = e.dataTransfer.getData("missionId");
-    if (!missionId) return;
-
-    const mission = missions.find((m) => m.id === missionId);
-    if (!mission) return;
-
-    const dropTime = calculateDropTime(e, date);
-    const tp = mission.timeProps as ShortTermTimeProps;
-
-    dispatch({
-      type: "UPDATE",
-      payload: {
-        ...mission,
-        timeProps: {
-          ...tp,
-          expectedStartTime: dropTime,
-          startTimeSet: true,
-        },
-      },
-    });
-
-    setDropTarget(null);
-    setDropPreview(null);
-  };
-
-  // 鼠标移动时更新预览
-  const handleMouseMove = (e: React.MouseEvent, date: Date) => {
-    if (!dropTarget) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const y = e.clientY - rect.top;
-    const totalMinutes = Math.floor(y);
-    const rawMinute = totalMinutes % 60;
-    const hour = Math.floor(totalMinutes / 60);
-    const snapped = snapToHalfHour(rawMinute);
-
-    let displayMinute: number;
-    let displayHour: number;
-    let top: number;
-
-    if (snapped === -1) {
-      displayMinute = rawMinute;
-      displayHour = hour;
-      top = totalMinutes;
-    } else if (snapped === 60) {
-      displayMinute = 0;
-      displayHour = hour + 1;
-      top = (hour + 1) * 60;
-    } else {
-      displayMinute = snapped;
-      displayHour = hour;
-      top = hour * 60 + snapped;
-    }
-
-    setDropPreview({
-      date: getDateKey(date),
-      hour: displayHour,
-      minute: displayMinute,
-      top: top,
-    });
-  };
-
-  if (!isOpen) return null;
-
-  return (
-    <div className="schedule-panel-overlay" onClick={onClose}>
-      <div className="schedule-panel" onClick={(e) => e.stopPropagation()}>
-        <div className="panel-header">
-          <h2>排程</h2>
-          <button className="close-btn" onClick={onClose}>
-            <X size={20} />
-          </button>
-        </div>
-
-        <div className="panel-content">
-          {/* 左侧：未排任务列表 */}
-          <div className="unscheduled-list">
-            <div className="list-header">
-              <Clock size={16} />
-              <span>待排任务</span>
-              <span className="count">{unscheduledTasks.length}</span>
-            </div>
-            <div className="list-body">
-              {unscheduledTasks.length === 0 ? (
-                <div className="empty">暂无待排任务</div>
-              ) : (
-                unscheduledTasks.map((m) => <DraggableTask key={m.id} mission={m} />)
-              )}
-            </div>
-          </div>
-
-          {/* 右侧：周视图 */}
-          <div className="panel-week-view">
-            <div className="week-nav">
-              <button className="nav-btn" onClick={goToPrevWeek}>
-                <ChevronLeft size={18} />
-              </button>
-              <span className="week-label">{weekLabel}</span>
-              <button className="nav-btn" onClick={goToNextWeek}>
-                <ChevronRight size={18} />
-              </button>
-              <button className="today-btn" onClick={goToToday}>
-                今天
-              </button>
-            </div>
-
-            <div className="week-grid">
-              <div className="time-axis">
-                {HOURS.map((hour) => (
-                  <div key={hour} className="time-label">
-                    {hour}:00
-                  </div>
-                ))}
-              </div>
-              {weekDates.map((date) => {
-                const dayTasks = getTasksForDay(date);
-                const isDropTarget = dropTarget === getDateKey(date);
-                return (
-                  <div
-                    key={getDateKey(date)}
-                    className={`day-column ${isToday(date) ? "today" : ""} ${isDropTarget ? "drop-target" : ""}`}
-                    onDragOver={(e) => handleDragOver(e, date)}
-                    onDragLeave={handleDragLeave}
-                    onDrop={(e) => handleDrop(e, date)}
-                    onMouseMove={(e) => handleMouseMove(e, date)}
-                    onMouseUp={() => {
-                      setDropTarget(null);
-                      setDropPreview(null);
-                    }}
-                  >
-                    <div className="day-header">
-                      <span className="day-name">{getDayName(date)}</span>
-                      <span className={`day-number ${isToday(date) ? "today" : ""}`}>
-                        {date.getDate()}
-                      </span>
-                    </div>
-                    <div className="day-timeline">
-                      {HOURS.map((hour) => (
-                        <div key={hour} className="hour-cell" />
-                      ))}
-                      {/* 30分钟分割线 */}
-                      {HOURS.map((hour) => (
-                        <div
-                          key={`half-${hour}`}
-                          className="half-hour-line"
-                          style={{ top: `${hour * 60 + 30}px` }}
-                        />
-                      ))}
-                      {dayTasks.map((mission) => (
-                        <div
-                          key={mission.id}
-                          className="task-block shortterm"
-                          style={getTaskStyle(mission)}
-                          title={`${mission.title} (${(mission.timeProps as ShortTermTimeProps).expectedDuration}分钟)`}
-                        >
-                          <span className="task-block-title">{mission.title}</span>
-                        </div>
-                      ))}
-                      {/* 放置预览 */}
-                      {dropPreview && isDropTarget && (
-                        <div className="drop-preview" style={{ top: `${dropPreview.top}px` }}>
-                          <span>
-                            {String(dropPreview.hour).padStart(2, "0")}:
-                            {String(dropPreview.minute).padStart(2, "0")}
-                          </span>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-};
-
 // 主组件
 export default function TimeTable() {
   const { missions } = useMissionList();
   const { dispatch } = useMissionDispatch();
   const [currentDate, setCurrentDate] = useState(new Date());
-  const [showSchedulePanel, setShowSchedulePanel] = useState(false);
   const [reschedulePreview, setReschedulePreview] = useState<{ date: Date; hour: number; minute: number; top: number; cardHeight: number } | null>(null);
   const [draggingCard, setDraggingCard] = useState<{ mission: Mission; cardEl: HTMLDivElement; x: number; y: number; cardWidth: number; cardHeight: number } | null>(null);
 
@@ -519,6 +241,11 @@ export default function TimeTable() {
     [missions]
   );
 
+  const unscheduledTasks = useMemo(
+    () => missions.filter((m) => m.type === "shortterm" && !m.completed && !(m.timeProps as ShortTermTimeProps).startTimeSet),
+    [missions]
+  );
+
   const goToPrevWeek = () => {
     const newDate = new Date(currentDate);
     newDate.setDate(newDate.getDate() - 7);
@@ -556,6 +283,25 @@ export default function TimeTable() {
   const renderWeekView = () => {
     return (
       <div className="week-view">
+        {/* 左侧：未排任务列表 */}
+        <div className="unscheduled-list">
+          <div className="list-header">
+            <Clock size={16} />
+            <span>待排任务</span>
+            <span className="count">{unscheduledTasks.length}</span>
+          </div>
+          <div className="list-body">
+            {unscheduledTasks.length === 0 ? (
+              <div className="empty">暂无待排任务</div>
+            ) : (
+              unscheduledTasks.map((m) => (
+                <UnscheduledTask key={m.id} mission={m} onPointerDown={handlePointerDown} />
+              ))
+            )}
+          </div>
+        </div>
+
+        {/* 右侧：时间轴 */}
         <div className="timeline-section">
           <div className="section-header">
             <h3>短期任务</h3>
@@ -691,16 +437,10 @@ export default function TimeTable() {
         </div>
         <div className="nav-right">
           <button className="nav-btn view-btn active">周视图</button>
-          <button className="nav-btn schedule-btn" onClick={() => setShowSchedulePanel(true)}>
-            <Clock size={16} />
-            排程
-          </button>
         </div>
       </div>
 
       <div className="timetable-content">{renderWeekView()}</div>
-
-      <SchedulePanel isOpen={showSchedulePanel} onClose={() => setShowSchedulePanel(false)} />
 
       {/* 拖拽中的卡片克隆 */}
       {draggingCard && (

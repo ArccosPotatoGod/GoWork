@@ -87,7 +87,7 @@
 
 .week-view {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   gap: 24px;
 }
 
@@ -475,6 +475,10 @@
 
 .draggable-task:active {
   cursor: grabbing;
+}
+
+.draggable-task.dragging {
+  opacity: 0.3;
 }
 
 .drag-handle {
