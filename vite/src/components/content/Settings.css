@@ -1,0 +1,127 @@
+.settings-container {
+  padding: 24px;
+  max-width: 600px;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+.settings-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 32px;
+  color: #374151;
+}
+
+.settings-header h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #111827;
+}
+
+/* Toast */
+.toast {
+  padding: 12px 16px;
+  background-color: #10b981;
+  color: #ffffff;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+/* Section */
+.settings-section {
+  margin-bottom: 24px;
+}
+
+.settings-section h3 {
+  margin: 0 0 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #9ca3af;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.settings-list {
+  background-color: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  border: 1px solid #e5e7eb;
+  overflow: hidden;
+}
+
+.settings-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.settings-item:not(:last-child) {
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.settings-item:hover {
+  background-color: #f9fafb;
+}
+
+.settings-item.danger:hover {
+  background-color: #fef2f2;
+}
+
+.item-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #f3f4f6;
+  color: #4b5563;
+  flex-shrink: 0;
+}
+
+.item-icon.export {
+  background-color: #dbeafe;
+  color: #1e40af;
+}
+
+.item-icon.import {
+  background-color: #d1fae5;
+  color: #065f46;
+}
+
+.item-icon.info {
+  background-color: #f3e8ff;
+  color: #7c3aed;
+}
+
+.settings-item.danger .item-icon {
+  background-color: #fee2e2;
+  color: #dc2626;
+}
+
+.item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.item-title {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #111827;
+}
+
+.item-desc {
+  font-size: 0.8rem;
+  color: #6b7280;
+}
+
+.settings-item.danger .item-title {
+  color: #dc2626;
+}

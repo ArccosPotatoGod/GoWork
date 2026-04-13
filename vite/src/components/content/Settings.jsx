@@ -1,7 +1,136 @@
-export default function Settings() {
+import { useState } from "react";
+import { Settings, Download, Upload, Trash2, Info } from "lucide-react";
+import "./Settings.css";
+
+export default function SettingsPage() {
+  const [message, setMessage] = useState("");
+
+  const showMessage = (msg) => {
+    setMessage(msg);
+    setTimeout(() => setMessage(""), 3000);
+  };
+
+  const handleExport = async () => {
+    try {
+      if (window.electronAPI) {
+        const result = await window.electronAPI.loadMissions();
+        if (result.success) {
+          const blob = new Blob([JSON.stringify(result.data, null, 2)], {
+            type: "application/json",
+          });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `missions-backup-${new Date().toISOString().split("T")[0]}.json`;
+          a.click();
+          URL.revokeObjectURL(url);
+          showMessage("导出成功");
+        }
+      } else {
+        showMessage("仅支持 Electron 桌面应用");
+      }
+    } catch (err) {
+      showMessage("导出失败");
+    }
+  };
+
+  const handleImport = () => {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = ".json";
+    input.onchange = async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      try {
+        const text = await file.text();
+        const data = JSON.parse(text);
+        if (Array.isArray(data)) {
+          if (window.electronAPI) {
+            await window.electronAPI.saveMissions(data);
+            showMessage("导入成功，请刷新页面");
+          } else {
+            showMessage("仅支持 Electron 桌面应用");
+          }
+        } else {
+          showMessage("文件格式不正确");
+        }
+      } catch (err) {
+        showMessage("导入失败");
+      }
+    };
+    input.click();
+  };
+
+  const handleClear = () => {
+    if (window.confirm("确定要清空所有任务吗？此操作不可恢复。")) {
+      if (window.electronAPI) {
+        window.electronAPI.saveMissions([]);
+        showMessage("已清空，请刷新页面");
+      } else {
+        showMessage("仅支持 Electron 桌面应用");
+      }
+    }
+  };
+
   return (
-    <div>
-        施工中！
+    <div className="settings-container">
+      <div className="settings-header">
+        <Settings size={28} />
+        <h1>设置</h1>
+      </div>
+
+      {message && <div className="toast">{message}</div>}
+
+      <div className="settings-section">
+        <h3>数据管理</h3>
+        <div className="settings-list">
+          <div className="settings-item" onClick={handleExport}>
+            <div className="item-icon export">
+              <Download size={20} />
+            </div>
+            <div className="item-info">
+              <span className="item-title">导出数据</span>
+              <span className="item-desc">将任务列表导出为 JSON 文件</span>
+            </div>
+          </div>
+
+          <div className="settings-item" onClick={handleImport}>
+            <div className="item-icon import">
+              <Upload size={20} />
+            </div>
+            <div className="item-info">
+              <span className="item-title">导入数据</span>
+              <span className="item-desc">从 JSON 文件恢复任务列表</span>
+            </div>
+          </div>
+
+          <div className="settings-item danger" onClick={handleClear}>
+            <div className="item-icon">
+              <Trash2 size={20} />
+            </div>
+            <div className="item-info">
+              <span className="item-title">清空数据</span>
+              <span className="item-desc">删除所有任务，此操作不可恢复</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="settings-section">
+        <h3>关于</h3>
+        <div className="settings-list">
+          <div className="settings-item">
+            <div className="item-icon info">
+              <Info size={20} />
+            </div>
+            <div className="item-info">
+              <span className="item-title">ToDoList</span>
+              <span className="item-desc">版本 0.0.1</span>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
