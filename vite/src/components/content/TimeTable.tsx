@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useMissionList, useMissionDispatch } from "./MissionList";
 import { Mission, ShortTermTimeProps, LongTermTimeProps } from "../../types";
 import { ChevronLeft, ChevronRight, Calendar, Clock, X, GripVertical } from "lucide-react";
@@ -394,6 +394,74 @@ export default function TimeTable() {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [showSchedulePanel, setShowSchedulePanel] = useState(false);
   const [reschedulePreview, setReschedulePreview] = useState<{ date: Date; hour: number; minute: number; top: number; cardHeight: number } | null>(null);
+  const [draggingCard, setDraggingCard] = useState<{ mission: Mission; cardEl: HTMLDivElement; x: number; y: number; cardWidth: number; cardHeight: number } | null>(null);
+
+  // 全局指针事件处理拖拽
+  useEffect(() => {
+    const handlePointerMove = (e: PointerEvent) => {
+      if (!draggingCard) return;
+
+      setDraggingCard((prev) => prev ? { ...prev, x: e.clientX, y: e.clientY } : null);
+    };
+
+    const handlePointerUp = (e: PointerEvent) => {
+      if (!draggingCard) return;
+
+      const target = document.elementFromPoint(e.clientX, e.clientY);
+      const timeline = target?.closest(".day-timeline");
+      if (timeline) {
+        const rect = timeline.getBoundingClientRect();
+        const dragImageTop = e.clientY - draggingCard.cardHeight / 2;
+        const y = dragImageTop - rect.top;
+        const totalMinutes = Math.floor(y);
+        const rawMinute = totalMinutes % 60;
+        const hour = Math.floor(totalMinutes / 60);
+        const snapped = snapToHalfHour(rawMinute);
+
+        let minute = rawMinute;
+        let finalHour = hour;
+        if (snapped !== -1) {
+          if (snapped === 60) {
+            minute = 0;
+            finalHour = hour + 1;
+          } else {
+            minute = snapped;
+          }
+        }
+
+        // 从 timeline 元素获取日期
+        const dayColumn = timeline.closest(".day-column");
+        const dateAttr = dayColumn?.getAttribute("data-date");
+        const date = dateAttr ? new Date(dateAttr) : new Date();
+
+        const dropTime = new Date(date.getFullYear(), date.getMonth(), date.getDate(), finalHour, minute, 0, 0);
+        const tp = draggingCard.mission.timeProps as ShortTermTimeProps;
+
+        dispatch({
+          type: "UPDATE",
+          payload: {
+            ...draggingCard.mission,
+            timeProps: {
+              ...tp,
+              expectedStartTime: dropTime,
+              startTimeSet: true,
+            },
+          },
+        });
+      }
+
+      setDraggingCard(null);
+      setReschedulePreview(null);
+    };
+
+    window.addEventListener("pointermove", handlePointerMove);
+    window.addEventListener("pointerup", handlePointerUp);
+
+    return () => {
+      window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointerup", handlePointerUp);
+    };
+  }, [draggingCard, dispatch]);
 
   const weekDates = useMemo(() => getWeekDates(currentDate), [currentDate]);
   const weekLabel = useMemo(() => getWeekLabel(weekDates), [weekDates]);
@@ -422,105 +490,18 @@ export default function TimeTable() {
 
   const goToToday = () => setCurrentDate(new Date());
 
-  // Week view task drag handlers
-  const handleWeekViewDragStart = (e: React.DragEvent, mission: Mission) => {
-    const cardEl = e.currentTarget as HTMLDivElement;
-    const cardHeight = cardEl.offsetHeight;
-    const cardWidth = cardEl.offsetWidth;
+  // Pointer down handler for task blocks
+  const handlePointerDown = (e: React.PointerEvent, mission: Mission, cardEl: HTMLDivElement) => {
+    e.preventDefault();
+    e.stopPropagation();
+    cardEl.setPointerCapture(e.pointerId);
 
-    e.dataTransfer.setData("missionId", mission.id);
-    e.dataTransfer.effectAllowed = "move";
-    // 设置拖拽图像，使鼠标在卡片正中间
-    e.dataTransfer.setDragImage(cardEl, cardWidth / 2, cardHeight / 2);
+    const rect = cardEl.getBoundingClientRect();
+    const cardWidth = rect.width;
+    const cardHeight = rect.height;
 
-    // 初始化预览线（鼠标在卡片中间，所以预览线要偏移半张卡片）
+    setDraggingCard({ mission, cardEl, x: e.clientX, y: e.clientY, cardWidth, cardHeight });
     setReschedulePreview({ date: new Date(), hour: 0, minute: 0, top: 0, cardHeight });
-  };
-
-  const handleWeekViewDragOver = (e: React.DragEvent, date: Date) => {
-    e.preventDefault();
-    e.dataTransfer.dropEffect = "move";
-
-    const cardHeight = reschedulePreview?.cardHeight || 0;
-    const rect = e.currentTarget.getBoundingClientRect();
-    // 鼠标在卡片中间，拖拽图像顶部 = 鼠标Y - 半张卡片高度
-    const dragImageTop = e.clientY - cardHeight / 2;
-    console.log("dragImageTop:", dragImageTop, "Mouse Y:", e.clientY, "Card height:", cardHeight);
-    // 拖拽图像顶部相对于时间轴的偏移
-    const y = dragImageTop - rect.top;
-    const totalMinutes = Math.floor(y);
-    const rawMinute = totalMinutes % 60;
-    const hour = Math.floor(totalMinutes / 60);
-    const snapped = snapToHalfHour(rawMinute);
-
-    let displayMinute: number;
-    let displayHour: number;
-    let top: number;
-
-    if (snapped === -1) {
-      displayMinute = rawMinute;
-      displayHour = hour;
-      top = totalMinutes;
-    } else if (snapped === 60) {
-      displayMinute = 0;
-      displayHour = hour + 1;
-      top = (hour + 1) * 60;
-    } else {
-      displayMinute = snapped;
-      displayHour = hour;
-      top = hour * 60 + snapped;
-    }
-
-    setReschedulePreview((prev) => prev ? { ...prev, date, hour: displayHour, minute: displayMinute, top } : null);
-  };
-
-  const handleWeekViewDragLeave = () => {
-    /* Empty function */
-  };
-
-  const handleWeekViewDrop = (e: React.DragEvent, date: Date) => {
-    e.preventDefault();
-    const missionId = e.dataTransfer.getData("missionId");
-    if (!missionId) return;
-
-    const mission = missions.find((m) => m.id === missionId);
-    if (!mission) return;
-
-    const rect = e.currentTarget.getBoundingClientRect();
-    const y = e.clientY - rect.top - (reschedulePreview?.cardHeight || 0) / 2;
-    const totalMinutes = Math.floor(y);
-    const rawMinute = totalMinutes % 60;
-    const hour = Math.floor(totalMinutes / 60);
-    const snapped = snapToHalfHour(rawMinute);
-
-    let minute = rawMinute;
-    let finalHour = hour;
-    if (snapped !== -1) {
-      if (snapped === 60) {
-        minute = 0;
-        finalHour = hour + 1;
-      } else {
-        minute = snapped;
-      }
-    }
-
-    const dropTime = new Date(date.getFullYear(), date.getMonth(), date.getDate(), finalHour, minute, 0, 0);
-    const tp = mission.timeProps as ShortTermTimeProps;
-
-    dispatch({
-      type: "UPDATE",
-      payload: {
-        ...mission,
-        timeProps: {
-          ...tp,
-          expectedStartTime: dropTime,
-          startTimeSet: true,
-        },
-      },
-    });
-
-    setReschedulePreview(null);
-
   };
 
   const getTasksForDay = (date: Date) => {
@@ -552,6 +533,7 @@ export default function TimeTable() {
                 return (
                   <div
                     key={getDateKey(date)}
+                    data-date={formatDate(date)}
                     className={`day-column ${isToday(date) ? "today" : ""} ${isRescheduleTarget ? "drop-target" : ""}`}
                   >
                     <div className="day-header">
@@ -560,12 +542,7 @@ export default function TimeTable() {
                         {date.getDate()}
                       </span>
                     </div>
-                    <div
-                      className="day-timeline"
-                      onDragOver={(e) => handleWeekViewDragOver(e, date)}
-                      onDragLeave={handleWeekViewDragLeave}
-                      onDrop={(e) => handleWeekViewDrop(e, date)}
-                    >
+                    <div className="day-timeline">
                       {HOURS.map((hour) => (
                         <div key={hour} className="hour-cell" />
                       ))}
@@ -580,10 +557,12 @@ export default function TimeTable() {
                       {dayTasks.map((mission) => (
                         <div
                           key={mission.id}
-                          className="task-block shortterm"
+                          className={`task-block shortterm ${draggingCard?.mission.id === mission.id ? "dragging" : ""}`}
                           style={getTaskStyle(mission)}
-                          draggable
-                          onDragStart={(e) => handleWeekViewDragStart(e, mission)}
+                          onPointerDown={(e) => {
+                            const cardEl = e.currentTarget as HTMLDivElement;
+                            handlePointerDown(e, mission, cardEl);
+                          }}
                           title={`${mission.title} (${(mission.timeProps as ShortTermTimeProps).expectedDuration}分钟)`}
                         >
                           <GripVertical size={12} className="drag-handle" />
@@ -679,6 +658,29 @@ export default function TimeTable() {
       <div className="timetable-content">{renderWeekView()}</div>
 
       <SchedulePanel isOpen={showSchedulePanel} onClose={() => setShowSchedulePanel(false)} />
+
+      {/* 拖拽中的卡片克隆 */}
+      {draggingCard && (
+        <div
+          className="dragging-card-clone"
+          style={{
+            position: "fixed",
+            left: draggingCard.x - draggingCard.cardWidth / 2,
+            top: draggingCard.y - draggingCard.cardHeight / 2,
+            width: draggingCard.cardWidth,
+            height: draggingCard.cardHeight,
+            pointerEvents: "none",
+            zIndex: 9999,
+            opacity: 0.9,
+          }}
+        >
+          <GripVertical size={12} className="drag-handle" />
+          <span className="task-block-title">{draggingCard.mission.title}</span>
+          <span className="task-block-time">
+            {(draggingCard.mission.timeProps as ShortTermTimeProps).expectedDuration}分钟
+          </span>
+        </div>
+      )}
     </div>
   );
 }

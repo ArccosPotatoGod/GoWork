@@ -239,6 +239,22 @@
   color: #ffffff;
 }
 
+.task-block.dragging {
+  opacity: 0.3;
+}
+
+.dragging-card-clone {
+  background: linear-gradient(135deg, #818cf8, #6366f1);
+  color: #ffffff;
+  border-radius: 8px;
+  padding: 4px 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 8px 24px rgba(99, 102, 241, 0.4);
+  transform: scale(1.02);
+}
+
 .task-block-title {
   display: block;
   font-size: 0.75rem;
