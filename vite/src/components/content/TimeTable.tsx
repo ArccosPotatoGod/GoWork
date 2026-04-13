@@ -130,7 +130,7 @@ const SchedulePanel = ({ isOpen, onClose }: SchedulePanelProps) => {
   const { missions } = useMissionList();
   const { dispatch } = useMissionDispatch();
   const [currentDate, setCurrentDate] = useState(new Date());
-  const [draggedId, setDraggedId] = useState<string | null>(null);
+  const [dropTarget, setDropTarget] = useState<string | null>(null);
   const [dropPreview, setDropPreview] = useState<DropPreview | null>(null);
 
   const weekDates = useMemo(() => getWeekDates(currentDate), [currentDate]);
@@ -171,11 +171,11 @@ const SchedulePanel = ({ isOpen, onClose }: SchedulePanelProps) => {
   const handleDragOver = (e: React.DragEvent, date: Date) => {
     e.preventDefault();
     e.dataTransfer.dropEffect = "move";
-    setDraggedId(getDateKey(date));
+    setDropTarget(getDateKey(date));
   };
 
   const handleDragLeave = () => {
-    setDraggedId(null);
+    setDropTarget(null);
     setDropPreview(null);
   };
 
@@ -230,13 +230,13 @@ const SchedulePanel = ({ isOpen, onClose }: SchedulePanelProps) => {
       },
     });
 
-    setDraggedId(null);
+    setDropTarget(null);
     setDropPreview(null);
   };
 
   // 鼠标移动时更新预览
   const handleMouseMove = (e: React.MouseEvent, date: Date) => {
-    if (!draggedId) return;
+    if (!dropTarget) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const y = e.clientY - rect.top;
     const totalMinutes = Math.floor(y);
@@ -324,7 +324,7 @@ const SchedulePanel = ({ isOpen, onClose }: SchedulePanelProps) => {
               </div>
               {weekDates.map((date) => {
                 const dayTasks = getTasksForDay(date);
-                const isDropTarget = draggedId === getDateKey(date);
+                const isDropTarget = dropTarget === getDateKey(date);
                 return (
                   <div
                     key={getDateKey(date)}
@@ -334,7 +334,7 @@ const SchedulePanel = ({ isOpen, onClose }: SchedulePanelProps) => {
                     onDrop={(e) => handleDrop(e, date)}
                     onMouseMove={(e) => handleMouseMove(e, date)}
                     onMouseUp={() => {
-                      setDraggedId(null);
+                      setDropTarget(null);
                       setDropPreview(null);
                     }}
                   >
