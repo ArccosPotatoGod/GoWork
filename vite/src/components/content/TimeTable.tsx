@@ -402,6 +402,45 @@ export default function TimeTable() {
       if (!draggingCard) return;
 
       setDraggingCard((prev) => prev ? { ...prev, x: e.clientX, y: e.clientY } : null);
+
+      // 计算并更新预览线
+      const target = document.elementFromPoint(e.clientX, e.clientY);
+      const timeline = target?.closest(".day-timeline");
+      if (timeline) {
+        const rect = timeline.getBoundingClientRect();
+        const dragImageTop = e.clientY - draggingCard.cardHeight / 2;
+        const y = dragImageTop - rect.top;
+        const totalMinutes = Math.floor(y);
+        const rawMinute = totalMinutes % 60;
+        const hour = Math.floor(totalMinutes / 60);
+        const snapped = snapToHalfHour(rawMinute);
+
+        let displayMinute: number;
+        let displayHour: number;
+        let top: number;
+
+        if (snapped === -1) {
+          displayMinute = rawMinute;
+          displayHour = hour;
+          top = totalMinutes;
+        } else if (snapped === 60) {
+          displayMinute = 0;
+          displayHour = hour + 1;
+          top = (hour + 1) * 60;
+        } else {
+          displayMinute = snapped;
+          displayHour = hour;
+          top = hour * 60 + snapped;
+        }
+
+        const dayColumn = timeline.closest(".day-column");
+        const dateAttr = dayColumn?.getAttribute("data-date");
+        const date = dateAttr ? new Date(dateAttr) : new Date();
+
+        setReschedulePreview({ date, hour: displayHour, minute: displayMinute, top, cardHeight: draggingCard.cardHeight });
+      } else {
+        setReschedulePreview(null);
+      }
     };
 
     const handlePointerUp = (e: PointerEvent) => {

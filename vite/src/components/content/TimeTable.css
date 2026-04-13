@@ -240,7 +240,7 @@
 }
 
 .task-block.dragging {
-  opacity: 0.3;
+  opacity: 0.0;
 }
 
 .dragging-card-clone {
@@ -252,7 +252,7 @@
   align-items: center;
   gap: 6px;
   box-shadow: 0 8px 24px rgba(99, 102, 241, 0.4);
-  transform: scale(1.02);
+  transform: scale(1.0);
 }
 
 .task-block-title {
