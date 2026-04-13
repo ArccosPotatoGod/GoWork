@@ -150,7 +150,7 @@ const SchedulePanel = ({ isOpen, onClose }) => {
   const handleDragOver = (e, date) => {
     e.preventDefault();
     e.dataTransfer.dropEffect = "move";
-    setDraggedId(date);
+    setDraggedId(getDateKey(date));
   };
 
   const handleDragLeave = () => {
@@ -162,26 +162,39 @@ const SchedulePanel = ({ isOpen, onClose }) => {
   const calculateDropTime = (e, date) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const y = e.clientY - rect.top;
-    const totalMinutes = Math.floor(y / 1); // 1px per minute
-    const hour = Math.floor(totalMinutes / 60);
-    const rawMinute = totalMinutes % 60;
-    const snapped = snapToHalfHour(rawMinute);
-    const minute = snapped === -1 ? rawMinute : snapped;
+    const totalMinutes = Math.floor(y); // 1px per minute
 
-    const dropDate = new Date(date);
-    dropDate.setHours(hour, minute, 0, 0);
+    let hour = Math.floor(totalMinutes / 60);
+    let minute = totalMinutes % 60;
+
+    // 30分钟吸附
+    const snapped = snapToHalfHour(minute);
+    if (snapped !== -1) {
+      if (snapped === 60) {
+        hour += 1;
+        minute = 0;
+      } else {
+        minute = snapped;
+      }
+    }
+
+    // 创建新的日期对象，保留原日期的年月日
+    const dropDate = new Date(date.getFullYear(), date.getMonth(), date.getDate(), hour, minute, 0, 0);
     return dropDate;
   };
 
   // 处理放置
   const handleDrop = (e, date) => {
     e.preventDefault();
+    e.stopPropagation();
+
     const missionId = e.dataTransfer.getData("missionId");
     if (!missionId) return;
 
-    const dropTime = calculateDropTime(e, date);
     const mission = missions.find((m) => m.id === missionId);
     if (!mission) return;
+
+    const dropTime = calculateDropTime(e, date);
 
     dispatch({
       type: "UPDATE",
@@ -201,7 +214,7 @@ const SchedulePanel = ({ isOpen, onClose }) => {
     if (!draggedId) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const y = e.clientY - rect.top;
-    const totalMinutes = Math.floor(y / 1);
+    const totalMinutes = Math.floor(y);
     const rawMinute = totalMinutes % 60;
     const hour = Math.floor(totalMinutes / 60);
     const snapped = snapToHalfHour(rawMinute);
