@@ -445,6 +445,7 @@ export default function TimeTable() {
     const rect = e.currentTarget.getBoundingClientRect();
     // 鼠标在卡片中间，拖拽图像顶部 = 鼠标Y - 半张卡片高度
     const dragImageTop = e.clientY - cardHeight / 2;
+    console.log("dragImageTop:", dragImageTop, "Mouse Y:", e.clientY, "Card height:", cardHeight);
     // 拖拽图像顶部相对于时间轴的偏移
     const y = dragImageTop - rect.top;
     const totalMinutes = Math.floor(y);
@@ -474,7 +475,7 @@ export default function TimeTable() {
   };
 
   const handleWeekViewDragLeave = () => {
-    setReschedulePreview(null);
+    /* Empty function */
   };
 
   const handleWeekViewDrop = (e: React.DragEvent, date: Date) => {
@@ -486,7 +487,7 @@ export default function TimeTable() {
     if (!mission) return;
 
     const rect = e.currentTarget.getBoundingClientRect();
-    const y = e.clientY - rect.top;
+    const y = e.clientY - rect.top - (reschedulePreview?.cardHeight || 0) / 2;
     const totalMinutes = Math.floor(y);
     const rawMinute = totalMinutes % 60;
     const hour = Math.floor(totalMinutes / 60);
@@ -519,6 +520,7 @@ export default function TimeTable() {
     });
 
     setReschedulePreview(null);
+
   };
 
   const getTasksForDay = (date: Date) => {
