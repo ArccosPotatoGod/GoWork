@@ -1,5 +1,6 @@
 import { Mission, ShortTermTimeProps, LongTermTimeProps } from "../../types";
-export { formatDate, isSameDay, getLongtermProgress } from "../../utils/date";
+import { formatDate, isSameDay, getLongtermProgress } from "../../utils/date";
+export { formatDate, isSameDay, getLongtermProgress };
 
 export const HOURS = Array.from({ length: 24 }, (_, i) => i);
 // Must match --hour-height + 1 in CSS, as

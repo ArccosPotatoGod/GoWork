@@ -36,6 +36,10 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   // 初始化加载主题列表
   useEffect(() => {
     const init = async () => {
+      if (!window.electronAPI) {
+        setLoading(false);
+        return;
+      }
       const result = await window.electronAPI.getThemes();
       if (result.success) {
         setThemes(result.data);
