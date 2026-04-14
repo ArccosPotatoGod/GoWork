@@ -42,6 +42,15 @@ const getThemesDir = () => {
     return path.join(__dirname, "themes");
 };
 
+const getUserThemesDir = () => {
+    const userDir = app.getPath("userData");
+    const themesDir = path.join(userDir, "themes");
+    if (!fs.existsSync(themesDir)) {
+        fs.mkdirSync(themesDir, { recursive: true });
+    }
+    return themesDir;
+};
+
 const ensureUserThemes = () => {
     if (!app.isPackaged) return;
     const themesDir = getThemesDir();
@@ -143,6 +152,45 @@ app.whenReady().then(() => {
             return { success: true, data: content };
         } catch (error) {
             console.error("Failed to load theme:", error);
+            return { success: false, error: error.message };
+        }
+    });
+
+    // 保存主题文件到用户目录
+    ipcMain.handle("save-theme", async (_event, filename, content) => {
+        try {
+            const themesDir = getUserThemesDir();
+            const filePath = path.join(themesDir, filename);
+            if (!filePath.startsWith(themesDir)) {
+                return { success: false, error: "Invalid path" };
+            }
+            fs.writeFileSync(filePath, content, "utf-8");
+            return { success: true };
+        } catch (error) {
+            console.error("Failed to save theme:", error);
+            return { success: false, error: error.message };
+        }
+    });
+
+    // 删除用户主题文件
+    ipcMain.handle("delete-theme", async (_event, filename) => {
+        try {
+            const themesDir = getUserThemesDir();
+            // 防止删除内置主题
+            const bundledThemes = ["default.css", "dark.css"];
+            if (bundledThemes.includes(filename)) {
+                return { success: false, error: "Cannot delete built-in theme" };
+            }
+            const filePath = path.join(themesDir, filename);
+            if (!filePath.startsWith(themesDir)) {
+                return { success: false, error: "Invalid path" };
+            }
+            if (fs.existsSync(filePath)) {
+                fs.unlinkSync(filePath);
+            }
+            return { success: true };
+        } catch (error) {
+            console.error("Failed to delete theme:", error);
             return { success: false, error: error.message };
         }
     });

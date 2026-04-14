@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Settings as SettingsIcon, Download, Upload, Trash2, Info, Palette } from "lucide-react";
+import { Settings as SettingsIcon, Download, Upload, Trash2, Info, Palette, FilePlus, FileDown } from "lucide-react";
 import { useMissionList } from "../MissionList/MissionList";
 import { useTheme } from "../Theme/ThemeProvider";
 import ConfirmDialog from "../ConfirmDialog";
@@ -91,6 +91,69 @@ export default function SettingsPage() {
     showMessage("已清空");
   };
 
+  const handleExportTheme = async () => {
+    if (!window.electronAPI) {
+      showMessage("仅支持 Electron 版本");
+      return;
+    }
+    try {
+      const result = await window.electronAPI.loadTheme(currentTheme);
+      if (result.success && result.data) {
+        const blob = new Blob([result.data], { type: "text/css" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = currentTheme;
+        a.click();
+        URL.revokeObjectURL(url);
+        showMessage("导出成功");
+      }
+    } catch {
+      showMessage("导出失败");
+    }
+  };
+
+  const handleImportTheme = () => {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = ".css";
+    input.onchange = async (e: Event) => {
+      const target = e.target as HTMLInputElement;
+      const file = target.files?.[0];
+      if (!file) return;
+
+      try {
+        const text = await file.text();
+        // 生成文件名
+        let filename = file.name;
+        if (!filename.endsWith(".css")) {
+          filename += ".css";
+        }
+        // 确保文件名唯一
+        const existing = themes.find((t) => t.filename === filename);
+        if (existing) {
+          // 如果已存在，添加时间戳
+          const timestamp = Date.now();
+          filename = filename.replace(".css", `-${timestamp}.css`);
+        }
+
+        if (window.electronAPI) {
+          const saveResult = await window.electronAPI.saveTheme(filename, text);
+          if (saveResult.success) {
+            showMessage("导入成功");
+            // 刷新主题列表
+            window.location.reload();
+          } else {
+            showMessage("保存失败");
+          }
+        }
+      } catch {
+        showMessage("导入失败");
+      }
+    };
+    input.click();
+  };
+
   return (
     <div className="settings-container">
       <div className="settings-header">
@@ -136,7 +199,32 @@ export default function SettingsPage() {
       </div>
 
       <div className="settings-section">
+
+        <h3 className="settings-subheader">主题管理</h3>
+
+        <div className="settings-list">
+          <div className="settings-item" onClick={handleImportTheme}>
+            <div className="item-icon" style={{ background: "var(--color-info-light)", color: "var(--color-info)" }}>
+              <FilePlus size={20} />
+            </div>
+            <div className="item-info">
+              <span className="item-title">导入主题</span>
+              <span className="item-desc">从 CSS 文件导入新主题</span>
+            </div>
+          </div>
+          <div className="settings-item" onClick={handleExportTheme}>
+            <div className="item-icon" style={{ background: "var(--color-success-light)", color: "var(--color-success)" }}>
+              <FileDown size={20} />
+            </div>
+            <div className="item-info">
+              <span className="item-title">导出当前主题</span>
+              <span className="item-desc">将当前使用的主题导出为 CSS 文件</span>
+            </div>
+          </div>
+        </div>
+
         <h3>主题</h3>
+
         <div className="settings-list">
           {themes.map((theme) => (
             <div
@@ -156,6 +244,7 @@ export default function SettingsPage() {
             </div>
           ))}
         </div>
+
       </div>
 
       <div className="settings-section">
@@ -167,7 +256,7 @@ export default function SettingsPage() {
             </div>
             <div className="item-info">
               <span className="item-title">ToDoList</span>
-              <span className="item-desc">版本 0.3.0-alpha</span>
+              <span className="item-desc">版本 0.3.1-alpha</span>
             </div>
           </div>
         </div>
