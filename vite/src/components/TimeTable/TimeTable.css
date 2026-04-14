@@ -194,7 +194,7 @@
   position: relative;
   width: var(--time-axis-width);
   flex-shrink: 0;
-  height: calc(28 * var(--hour-height));
+  height: calc(26 * var(--hour-height));
   overflow: hidden;
 }
 
@@ -253,13 +253,13 @@
 
 .day-column.today {
   background-color: var(--color-surface-hover);
-  height: calc(28 * var(--hour-height) + var(--border-height));
+  height: calc(26 * var(--hour-height) + var(--border-height));
   border-radius: 8px;
 }
 
 .day-timeline {
   position: relative;
-  height: calc(28 * var(--hour-height));
+  height: calc(26 * var(--hour-height));
 }
 
 .hour-cell {
@@ -269,7 +269,7 @@
 
 .day-column.drop-target {
   background-color: var(--color-drop-target);
-  height: calc(28 * var(--hour-height) + var(--border-height));
+  height: calc(26 * var(--hour-height) + var(--border-height));
 }
 
 /* Now Line */
@@ -710,7 +710,7 @@
 
 .panel-week-view .day-column.drop-target {
   background-color: var(--color-drop-target);
-  height: calc(28 * var(--hour-height) + var(--border-height));
+  height: calc(26 * var(--hour-height) + var(--border-height));
 }
 
 .drop-preview {

@@ -71,7 +71,7 @@ export default function TaskCard({ mission, onToggle, onDelete, onEdit }: TaskCa
         <div className="task-body subtask-list">
           {subTasks.length > 0 ? (
             subTasks.map((sub) => (
-              <SubTaskItem key={sub.id} task={sub} onToggle={onToggle} onEdit={onEdit} />
+              <SubTaskItem key={sub.id} task={sub} onToggle={onToggle} onEdit={onEdit} onDelete={onDelete} />
             ))
           ) : (
             <div className="empty-subtask">暂无子任务</div>
