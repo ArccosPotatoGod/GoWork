@@ -362,12 +362,17 @@
 
 .longterm-card {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
+  flex-direction: column;
   padding: 16px;
   background-color: #f8fafc;
   border-radius: 12px;
-  gap: 20px;
+  gap: 12px;
+}
+
+.longterm-progress-container {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
 .longterm-info {
