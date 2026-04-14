@@ -62,7 +62,7 @@ export default function DayColumn({
             </span>
           </div>
         )}
-        {isToday(date) && <NowLine scrollContainerRef={scrollContainerRef} />}
+        {isToday(date) && <NowLine containerRef={scrollContainerRef} />}
       </div>
     </div>
   );
