@@ -15,13 +15,13 @@ export default function TaskBlock({ mission, missions, isDragging, onPointerDown
   const tp = mission.timeProps as ShortTermTimeProps;
   const duration = tp.expectedDuration || 30;
   const pixelHeight = Math.max(duration * PX_PER_MINUTE, 20);
-  const showFullInfo = pixelHeight >= MIN_FULL_HEIGHT;
+  const isCompact = pixelHeight < MIN_FULL_HEIGHT;
 
   const parent = mission.parentId ? missions.find((m) => m.id === mission.parentId) : null;
 
   return (
     <div
-      className={`task-block shortterm ${mission.parentId ? "subtask" : ""} ${isDragging ? "dragging" : ""} ${!showFullInfo ? "compact" : ""}`}
+      className={`task-block shortterm ${mission.parentId ? "subtask" : ""} ${isDragging ? "dragging" : ""} ${isCompact ? "compact" : ""}`}
       style={getTaskStyle(mission)}
       onPointerDown={(e) => {
         const cardEl = e.currentTarget as HTMLDivElement;
@@ -29,13 +29,11 @@ export default function TaskBlock({ mission, missions, isDragging, onPointerDown
       }}
       title={`${mission.title} (${duration}分钟)`}
     >
-      {showFullInfo && parent && <span className="task-block-parent">{parent.title}</span>}
+      {parent && <span className="task-block-parent">{parent.title}</span>}
       <span className="task-block-title">{mission.title}</span>
-      {showFullInfo && (
-        <span className="task-block-time">
-          {duration}分钟
-        </span>
-      )}
+      <span className="task-block-time">
+        {duration}分钟
+      </span>
     </div>
   );
 }

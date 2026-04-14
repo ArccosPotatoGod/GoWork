@@ -610,6 +610,35 @@
   text-overflow: ellipsis;
 }
 
+/* Compact task block - hidden parent/duration */
+.task-block.compact {
+  min-height: 18px;
+  height: 18px;
+}
+
+.task-block.compact .task-block-title {
+  font-size: 0.7rem;
+}
+
+/* Hover expansion for compact blocks */
+.task-block.compact:hover {
+  min-height: 50px;
+  height: auto;
+  z-index: 10;
+  transform: scale(1.03);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.task-block.compact:hover .task-block-parent,
+.task-block.compact:hover .task-block-time {
+  display: block;
+}
+
+.task-block.compact .task-block-parent,
+.task-block.compact .task-block-time {
+  display: none;
+}
+
 /* Panel Week View */
 .panel-week-view {
   flex: 1;
