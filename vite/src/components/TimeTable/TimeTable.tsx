@@ -4,8 +4,9 @@ import { Mission, ShortTermTimeProps } from "../../types";
 import "./TimeTable.css";
 import { getWeekDates, getWeekLabel, snapToHalfHour, HOUR_HEIGHT } from "./utils";
 import WeekView from "./WeekView";
-import NavigationBar from "./NavigationBar";
+import NavigationBar, { ViewMode } from "./NavigationBar";
 import DraggableCardClone from "./DraggableCardClone";
+import FourQuadrantsView from "./FourQuadrantsView";
 
 interface DropPreviewData {
   date: Date;
@@ -19,6 +20,7 @@ export default function TimeTable() {
   const { missions } = useMissionList();
   const { dispatch } = useMissionDispatch();
   const [currentDate, setCurrentDate] = useState(new Date());
+  const [view, setView] = useState<ViewMode>("week");
   const [reschedulePreview, setReschedulePreview] = useState<DropPreviewData | null>(null);
   const [draggingCard, setDraggingCard] = useState<{
     mission: Mission;
@@ -205,9 +207,12 @@ export default function TimeTable() {
         onPrevWeek={goToPrevWeek}
         onNextWeek={goToNextWeek}
         onToday={goToToday}
+        view={view}
+        onViewChange={setView}
       />
 
       <div className="timetable-content">
+        {view === "week" ? (
         <WeekView
           missions={missions}
           currentDate={currentDate}
@@ -220,6 +225,9 @@ export default function TimeTable() {
           onTimelineScroll={handleTimelineScroll}
           onPointerDown={handlePointerDown}
         />
+        ) : (
+          <FourQuadrantsView missions={missions} />
+        )}
       </div>
 
       {draggingCard && (

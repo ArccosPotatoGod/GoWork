@@ -167,7 +167,7 @@ export default function SettingsPage() {
             </div>
             <div className="item-info">
               <span className="item-title">ToDoList</span>
-              <span className="item-desc">版本 0.2.0-alpha</span>
+              <span className="item-desc">版本 0.3.0-alpha</span>
             </div>
           </div>
         </div>
