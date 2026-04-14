@@ -136,10 +136,10 @@ export default function Home() {
       </div>
 
       <div className="home-sections">
-        <OverdueSection overdue={stats.overdue} />
         <TodaySection todayShortterm={stats.todayShortterm} />
         <SevenDaysSection within7Days={stats.within7Days} dueWithin7DaysAll={stats.dueWithin7DaysAll} />
         <LongtermSection longterm={stats.longterm} />
+        <OverdueSection overdue={stats.overdue} />
       </div>
     </div>
   );
