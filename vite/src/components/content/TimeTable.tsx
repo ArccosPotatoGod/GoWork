@@ -1,10 +1,13 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { useMissionList, useMissionDispatch } from "./MissionList";
 import { Mission, ShortTermTimeProps, LongTermTimeProps } from "../../types";
 import { ChevronLeft, ChevronRight, Calendar, Clock, GripVertical } from "lucide-react";
 import "./TimeTable.css";
 
 const HOURS = Array.from({ length: 24 }, (_, i) => i);
+// Must match --hour-height + 1 in CSS, as 
+// the hour cell has a 1px border-bottom
+const HOUR_HEIGHT = 41; 
 
 const formatDate = (date: Date | string | null | undefined): string => {
   if (!date) return "";
@@ -67,8 +70,9 @@ const getTaskStyle = (mission: Mission): { top: string; height: string } => {
   const startMinute = expectedStartTime.getMinutes();
   const duration = tp.expectedDuration || 60;
 
-  const top = startHour * 60 + startMinute;
-  const height = Math.max(duration, 20);
+  const PX_PER_MINUTE = HOUR_HEIGHT / 60;
+  const top = (startHour * 60 + startMinute) * PX_PER_MINUTE;
+  const height = Math.max(duration * PX_PER_MINUTE, 20);
 
   return { top: `${top}px`, height: `${height}px` };
 };
@@ -120,17 +124,29 @@ export default function TimeTable() {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [reschedulePreview, setReschedulePreview] = useState<{ date: Date; hour: number; minute: number; top: number; cardHeight: number } | null>(null);
   const [draggingCard, setDraggingCard] = useState<{ mission: Mission; cardEl: HTMLDivElement; x: number; y: number; cardWidth: number; cardHeight: number } | null>(null);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+
+  // 同步滚动 header 和 timeline
+  const handleTimelineScroll = () => {
+    const header = document.querySelector(".days-header-row") as HTMLElement;
+    if (header && scrollContainerRef.current) {
+      header.scrollLeft = scrollContainerRef.current.scrollLeft;
+    }
+  };
 
   // 根据鼠标坐标计算预览线位置
   const calcPreview = (clientX: number, clientY: number, cardHeight: number) => {
     const target = document.elementFromPoint(clientX, clientY);
-    const timeline = target?.closest(".day-timeline");
+    const timeline = target?.closest(".day-timeline") as HTMLElement | null;
     if (!timeline) return null;
 
+    const PX_PER_MINUTE = HOUR_HEIGHT / 60;
+
     const rect = timeline.getBoundingClientRect();
-    const dragImageTop = clientY - cardHeight / 2;
-    const y = dragImageTop - rect.top;
-    const totalMinutes = Math.floor(y);
+    const scrollTop = timeline.scrollTop;
+    const dragImageTop = clientY - rect.top;
+    const y = dragImageTop + scrollTop;
+    const totalMinutes = Math.round(y / PX_PER_MINUTE);
     const rawMinute = totalMinutes % 60;
     const hour = Math.floor(totalMinutes / 60);
     const snapped = snapToHalfHour(rawMinute);
@@ -142,15 +158,15 @@ export default function TimeTable() {
     if (snapped === -1) {
       displayMinute = rawMinute;
       displayHour = hour;
-      top = totalMinutes;
+      top = totalMinutes * PX_PER_MINUTE;
     } else if (snapped === 60) {
       displayMinute = 0;
       displayHour = hour + 1;
-      top = (hour + 1) * 60;
+      top = (hour + 1) * 60 * PX_PER_MINUTE;
     } else {
       displayMinute = snapped;
       displayHour = hour;
-      top = hour * 60 + snapped;
+      top = (hour * 60 + snapped) * PX_PER_MINUTE;
     }
 
     const dayColumn = timeline.closest(".day-column");
@@ -346,78 +362,87 @@ export default function TimeTable() {
             <span className="task-count">{shorttermMissions.length} 个任务</span>
           </div>
           <div className="timeline-container">
-            <div className="time-axis">
-              {HOURS.map((hour) => (
-                <div key={hour} className="time-label">
-                  {hour}:00
+            {/* Day headers row */}
+            <div className="days-header-row">
+              <div className="time-axis-spacer" />
+              {weekDates.map((date) => (
+                <div key={getDateKey(date)} className="day-header">
+                  <span className="day-name">{getDayName(date)}</span>
+                  <span className={`day-number ${isToday(date) ? "today" : ""}`}>
+                    {date.getDate()}
+                  </span>
                 </div>
               ))}
             </div>
-            <div className="days-columns">
-              {weekDates.map((date) => {
-                const dayTasks = getTasksForDay(date);
-                const isRescheduleTarget = reschedulePreview !== null && getDateKey(reschedulePreview.date) === getDateKey(date);
-                return (
+            {/* Timeline row */}
+            <div
+              className="days-timeline-row"
+              ref={scrollContainerRef}
+              onScroll={handleTimelineScroll}
+            >
+              <div className="time-axis">
+                {HOURS.map((hour) => (
                   <div
-                    key={getDateKey(date)}
-                    data-date={formatDate(date)}
-                    className={`day-column ${isToday(date) ? "today" : ""} ${isRescheduleTarget ? "drop-target" : ""}`}
+                    key={hour}
+                    className="time-label"
+                    style={{ top: `${hour * HOUR_HEIGHT - 10}px` }}
                   >
-                    <div className="day-header">
-                      <span className="day-name">{getDayName(date)}</span>
-                      <span className={`day-number ${isToday(date) ? "today" : ""}`}>
-                        {date.getDate()}
-                      </span>
-                    </div>
-                    <div className="day-timeline">
-                      {HOURS.map((hour) => (
-                        <div key={hour} className="hour-cell" />
-                      ))}
-                      {/* 30分钟分割线 */}
-                      {HOURS.map((hour) => (
-                        <div
-                          key={`half-${hour}`}
-                          className="half-hour-line"
-                          style={{ top: `${hour * 60 + 30}px` }}
-                        />
-                      ))}
-                      {dayTasks.map((mission) => {
-                        const parent = mission.parentId ? missions.find((m) => m.id === mission.parentId) : null;
-                        return (
-                        <div
-                          key={mission.id}
-                          className={`task-block shortterm ${mission.parentId ? "subtask" : ""} ${draggingCard?.mission.id === mission.id ? "dragging" : ""}`}
-                          style={getTaskStyle(mission)}
-                          onPointerDown={(e) => {
-                            const cardEl = e.currentTarget as HTMLDivElement;
-                            handlePointerDown(e, mission, cardEl);
-                          }}
-                          title={`${mission.title} (${(mission.timeProps as ShortTermTimeProps).expectedDuration}分钟)`}
-                        >
-                          {parent && <span className="task-block-parent">{parent.title}</span>}
-                          <span className="task-block-title">{mission.title}</span>
-                          <span className="task-block-time">
-                            {(mission.timeProps as ShortTermTimeProps).expectedDuration}分钟
-                          </span>
-                        </div>
-                        );
-                      })}
-                      {/* 重排预览 */}
-                      {reschedulePreview && isRescheduleTarget && (
-                        <div
-                          className="drop-preview"
-                          style={{ top: `${reschedulePreview.top}px` }}
-                        >
-                          <span>
-                            {String(reschedulePreview.hour).padStart(2, "0")}:
-                            {String(reschedulePreview.minute).padStart(2, "0")}
-                          </span>
-                        </div>
-                      )}
-                    </div>
+                    {hour === 0? "": `${hour}:00`}
                   </div>
-                );
-              })}
+                ))}
+              </div>
+              <div className="days-columns">
+                {weekDates.map((date) => {
+                  const dayTasks = getTasksForDay(date);
+                  const isRescheduleTarget = reschedulePreview !== null && getDateKey(reschedulePreview.date) === getDateKey(date);
+                  return (
+                    <div
+                      key={getDateKey(date)}
+                      data-date={formatDate(date)}
+                      className={`day-column ${isToday(date) ? "today" : ""} ${isRescheduleTarget ? "drop-target" : ""}`}
+                    >
+                      <div className="day-timeline">
+                        {HOURS.map((hour) => (
+                          <div key={hour} className="hour-cell" />
+                        ))}
+                        {dayTasks.map((mission) => {
+                          const parent = mission.parentId ? missions.find((m) => m.id === mission.parentId) : null;
+                          return (
+                          <div
+                            key={mission.id}
+                            className={`task-block shortterm ${mission.parentId ? "subtask" : ""} ${draggingCard?.mission.id === mission.id ? "dragging" : ""}`}
+                            style={getTaskStyle(mission)}
+                            onPointerDown={(e) => {
+                              const cardEl = e.currentTarget as HTMLDivElement;
+                              handlePointerDown(e, mission, cardEl);
+                            }}
+                            title={`${mission.title} (${(mission.timeProps as ShortTermTimeProps).expectedDuration}分钟)`}
+                          >
+                            {parent && <span className="task-block-parent">{parent.title}</span>}
+                            <span className="task-block-title">{mission.title}</span>
+                            <span className="task-block-time">
+                              {(mission.timeProps as ShortTermTimeProps).expectedDuration}分钟
+                            </span>
+                          </div>
+                          );
+                        })}
+                        {/* 重排预览 */}
+                        {reschedulePreview && isRescheduleTarget && (
+                          <div
+                            className="drop-preview"
+                            style={{ top: `${reschedulePreview.top}px` }}
+                          >
+                            <span>
+                              {String(reschedulePreview.hour).padStart(2, "0")}:
+                              {String(reschedulePreview.minute).padStart(2, "0")}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           </div>
         </div>

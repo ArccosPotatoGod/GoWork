@@ -1,3 +1,11 @@
+:root {
+  --column-width: 100px;
+  --column-gap: 10px;
+  --hour-height: 40px;
+  --border-height: 1px;
+  --time-axis-width: 40px;
+}
+
 .timetable-container {
   display: flex;
   flex-direction: column;
@@ -25,7 +33,7 @@
 .nav-left, .nav-right {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--column-gap);
 }
 
 .nav-center {
@@ -145,60 +153,75 @@
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
   display: flex;
   flex-direction: column;
+  overflow-x: hidden;
+  overflow-y: hidden;
+} 
+
+.timeline-container {
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  max-height: 690px;
+}
+
+.days-header-row {
+  display: flex;
+  flex-shrink: 0;
+  border-bottom: 2px solid #e5e7eb;
+  padding-bottom: 8px;
+  margin-bottom: 8px;
   overflow: hidden;
 }
 
-.timeline-container {
+.days-header-row::-webkit-scrollbar {
+  display: none;
+}
+
+.time-axis-spacer {
+  width: var(--time-axis-width);
+  flex-shrink: 0;
+}
+
+.days-timeline-row {
   display: flex;
   flex: 1;
-  overflow-x: auto;
-  overflow-y: auto;
   min-height: 0;
-  max-height: calc(90vh - 200px);
+  overflow:auto;
 }
 
 .time-axis {
-  display: flex;
-  flex-direction: column;
-  width: 40px;
+  position: relative;
+  width: var(--time-axis-width);
   flex-shrink: 0;
-  padding-top: 50px;
+  height: calc(24 * var(--hour-height));
+  overflow: hidden;
 }
 
 .time-label {
-  height: 60px;
-  font-size: 0.75rem;
-  color: #94a3b8;
+  position: absolute;
+  right: 8px;
+  width: 32px;
   text-align: right;
-  padding-right: 8px;
-  line-height: 60px;
+  font-size: 0.7rem;
+  color: #94a3b8;
+  /* Center text on the hour line: top = hour * var(--hour-height) - 10px */
 }
 
 .days-columns {
   display: flex;
   flex: 1;
-  gap: 8px;
-}
-
-.day-column {
-  flex: 1;
-  min-width: 100px;
-  display: flex;
-  flex-direction: column;
-}
-
-.day-column.today {
-  background-color: #f8fafc;
-  border-radius: 8px;
+  gap: var(--column-gap);
 }
 
 .day-header {
+  flex: 1;
+  min-width: var(--column-width);
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 8px;
-  border-bottom: 1px solid #e9ecef;
-  margin-bottom: 8px;
+  padding-right: calc(var(--column-gap));
 }
 
 .day-name {
@@ -223,23 +246,27 @@
   color: #ffffff;
 }
 
+.day-column {
+  flex: 1;
+  min-width: var(--column-width);
+  display: flex;
+  flex-direction: column;
+}
+
+.day-column.today {
+  background-color: #f8fafc;
+  height: calc(24 * var(--hour-height) + var(--border-height));
+  border-radius: 8px;
+}
+
 .day-timeline {
   position: relative;
-  height: calc(24 * 60px);
+  height: calc(24 * var(--hour-height));
 }
 
 .hour-cell {
-  height: 60px;
-  border-bottom: 1px solid #f1f5f9;
-}
-
-.half-hour-line {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background-color: #f1f5f9;
-  pointer-events: none;
+  height: var(--hour-height);
+  border-bottom: var(--border-height) solid #f7f3fa;
 }
 
 .day-column.drop-target {
@@ -475,7 +502,7 @@
   flex-shrink: 0;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--column-gap);
   padding: 8px 0;
   color: #374151;
   font-weight: 500;
@@ -508,7 +535,7 @@
 .draggable-task {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--column-gap);
   padding: 10px 12px;
   background-color: #f9fafb;
   border-radius: 8px;
@@ -597,7 +624,7 @@
 .panel-week-view .week-nav {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--column-gap);
   padding: 12px 16px;
   border-bottom: 1px solid #e5e7eb;
 }
@@ -636,15 +663,6 @@
 
 .panel-week-view .day-column.drop-target {
   background-color: #eff6ff;
-}
-
-.panel-week-view .half-hour-line {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background-color: #f1f5f9;
-  pointer-events: none;
 }
 
 .drop-preview {
