@@ -1,11 +1,16 @@
 .home-container {
-  padding: 24px;
-  max-width: 900px;
+  flex: 1;
+  padding: 20px;
+  min-height: 0;
+  overflow-y: auto;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  display: flex;
+  flex-direction: column;
 }
 
 .home-header {
-  margin-bottom: 32px;
+  margin-bottom: 24px;
+  flex-shrink: 0;
 }
 
 .home-header h1 {
