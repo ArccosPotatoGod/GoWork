@@ -11,21 +11,21 @@
   align-items: center;
   gap: 12px;
   margin-bottom: 24px;
-  color: #374151;
+  color: var(--color-text-secondary);
 }
 
 .settings-header h1 {
   margin: 0;
   font-size: 1.5rem;
   font-weight: 600;
-  color: #111827;
+  color: var(--color-text-primary);
 }
 
 /* Toast */
 .toast {
   padding: 12px 16px;
-  background-color: #10b981;
-  color: #ffffff;
+  background-color: var(--color-success);
+  color: var(--color-text-inverse);
   border-radius: 8px;
   margin-bottom: 20px;
   font-size: 0.9rem;
@@ -41,16 +41,16 @@
   margin: 0 0 12px;
   font-size: 0.85rem;
   font-weight: 600;
-  color: #9ca3af;
+  color: var(--color-text-muted);
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
 
 .settings-list {
-  background-color: #ffffff;
+  background-color: var(--color-surface);
   border-radius: 16px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-  border: 1px solid #e5e7eb;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--color-border);
   overflow: hidden;
 }
 
@@ -64,15 +64,19 @@
 }
 
 .settings-item:not(:last-child) {
-  border-bottom: 1px solid #f3f4f6;
+  border-bottom: 1px solid var(--color-border-light);
 }
 
 .settings-item:hover {
-  background-color: #f9fafb;
+  background-color: var(--color-surface-hover);
+}
+
+.settings-item.active {
+  background-color: var(--color-surface-active);
 }
 
 .settings-item.danger:hover {
-  background-color: #fef2f2;
+  background-color: var(--color-error-light);
 }
 
 .item-icon {
@@ -82,29 +86,29 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: #f3f4f6;
-  color: #4b5563;
+  background-color: var(--color-surface-active);
+  color: var(--color-text-secondary);
   flex-shrink: 0;
 }
 
 .item-icon.export {
-  background-color: #dbeafe;
-  color: #1e40af;
+  background-color: var(--color-info-light);
+  color: var(--color-info-text);
 }
 
 .item-icon.import {
-  background-color: #d1fae5;
-  color: #065f46;
+  background-color: var(--color-success-light);
+  color: var(--color-success-text);
 }
 
 .item-icon.info {
-  background-color: #f3e8ff;
-  color: #7c3aed;
+  background-color: var(--color-accent-light);
+  color: var(--color-accent);
 }
 
 .settings-item.danger .item-icon {
-  background-color: #fee2e2;
-  color: #dc2626;
+  background-color: var(--color-error-light);
+  color: var(--color-error);
 }
 
 .item-info {
@@ -116,14 +120,14 @@
 .item-title {
   font-size: 0.95rem;
   font-weight: 500;
-  color: #111827;
+  color: var(--color-text-primary);
 }
 
 .item-desc {
   font-size: 0.8rem;
-  color: #6b7280;
+  color: var(--color-text-secondary);
 }
 
 .settings-item.danger .item-title {
-  color: #dc2626;
+  color: var(--color-error);
 }

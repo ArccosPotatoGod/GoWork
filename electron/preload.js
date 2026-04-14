@@ -8,4 +8,7 @@ contextBridge.exposeInMainWorld("electronAPI", {
     maximize: () => ipcRenderer.send("window-maximize"),
     close: () => ipcRenderer.send("window-close"),
     isMaximized: () => ipcRenderer.invoke("window-is-maximized"),
+    // 主题
+    getThemes: () => ipcRenderer.invoke("get-themes"),
+    loadTheme: (filename) => ipcRenderer.invoke("load-theme", filename),
 });

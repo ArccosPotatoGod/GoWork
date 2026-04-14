@@ -3,8 +3,8 @@
   align-items: center;
   justify-content: space-between;
   height: 36px;
-  background-color: #ffffff;
-  border-bottom: 1px solid #e5e7eb;
+  background-color: var(--color-titlebar-bg);
+  border-bottom: 1px solid var(--color-titlebar-border);
   -webkit-app-region: drag;
   user-select: none;
 }
@@ -19,7 +19,7 @@
 .titlebar-title {
   font-size: 0.85rem;
   font-weight: 600;
-  color: #1e293b;
+  color: var(--color-titlebar-text);
   letter-spacing: 0.02em;
 }
 
@@ -37,25 +37,25 @@
   height: 36px;
   border: none;
   background: transparent;
-  color: #64748b;
+  color: var(--color-titlebar-btn);
   cursor: pointer;
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .titlebar-btn:hover {
-  background-color: #f1f5f9;
-  color: #1e293b;
+  background-color: var(--color-titlebar-btn-hover-bg);
+  color: var(--color-titlebar-text);
 }
 
 .titlebar-btn.close:hover {
-  background-color: #ef4444;
-  color: #ffffff;
+  background-color: var(--color-titlebar-btn-close-hover);
+  color: var(--color-text-inverse);
 }
 
 .titlebar-btn:active {
-  background-color: #e2e8f0;
+  background-color: var(--color-surface-active);
 }
 
 .titlebar-btn.close:active {
-  background-color: #dc2626;
+  background-color: var(--color-error);
 }

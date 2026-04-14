@@ -1,0 +1,79 @@
+:root {
+  /* Background */
+  --color-bg: #111827;
+  --color-surface: #1f2937;
+  --color-surface-hover: #374151;
+  --color-surface-active: #4b5563;
+
+  /* Sidebar */
+  --color-sidebar-bg: #1f2937;
+  --color-sidebar-item-hover: #374151;
+
+  /* Text */
+  --color-text-primary: #f3f4f6;
+  --color-text-secondary: #9ca3af;
+  --color-text-muted: #6b7280;
+  --color-text-inverse: #111827;
+
+  /* Border */
+  --color-border: #374151;
+  --color-border-light: #1f2937;
+  --color-border-strong: #4b5563;
+
+  /* Primary - Orange */
+  --color-primary: #f97316;
+  --color-primary-hover: #fb923c;
+  --color-primary-light: #451a03;
+  --color-primary-text: #ffffff;
+
+  /* Purple accent */
+  --color-accent: #818cf8;
+  --color-accent-hover: #6366f1;
+  --color-accent-light: #1e1b4b;
+
+  /* Success - Green */
+  --color-success: #34d399;
+  --color-success-light: #064e3b;
+  --color-success-text: #a7f3d0;
+
+  /* Warning - Amber */
+  --color-warning: #fbbf24;
+  --color-warning-light: #78350f;
+  --color-warning-text: #fde68a;
+
+  /* Error - Red */
+  --color-error: #f87171;
+  --color-error-light: #7f1d1d;
+  --color-error-text: #fecaca;
+
+  /* Info - Blue */
+  --color-info: #60a5fa;
+  --color-info-light: #1e3a8a;
+  --color-info-text: #bfdbfe;
+
+  /* Today indicator */
+  --color-today: #818cf8;
+  --color-today-text: #ffffff;
+
+  /* Complete */
+  --color-complete-bg: #064e3b;
+  --color-complete-text: #a7f3d0;
+
+  /* Titlebar */
+  --color-titlebar-bg: #1f2937;
+  --color-titlebar-border: #374151;
+  --color-titlebar-text: #f3f4f6;
+  --color-titlebar-btn: #9ca3af;
+  --color-titlebar-btn-hover-bg: #374151;
+  --color-titlebar-btn-close-hover: #ef4444;
+
+  /* Timeline */
+  --color-hour-cell-border: #1f2937;
+  --color-drop-target: #1e3a8a;
+  --color-drop-preview: #fbbf24;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 4px 6px rgba(0, 0, 0, 0.4);
+}

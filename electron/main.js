@@ -35,6 +35,13 @@ const getMissionsFilePath = () => {
     return path.join(userDataPath, "missions.json");
 };
 
+const getThemesDir = () => {
+    if (app.isPackaged) {
+        return path.join(process.resourcesPath, "themes");
+    }
+    return path.join(__dirname, "themes");
+};
+
 app.whenReady().then(() => {
     createWindow();
 
@@ -86,6 +93,40 @@ app.whenReady().then(() => {
 
     ipcMain.handle("window-is-maximized", () => {
         return win ? win.isMaximized() : false;
+    });
+
+    // 获取主题列表
+    ipcMain.handle("get-themes", async () => {
+        try {
+            const themesDir = getThemesDir();
+            const files = fs.readdirSync(themesDir);
+            const themes = files
+                .filter((f) => f.endsWith(".css"))
+                .map((f) => ({
+                    filename: f,
+                    name: f.replace(".css", ""),
+                }));
+            return { success: true, data: themes };
+        } catch (error) {
+            console.error("Failed to load themes:", error);
+            return { success: false, error: error.message, data: [] };
+        }
+    });
+
+    // 加载指定主题文件内容
+    ipcMain.handle("load-theme", async (_event, filename) => {
+        try {
+            const themesDir = getThemesDir();
+            const filePath = path.join(themesDir, filename);
+            if (!filePath.startsWith(themesDir)) {
+                return { success: false, error: "Invalid path" };
+            }
+            const content = fs.readFileSync(filePath, "utf-8");
+            return { success: true, data: content };
+        } catch (error) {
+            console.error("Failed to load theme:", error);
+            return { success: false, error: error.message };
+        }
     });
 });
 

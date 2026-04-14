@@ -51,6 +51,14 @@ export interface ElectronAPI {
   maximize: () => void;
   close: () => void;
   isMaximized: () => Promise<boolean>;
+  // 主题
+  getThemes: () => Promise<{ success: boolean; data: ThemeInfo[]; error?: string }>;
+  loadTheme: (filename: string) => Promise<{ success: boolean; data?: string; error?: string }>;
+}
+
+export interface ThemeInfo {
+  filename: string;
+  name: string;
 }
 
 declare global {

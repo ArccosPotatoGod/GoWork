@@ -1,10 +1,12 @@
 import { useState } from "react";
-import { Settings as SettingsIcon, Download, Upload, Trash2, Info } from "lucide-react";
+import { Settings as SettingsIcon, Download, Upload, Trash2, Info, Palette } from "lucide-react";
 import { useMissionList } from "../MissionList/MissionList";
+import { useTheme } from "../Theme/ThemeProvider";
 import "./Settings.css";
 
 export default function SettingsPage() {
   const { missions } = useMissionList();
+  const { themes, currentTheme, switchTheme } = useTheme();
   const [message, setMessage] = useState("");
 
   const showMessage = (msg: string) => {
@@ -131,6 +133,29 @@ export default function SettingsPage() {
       </div>
 
       <div className="settings-section">
+        <h3>主题</h3>
+        <div className="settings-list">
+          {themes.map((theme) => (
+            <div
+              key={theme.filename}
+              className={`settings-item ${currentTheme === theme.filename ? "active" : ""}`}
+              onClick={() => switchTheme(theme.filename)}
+            >
+              <div className="item-icon" style={{ background: "var(--color-primary-light)", color: "var(--color-primary)" }}>
+                <Palette size={20} />
+              </div>
+              <div className="item-info">
+                <span className="item-title">{theme.name}</span>
+                <span className="item-desc">
+                  {currentTheme === theme.filename ? "当前使用" : "点击切换"}
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="settings-section">
         <h3>关于</h3>
         <div className="settings-list">
           <div className="settings-item">
@@ -139,7 +164,7 @@ export default function SettingsPage() {
             </div>
             <div className="item-info">
               <span className="item-title">ToDoList</span>
-              <span className="item-desc">版本 0.0.1</span>
+              <span className="item-desc">版本 0.1.0-alpha</span>
             </div>
           </div>
         </div>

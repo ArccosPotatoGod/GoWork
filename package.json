@@ -19,7 +19,7 @@
     "dev": "vite --config ./vite/vite.config.js",
     "electron": "electron .",
     "build": "vite build --config ./vite/vite.config.js",
-    "dist": "npm run build && electron-builder --linux"
+    "dist": "npm run build && electron-builder --linux --win"
   },
   "build": {
     "appId": "com.todolist.app",
@@ -35,6 +35,9 @@
     "linux": {
       "target": "AppImage",
       "category": "Utility"
+    },
+    "win": {
+      "target": "zip"
     }
   },
   "author": "",
