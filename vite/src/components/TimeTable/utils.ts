@@ -1,16 +1,10 @@
 import { Mission, ShortTermTimeProps, LongTermTimeProps } from "../../types";
+export { formatDate, isSameDay, getLongtermProgress } from "../../utils/date";
 
 export const HOURS = Array.from({ length: 24 }, (_, i) => i);
 // Must match --hour-height + 1 in CSS, as
 // the hour cell has a 1px border-bottom
 export const HOUR_HEIGHT = 41;
-
-export const formatDate = (date: Date | string | null | undefined): string => {
-  if (!date) return "";
-  const d = new Date(date);
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-};
 
 export const getWeekDates = (startDate: Date): Date[] => {
   const dates: Date[] = [];
@@ -26,11 +20,6 @@ export const getWeekDates = (startDate: Date): Date[] => {
 
 export const getDateKey = (date: Date): string => {
   return formatDate(date);
-};
-
-export const isSameDay = (date1: Date | null | undefined, date2: Date | null | undefined): boolean => {
-  if (!date1 || !date2) return false;
-  return getDateKey(date1) === getDateKey(date2);
 };
 
 export const getDayName = (date: Date): string => {
@@ -76,15 +65,4 @@ export const getTaskStyle = (mission: Mission): { top: string; height: string } 
 // 检查是否是今天
 export const isToday = (date: Date): boolean => {
   return isSameDay(date, new Date());
-};
-
-// 获取长期任务进度
-export const getLongtermProgress = (mission: Mission): number => {
-  const tp = mission.timeProps as LongTermTimeProps;
-  const now = new Date();
-  const start = new Date(tp.startDate);
-  const end = new Date(tp.endDate);
-  if (now < start) return 0;
-  if (now >= end) return 100;
-  return Math.round(((now.getTime() - start.getTime()) / (end.getTime() - start.getTime())) * 100);
 };

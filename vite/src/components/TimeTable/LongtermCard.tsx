@@ -6,7 +6,8 @@ interface LongtermCardProps {
 }
 
 export default function LongtermCard({ mission }: LongtermCardProps) {
-  const progress = getLongtermProgress(mission);
+  const tp = mission.timeProps as LongTermTimeProps;
+  const progress = getLongtermProgress(tp.startDate, tp.endDate);
 
   return (
     <div className="longterm-card">

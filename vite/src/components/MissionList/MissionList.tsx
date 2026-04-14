@@ -1,8 +1,10 @@
-import { useReducer, createContext, useContext, useEffect, useRef, ReactNode } from "react";
+import { useReducer, createContext, useContext, useEffect, useRef, useCallback, useState, ReactNode } from "react";
 import { Mission, MissionAction, ShortTermTimeProps, LongTermTimeProps, RepeatingTimeProps } from "../../types";
 
-export const MissionListContext = createContext<{ missions: Mission[] }>({
+export const MissionListContext = createContext<{ missions: Mission[]; reload: () => Promise<void>; isLoading: boolean }>({
   missions: [],
+  reload: async () => {},
+  isLoading: true,
 });
 
 export const MissionDispatchContext = createContext<{ dispatch: React.Dispatch<MissionAction> }>({
@@ -40,6 +42,7 @@ interface MissionListProviderProps {
 
 export function MissionListProvider({ children }: MissionListProviderProps) {
   const [missions, dispatch] = useReducer(reduceMissions, []);
+  const [isLoading, setIsLoading] = useState(true);
   const isInitialLoad = useRef(true);
 
   // Parse dates in mission data after loading
@@ -119,8 +122,19 @@ export function MissionListProvider({ children }: MissionListProviderProps) {
       if (data) {
         dispatch({ type: "LOAD", payload: data });
       }
+      setIsLoading(false);
     };
     loadMissions();
+  }, []);
+
+  // Reload function
+  const reload = useCallback(async () => {
+    setIsLoading(true);
+    const data = await loadData();
+    if (data) {
+      dispatch({ type: "LOAD", payload: data });
+    }
+    setIsLoading(false);
   }, []);
 
   // Save on change
@@ -133,7 +147,7 @@ export function MissionListProvider({ children }: MissionListProviderProps) {
   }, [missions]);
 
   return (
-    <MissionListContext.Provider value={{ missions }}>
+    <MissionListContext.Provider value={{ missions, reload, isLoading }}>
       <MissionDispatchContext.Provider value={{ dispatch }}>
         {children}
       </MissionDispatchContext.Provider>

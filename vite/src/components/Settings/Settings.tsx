@@ -5,7 +5,7 @@ import { useTheme } from "../Theme/ThemeProvider";
 import "./Settings.css";
 
 export default function SettingsPage() {
-  const { missions } = useMissionList();
+  const { missions, reload } = useMissionList();
   const { themes, currentTheme, switchTheme } = useTheme();
   const [message, setMessage] = useState("");
 
@@ -66,7 +66,8 @@ export default function SettingsPage() {
           } else {
             localStorage.setItem("todolist-missions", JSON.stringify(data));
           }
-          showMessage("导入成功，请刷新页面");
+          await reload();
+          showMessage("导入成功");
         } else {
           showMessage("文件格式不正确");
         }
@@ -77,14 +78,15 @@ export default function SettingsPage() {
     input.click();
   };
 
-  const handleClear = () => {
+  const handleClear = async () => {
     if (window.confirm("确定要清空所有任务吗？此操作不可恢复。")) {
       if (window.electronAPI) {
-        window.electronAPI.saveMissions([]);
+        await window.electronAPI.saveMissions([]);
       } else {
         localStorage.setItem("todolist-missions", JSON.stringify([]));
       }
-      showMessage("已清空，请刷新页面");
+      await reload();
+      showMessage("已清空");
     }
   };
 

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useMissionList, useMissionDispatch } from "../MissionList/MissionList";
 import { Mission, ShortTermTimeProps } from "../../types";
 import "./Missions.css";
@@ -7,28 +7,37 @@ import { generateId } from "./utils";
 import TaskCard from "./TaskCard";
 import AddModal from "./AddModal";
 import TaskDetailPanel from "./TaskDetailPanel";
+import { useToast } from "../Toast/Toast";
 
 // 主组件
 export default function Missions() {
   const { missions } = useMissionList();
   const { dispatch } = useMissionDispatch();
+  const { showToast } = useToast();
   const [activeClass, setActiveClass] = useState<string | null>(null);
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingMission, setEditingMission] = useState<Mission | null>(null);
   const [quickTitle, setQuickTitle] = useState("");
   const [newClassName, setNewClassName] = useState("");
 
-  const allClasses = [...new Set(missions.filter(m => m.parentId === null).map((m) => m.class))].sort();
-  const filtered = missions
-    .filter((m) => m.parentId === null && (activeClass ? m.class === activeClass : true))
-    .sort((a, b) => {
-      const aHasSubs = missions.some((sub) => sub.parentId === a.id);
-      const bHasSubs = missions.some((sub) => sub.parentId === b.id);
-      if (aHasSubs && a.completed && !b.completed) return 1;
-      if (bHasSubs && b.completed && !a.completed) return -1;
-      if (a.completed !== b.completed) return a.completed ? 1 : -1;
-      return 0;
-    });
+  const allClasses = useMemo(
+    () => [...new Set(missions.filter((m) => m.parentId === null).map((m) => m.class))].sort(),
+    [missions]
+  );
+  const filtered = useMemo(
+    () =>
+      missions
+        .filter((m) => m.parentId === null && (activeClass ? m.class === activeClass : true))
+        .sort((a, b) => {
+          const aHasSubs = missions.some((sub) => sub.parentId === a.id);
+          const bHasSubs = missions.some((sub) => sub.parentId === b.id);
+          if (aHasSubs && a.completed && !b.completed) return 1;
+          if (bHasSubs && b.completed && !a.completed) return -1;
+          if (a.completed !== b.completed) return a.completed ? 1 : -1;
+          return 0;
+        }),
+    [missions, activeClass]
+  );
 
   const handleAddClass = () => {
     const trimmed = newClassName.trim();
@@ -65,7 +74,7 @@ export default function Missions() {
 
     const subs = missions.filter((m) => m.parentId === id);
     if (subs.length > 0) {
-      alert("请先完成所有子任务");
+      showToast("请先完成所有子任务", "error");
       return;
     }
 

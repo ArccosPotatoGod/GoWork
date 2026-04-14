@@ -34,13 +34,13 @@ export default function TitleBar() {
         <span className="titlebar-title">Todo</span>
       </div>
       <div className="titlebar-controls">
-        <button className="titlebar-btn minimize" onClick={handleMinimize} title="最小化">
+        <button className="titlebar-btn minimize" onClick={handleMinimize} title="最小化" aria-label="最小化">
           <Minus size={14} />
         </button>
-        <button className="titlebar-btn maximize" onClick={handleMaximize} title={isMaximized ? "还原" : "最大化"}>
+        <button className="titlebar-btn maximize" onClick={handleMaximize} title={isMaximized ? "还原" : "最大化"} aria-label={isMaximized ? "还原" : "最大化"}>
           {isMaximized ? <Square size={12} /> : <Maximize2 size={12} />}
         </button>
-        <button className="titlebar-btn close" onClick={handleClose} title="关闭">
+        <button className="titlebar-btn close" onClick={handleClose} title="关闭" aria-label="关闭">
           <X size={14} />
         </button>
       </div>

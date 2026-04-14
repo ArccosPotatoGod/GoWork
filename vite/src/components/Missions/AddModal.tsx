@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Mission, ShortTermTimeProps, LongTermTimeProps, RepeatingTimeProps } from "../../types";
 import { X } from "lucide-react";
 import { generateId, formatDate, parseDate } from "./utils";
+import { useToast } from "../Toast/Toast";
 
 interface AddModalProps {
   isOpen: boolean;
@@ -11,6 +12,7 @@ interface AddModalProps {
 }
 
 export default function AddModal({ isOpen, onClose, onAdd, defaultClass }: AddModalProps) {
+  const { showToast } = useToast();
   const [form, setForm] = useState({
     title: "",
     class: defaultClass || "",
@@ -19,6 +21,7 @@ export default function AddModal({ isOpen, onClose, onAdd, defaultClass }: AddMo
     expectedDuration: 60,
     startDate: formatDate(new Date()),
     endDate: formatDate(new Date()),
+    repeatInterval: "weekly" as "daily" | "weekly" | "monthly",
   });
 
   if (!isOpen) return null;
@@ -27,7 +30,7 @@ export default function AddModal({ isOpen, onClose, onAdd, defaultClass }: AddMo
     e.preventDefault();
     if (!form.title.trim()) return;
     if (!form.class) {
-      alert("请输入分类");
+      showToast("请输入分类", "error");
       return;
     }
 
@@ -46,7 +49,7 @@ export default function AddModal({ isOpen, onClose, onAdd, defaultClass }: AddMo
       } as LongTermTimeProps;
     } else {
       timeProps = {
-        repeatInterval: "weekly",
+        repeatInterval: form.repeatInterval,
         nextDueDate: parseDate(form.dueDate) || new Date(),
       } as RepeatingTimeProps;
     }
@@ -74,6 +77,7 @@ export default function AddModal({ isOpen, onClose, onAdd, defaultClass }: AddMo
       expectedDuration: 60,
       startDate: formatDate(new Date()),
       endDate: formatDate(new Date()),
+      repeatInterval: "weekly",
     });
   };
 
@@ -82,7 +86,7 @@ export default function AddModal({ isOpen, onClose, onAdd, defaultClass }: AddMo
       <div className="modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <h3>新建任务</h3>
-          <button className="close-btn" onClick={onClose}>
+          <button className="close-btn" onClick={onClose} aria-label="关闭">
             <X size={20} />
           </button>
         </div>
@@ -123,6 +127,19 @@ export default function AddModal({ isOpen, onClose, onAdd, defaultClass }: AddMo
                 value={form.dueDate}
                 onChange={(e) => setForm({ ...form, dueDate: e.target.value })}
               />
+            </div>
+          )}
+          {form.type === "repeating" && (
+            <div className="form-group">
+              <label>重复周期</label>
+              <select
+                value={form.repeatInterval}
+                onChange={(e) => setForm({ ...form, repeatInterval: e.target.value as "daily" | "weekly" | "monthly" })}
+              >
+                <option value="daily">每天</option>
+                <option value="weekly">每周</option>
+                <option value="monthly">每月</option>
+              </select>
             </div>
           )}
           {form.type === "shortterm" && (

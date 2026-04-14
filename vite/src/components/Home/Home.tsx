@@ -2,13 +2,8 @@ import { useMemo } from "react";
 import { useMissionList } from "../MissionList/MissionList";
 import { Mission, ShortTermTimeProps, LongTermTimeProps } from "../../types";
 import { CheckCircle, Clock, AlertCircle, Calendar } from "lucide-react";
+import { formatShortDate, getLongtermProgress } from "../../utils/date";
 import "./Home.css";
-
-const formatDate = (date: Date | string | null | undefined): string => {
-  if (!date) return "";
-  const d = new Date(date);
-  return `${d.getMonth() + 1}月${d.getDate()}日`;
-};
 
 const formatFullDate = (date: Date | string | null | undefined): string => {
   if (!date) return "";
@@ -93,23 +88,11 @@ export default function Home() {
     return { total, completed, pending, todayShortterm, overdue, longterm, repeating, within7Days, dueWithin7Days, dueWithin7DaysAll };
   }, [missions]);
 
-  const getLongtermProgress = (mission: Mission): number => {
-    const tp = mission.timeProps as LongTermTimeProps;
-    const now = new Date();
-    const start = new Date(tp.startDate);
-    const end = new Date(tp.endDate);
-    if (now < start) return 0;
-    if (now >= end) return 100;
-    return Math.round(
-      ((now.getTime() - start.getTime()) / (end.getTime() - start.getTime())) * 100
-    );
-  };
-
   return (
     <div className="home-container">
       <div className="home-header">
         <h1>你好</h1>
-        <p className="date-display">{formatDate(new Date())}</p>
+        <p className="date-display">{formatShortDate(new Date())}</p>
       </div>
 
       <div className="stats-grid">
@@ -232,8 +215,8 @@ export default function Home() {
             <h3>长期任务进度</h3>
             <div className="longterm-list">
               {stats.longterm.slice(0, 5).map((m) => {
-                const progress = getLongtermProgress(m);
                 const tp = m.timeProps as LongTermTimeProps;
+                const progress = getLongtermProgress(tp.startDate, tp.endDate);
                 return (
                   <div key={m.id} className="longterm-item">
                     <div className="longterm-header">

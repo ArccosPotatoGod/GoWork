@@ -68,7 +68,7 @@ export default function TaskDetailPanel({ mission, onClose }: TaskDetailPanelPro
       <div className="detail-panel" onClick={(e) => e.stopPropagation()}>
         <div className="detail-header">
           <h3>任务详情</h3>
-          <button className="close-btn" onClick={onClose}>
+          <button className="close-btn" onClick={onClose} aria-label="关闭">
             <X size={20} />
           </button>
         </div>
