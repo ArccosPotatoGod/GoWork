@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { HOUR_HEIGHT } from "./utils";
 
 interface NowLineProps {
@@ -7,6 +7,7 @@ interface NowLineProps {
 
 export default function NowLine({ containerRef }: NowLineProps) {
   const [nowTop, setNowTop] = useState<number | null>(null);
+  const hasScrolled = useRef(false);
 
   useEffect(() => {
     const updateNowLine = () => {
@@ -18,21 +19,22 @@ export default function NowLine({ containerRef }: NowLineProps) {
     };
 
     updateNowLine();
-    const interval = setInterval(updateNowLine, 60000); // Update every minute
+    const interval = setInterval(updateNowLine, 60000);
 
     return () => clearInterval(interval);
   }, []);
 
   useEffect(() => {
-    if (nowTop !== null && containerRef.current) {
-      const container = containerRef.current;
-      const containerHeight = container.clientHeight;
-      const scrollTarget = nowTop - containerHeight / 2 + HOUR_HEIGHT / 2;
-      container.scrollTo({
-        top: Math.max(0, scrollTarget),
-        behavior: "smooth",
-      });
-    }
+    if (nowTop === null || !containerRef.current || hasScrolled.current) return;
+
+    const container = containerRef.current;
+    const containerHeight = container.clientHeight;
+    const scrollTarget = nowTop - containerHeight / 2 + HOUR_HEIGHT / 2;
+    container.scrollTo({
+      top: Math.max(0, scrollTarget),
+      behavior: "smooth",
+    });
+    hasScrolled.current = true;
   }, [nowTop, containerRef]);
 
   if (nowTop === null) return null;
