@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useMissionList, useMissionDispatch } from "./MissionList";
 import { Mission, ShortTermTimeProps, LongTermTimeProps, RepeatingTimeProps } from "../../types";
 import "./Missions.css";
-import { Plus, Trash2, Check, ChevronDown, ChevronUp, X, Clock } from "lucide-react";
+import { Plus, Check, ChevronDown, ChevronUp, X, Clock, Edit3 } from "lucide-react";
 
 const generateId = (): string => {
   if (typeof crypto !== "undefined" && crypto.randomUUID) return crypto.randomUUID();
@@ -15,13 +15,6 @@ const formatDate = (date: Date | string | null | undefined): string => {
   return d.toISOString().split("T")[0];
 };
 
-const formatDateTime = (date: Date | string | null | undefined): string => {
-  if (!date) return "";
-  const d = new Date(date);
-  const pad = (n: number) => n.toString().padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-};
-
 const parseDate = (dateStr: string): Date | null => {
   if (!dateStr) return null;
   return new Date(dateStr);
@@ -32,216 +25,242 @@ const isScheduled = (mission: Mission): boolean => {
   return mission.type === "shortterm" && (mission.timeProps as ShortTermTimeProps).startTimeSet === true;
 };
 
-interface TaskCardProps {
-  mission: Mission;
-  onToggle: (id: string) => void;
-  onDelete: (id: string) => void;
-}
+// 子任务卡片
+const SubTaskItem = ({ task, onToggle }: { task: Mission; onToggle: (id: string) => void }) => {
+  return (
+    <div className="subtask-item">
+      <button className="checkbox" onClick={() => onToggle(task.id)}>
+        {task.completed ? <Check size={16} /> : <div className="empty-check" />}
+      </button>
+      <span className={`subtask-title ${task.completed ? "completed" : ""}`}>{task.title}</span>
+    </div>
+  );
+};
 
-// 任务卡片
-const TaskCard = ({ mission, onToggle, onDelete }: TaskCardProps) => {
-  const [expanded, setExpanded] = useState(false);
+// 任务详情面板
+const TaskDetailPanel = ({ mission, onClose }: { mission: Mission; onClose: () => void }) => {
   const { dispatch } = useMissionDispatch();
+  const [form, setForm] = useState({
+    title: mission.title,
+    class: mission.class,
+    type: mission.type,
+    dueDate: mission.type === "shortterm" ? formatDate((mission.timeProps as ShortTermTimeProps).dueDate) : "",
+    expectedDuration: mission.type === "shortterm" ? (mission.timeProps as ShortTermTimeProps).expectedDuration : 60,
+    startDate: mission.type === "longterm" ? formatDate((mission.timeProps as LongTermTimeProps).startDate) : "",
+    endDate: mission.type === "longterm" ? formatDate((mission.timeProps as LongTermTimeProps).endDate) : "",
+    repeatInterval: mission.type === "repeating" ? (mission.timeProps as RepeatingTimeProps).repeatInterval : "weekly",
+    nextDueDate: mission.type === "repeating" ? formatDate((mission.timeProps as RepeatingTimeProps).nextDueDate) : "",
+  });
 
   const updateField = (field: string, value: unknown) => {
-    let updated = { ...mission };
-
-    if (field === "title") {
-      updated.title = value as string;
-    } else if (field === "description") {
-      updated.description = (value as string) || null;
-    } else if (field === "class") {
-      updated.class = value as string;
-    } else if (field === "type") {
-      const newType = value as Mission["type"];
-      let newTimeProps: ShortTermTimeProps | LongTermTimeProps | RepeatingTimeProps;
-      if (newType === "shortterm") {
-        newTimeProps = { dueDate: new Date(), expectedDuration: 60, startTimeSet: false } as ShortTermTimeProps;
-      } else if (newType === "longterm") {
-        newTimeProps = { startDate: new Date(), endDate: new Date() } as LongTermTimeProps;
-      } else {
-        newTimeProps = { repeatInterval: "weekly", nextDueDate: new Date() } as RepeatingTimeProps;
-      }
-      updated = { ...updated, type: newType, timeProps: newTimeProps };
-    } else if (field.startsWith("timeProps.")) {
-      const key = field.split(".")[1];
-      const tp = mission.timeProps as ShortTermTimeProps;
-      if (key === "expectedStartTime") {
-        updated.timeProps = { ...tp, expectedStartTime: parseDate(value as string) || undefined, startTimeSet: true };
-      } else if (key === "dueDate") {
-        updated.timeProps = { ...tp, dueDate: parseDate(value as string) || new Date() };
-      } else if (key === "expectedDuration") {
-        updated.timeProps = { ...tp, expectedDuration: parseInt(value as string, 10) };
-      }
-    } else {
-      return;
-    }
-
-    dispatch({ type: "UPDATE", payload: updated as Mission });
+    setForm((prev) => ({ ...prev, [field]: value }));
   };
 
-  const renderTypeBadge = () => {
-    const types = { shortterm: "短期", longterm: "长期", repeating: "重复" };
-    return <span className={`type-badge ${mission.type}`}>{types[mission.type]}</span>;
+  const handleSave = () => {
+    const now = new Date();
+    let timeProps: ShortTermTimeProps | LongTermTimeProps | RepeatingTimeProps;
+
+    if (form.type === "shortterm") {
+      timeProps = {
+        dueDate: parseDate(form.dueDate) || now,
+        expectedDuration: parseInt(String(form.expectedDuration), 10),
+        startTimeSet: (mission.timeProps as ShortTermTimeProps).startTimeSet || false,
+        expectedStartTime: (mission.timeProps as ShortTermTimeProps).expectedStartTime,
+      } as ShortTermTimeProps;
+    } else if (form.type === "longterm") {
+      timeProps = {
+        startDate: parseDate(form.startDate) || now,
+        endDate: parseDate(form.endDate) || now,
+      } as LongTermTimeProps;
+    } else {
+      timeProps = {
+        repeatInterval: form.repeatInterval as "daily" | "weekly" | "monthly",
+        nextDueDate: parseDate(form.nextDueDate) || now,
+      } as RepeatingTimeProps;
+    }
+
+    dispatch({
+      type: "UPDATE",
+      payload: {
+        ...mission,
+        title: form.title,
+        class: form.class,
+        type: form.type as Mission["type"],
+        timeProps,
+      },
+    });
+    onClose();
   };
 
   return (
-    <div className={`task-card ${mission.completed ? "completed" : ""}`}>
-      <div className="task-header" onClick={() => setExpanded(!expanded)}>
-        <button
-          className="checkbox"
-          onClick={(e) => {
-            e.stopPropagation();
-            onToggle(mission.id);
-          }}
-        >
-          {mission.completed ? <Check size={18} /> : <div className="empty-check" />}
-        </button>
-        <span className="task-title">{mission.title}</span>
-        {renderTypeBadge()}
-        {mission.type === "shortterm" && !isScheduled(mission) && (
-          <span className="unscheduled-badge">
-            <Clock size={14} />
-          </span>
-        )}
-        <span className="expand-icon">
-          {expanded ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
-        </span>
-      </div>
-
-      {expanded && (
-        <div className="task-body">
-          <div className="task-meta">
-            <div className="meta-row">
-              <span className="label">分类</span>
-              <input
-                className="meta-input"
-                value={mission.class}
-                onChange={(e) => updateField("class", e.target.value)}
-                onClick={(e) => e.stopPropagation()}
-              />
-            </div>
-            <div className="meta-row">
-              <span className="label">类型</span>
-              <select
-                className="meta-select"
-                value={mission.type}
-                onChange={(e) => updateField("type", e.target.value)}
-                onClick={(e) => e.stopPropagation()}
-              >
-                <option value="shortterm">短期任务</option>
-                <option value="longterm">长期任务</option>
-                <option value="repeating">重复任务</option>
-              </select>
-            </div>
+    <div className="detail-panel-overlay" onClick={onClose}>
+      <div className="detail-panel" onClick={(e) => e.stopPropagation()}>
+        <div className="detail-header">
+          <h3>任务详情</h3>
+          <button className="close-btn" onClick={onClose}>
+            <X size={20} />
+          </button>
+        </div>
+        <div className="detail-body">
+          <div className="form-group">
+            <label>标题</label>
+            <input value={form.title} onChange={(e) => updateField("title", e.target.value)} />
+          </div>
+          <div className="form-group">
+            <label>分类</label>
+            <input value={form.class} onChange={(e) => updateField("class", e.target.value)} />
+          </div>
+          <div className="form-group">
+            <label>类型</label>
+            <select value={form.type} onChange={(e) => updateField("type", e.target.value)}>
+              <option value="shortterm">短期任务</option>
+              <option value="longterm">长期任务</option>
+              <option value="repeating">重复任务</option>
+            </select>
           </div>
 
-          {mission.type === "shortterm" && (
-            <div className="task-dates">
-              <div className="date-item">
-                <span className="label">截止日期</span>
-                <input
-                  type="date"
-                  className="meta-input"
-                  value={formatDate((mission.timeProps as ShortTermTimeProps).dueDate)}
-                  onChange={(e) => updateField("timeProps.dueDate", e.target.value)}
-                  onClick={(e) => e.stopPropagation()}
-                />
+          {form.type === "shortterm" && (
+            <>
+              <div className="form-group">
+                <label>截止日期</label>
+                <input type="date" value={form.dueDate} onChange={(e) => updateField("dueDate", e.target.value)} />
               </div>
-              <div className="date-item">
-                <span className="label">预期开始</span>
-                <input
-                  type="datetime-local"
-                  className="meta-input datetime"
-                  value={
-                    (mission.timeProps as ShortTermTimeProps).expectedStartTime
-                      ? formatDateTime((mission.timeProps as ShortTermTimeProps).expectedStartTime)
-                      : ""
-                  }
-                  onChange={(e) => updateField("timeProps.expectedStartTime", e.target.value)}
-                  onClick={(e) => e.stopPropagation()}
-                />
-              </div>
-              <div className="date-item">
-                <span className="label">耗时(分钟)</span>
+              <div className="form-group">
+                <label>预计耗时（分钟）</label>
                 <input
                   type="number"
-                  className="meta-input short"
-                  value={(mission.timeProps as ShortTermTimeProps).expectedDuration}
-                  onChange={(e) => updateField("timeProps.expectedDuration", e.target.value)}
-                  onClick={(e) => e.stopPropagation()}
+                  value={form.expectedDuration}
+                  onChange={(e) => updateField("expectedDuration", parseInt(e.target.value, 10))}
                   min="1"
                 />
               </div>
-            </div>
+            </>
           )}
 
-          {mission.type === "longterm" && (
-            <div className="task-dates">
-              <div className="date-item">
-                <span className="label">开始日期</span>
-                <input
-                  type="date"
-                  className="meta-input"
-                  value={formatDate((mission.timeProps as LongTermTimeProps).startDate)}
-                  onChange={(e) => updateField("timeProps.startDate", e.target.value)}
-                  onClick={(e) => e.stopPropagation()}
-                />
+          {form.type === "longterm" && (
+            <>
+              <div className="form-group">
+                <label>开始日期</label>
+                <input type="date" value={form.startDate} onChange={(e) => updateField("startDate", e.target.value)} />
               </div>
-              <div className="date-item">
-                <span className="label">结束日期</span>
-                <input
-                  type="date"
-                  className="meta-input"
-                  value={formatDate((mission.timeProps as LongTermTimeProps).endDate)}
-                  onChange={(e) => updateField("timeProps.endDate", e.target.value)}
-                  onClick={(e) => e.stopPropagation()}
-                />
+              <div className="form-group">
+                <label>结束日期</label>
+                <input type="date" value={form.endDate} onChange={(e) => updateField("endDate", e.target.value)} />
               </div>
-            </div>
+            </>
           )}
 
-          {mission.type === "repeating" && (
-            <div className="task-dates">
-              <div className="date-item">
-                <span className="label">重复间隔</span>
-                <select
-                  className="meta-select"
-                  value={(mission.timeProps as RepeatingTimeProps).repeatInterval}
-                  onChange={(e) =>
-                    updateField("timeProps.repeatInterval", e.target.value)
-                  }
-                  onClick={(e) => e.stopPropagation()}
-                >
+          {form.type === "repeating" && (
+            <>
+              <div className="form-group">
+                <label>重复间隔</label>
+                <select value={form.repeatInterval} onChange={(e) => updateField("repeatInterval", e.target.value)}>
                   <option value="daily">每天</option>
                   <option value="weekly">每周</option>
                   <option value="monthly">每月</option>
                 </select>
               </div>
-              <div className="date-item">
-                <span className="label">下次执行</span>
-                <input
-                  type="date"
-                  className="meta-input"
-                  value={formatDate((mission.timeProps as RepeatingTimeProps).nextDueDate)}
-                  onChange={(e) => updateField("timeProps.nextDueDate", e.target.value)}
-                  onClick={(e) => e.stopPropagation()}
-                />
+              <div className="form-group">
+                <label>下次执行</label>
+                <input type="date" value={form.nextDueDate} onChange={(e) => updateField("nextDueDate", e.target.value)} />
               </div>
-            </div>
+            </>
           )}
+        </div>
+        <div className="detail-footer">
+          <button className="cancel-btn" onClick={onClose}>取消</button>
+          <button className="submit-btn" onClick={handleSave}>保存</button>
+        </div>
+      </div>
+    </div>
+  );
+};
 
-          <div className="task-actions">
-            <button className="delete-btn" onClick={() => onDelete(mission.id)}>
-              <Trash2 size={16} />
-              删除
-            </button>
-          </div>
+// 任务卡片
+const TaskCard = ({ mission, onToggle, onEdit }: TaskCardProps) => {
+  const [expanded, setExpanded] = useState(false);
+  const { missions } = useMissionList();
+  const { dispatch } = useMissionDispatch();
+
+  // 获取子任务
+  const subTasks = missions.filter((m: Mission) => m.parentId === mission.id);
+
+  const handleAddSubTask = () => {
+    const title = window.prompt("输入子任务标题：");
+    if (!title) return;
+
+    const newTask: Mission = {
+      parentId: mission.id,
+      class: mission.class,
+      id: generateId(),
+      title,
+      description: null,
+      createdDate: new Date(),
+      type: "shortterm",
+      timeProps: { dueDate: new Date(), expectedDuration: 30, startTimeSet: false } as ShortTermTimeProps,
+      subTasks: [],
+      completed: false,
+    };
+
+    dispatch({ type: "ADD", payload: newTask });
+  };
+
+  return (
+    <div className={`task-card ${mission.completed ? "completed" : ""}`}>
+      <div className="task-header">
+        <button
+          className="checkbox"
+          onClick={() => onToggle(mission.id)}
+        >
+          {mission.completed ? <Check size={18} /> : <div className="empty-check" />}
+        </button>
+        <span className="task-title" onClick={() => onEdit(mission)}>{mission.title}</span>
+        {mission.type === "shortterm" && !isScheduled(mission) && (
+          <span className="unscheduled-badge">
+            <Clock size={14} />
+          </span>
+        )}
+        <button className="edit-btn" onClick={() => onEdit(mission)}>
+          <Edit3 size={16} />
+        </button>
+        <span className="expand-icon" onClick={() => setExpanded(!expanded)}>
+          {expanded ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
+        </span>
+      </div>
+
+      {expanded && subTasks.length > 0 && (
+        <div className="task-body subtask-list">
+          {subTasks.map((sub) => (
+            <SubTaskItem key={sub.id} task={sub} onToggle={onToggle} />
+          ))}
+          {subTasks.length === 0 && (
+            <div className="empty-subtask">暂无子任务</div>
+          )}
+          <button className="add-subtask-btn" onClick={handleAddSubTask}>
+            <Plus size={14} />
+            添加子任务
+          </button>
+        </div>
+      )}
+
+      {expanded && subTasks.length === 0 && (
+        <div className="task-body subtask-list">
+          <div className="empty-subtask">暂无子任务</div>
+          <button className="add-subtask-btn" onClick={handleAddSubTask}>
+            <Plus size={14} />
+            添加子任务
+          </button>
         </div>
       )}
     </div>
   );
 };
+
+interface TaskCardProps {
+  mission: Mission;
+  onToggle: (id: string) => void;
+  onEdit: (mission: Mission) => void;
+}
 
 interface AddModalProps {
   isOpen: boolean;
@@ -391,13 +410,12 @@ export default function Missions() {
   const { dispatch } = useMissionDispatch();
   const [activeClass, setActiveClass] = useState<string | null>(null);
   const [showAddModal, setShowAddModal] = useState(false);
+  const [editingMission, setEditingMission] = useState<Mission | null>(null);
   const [quickTitle, setQuickTitle] = useState("");
   const [newClassName, setNewClassName] = useState("");
 
-  const allClasses = [...new Set(missions.map((m) => m.class))].sort();
-  const filtered = activeClass
-    ? missions.filter((m) => m.class === activeClass)
-    : missions;
+  const allClasses = [...new Set(missions.filter(m => m.parentId === null).map((m) => m.class))].sort();
+  const filtered = missions.filter((m) => m.parentId === null && (activeClass ? m.class === activeClass : true));
 
   const handleAddClass = () => {
     const trimmed = newClassName.trim();
@@ -410,9 +428,6 @@ export default function Missions() {
   const handleAdd = (mission: Mission) => dispatch({ type: "ADD", payload: mission });
   const handleToggle = (id: string) =>
     dispatch({ type: "TOGGLE_MISSION", payload: id });
-  const handleDelete = (id: string) => {
-    if (window.confirm("确定删除？")) dispatch({ type: "REMOVE", payload: id });
-  };
 
   const handleQuickAdd = () => {
     const title = quickTitle.trim();
@@ -449,7 +464,7 @@ export default function Missions() {
             onClick={() => setActiveClass(null)}
           >
             <span>全部</span>
-            <span className="count">{missions.length}</span>
+            <span className="count">{missions.filter((m) => m.parentId === null).length}</span>
           </li>
           {allClasses.map((cls) => (
             <li
@@ -459,7 +474,7 @@ export default function Missions() {
             >
               <span>{cls}</span>
               <span className="count">
-                {missions.filter((m) => m.class === cls).length}
+                {missions.filter((m) => m.parentId === null && m.class === cls).length}
               </span>
             </li>
           ))}
@@ -511,7 +526,7 @@ export default function Missions() {
                 key={m.id}
                 mission={m}
                 onToggle={handleToggle}
-                onDelete={handleDelete}
+                onEdit={setEditingMission}
               />
             ))
           )}
@@ -524,6 +539,10 @@ export default function Missions() {
         onAdd={handleAdd}
         defaultClass={activeClass}
       />
+
+      {editingMission && (
+        <TaskDetailPanel mission={editingMission} onClose={() => setEditingMission(null)} />
+      )}
     </div>
   );
 }
