@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Settings as SettingsIcon, Download, Upload, Trash2, Info } from "lucide-react";
-import { useMissionList } from "./MissionList";
+import { useMissionList } from "../MissionList/MissionList";
 import "./Settings.css";
 
 export default function SettingsPage() {

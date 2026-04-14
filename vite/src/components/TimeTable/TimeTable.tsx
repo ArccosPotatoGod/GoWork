@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect, useRef } from "react";
-import { useMissionList, useMissionDispatch } from "./MissionList";
+import { useMissionList, useMissionDispatch } from "../MissionList/MissionList";
 import { Mission, ShortTermTimeProps, LongTermTimeProps } from "../../types";
 import { ChevronLeft, ChevronRight, Calendar, Clock, GripVertical } from "lucide-react";
 import "./TimeTable.css";

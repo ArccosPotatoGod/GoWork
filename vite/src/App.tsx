@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { MissionListProvider } from "./components/content/MissionList";
+import { MissionListProvider } from "./components/MissionList/MissionList";
 import Sidebar from "./components/sidebar/Sidebar";
-import HomePage from "./components/content/Home";
-import Profile from "./components/content/Profile";
-import SettingsPage from "./components/content/Settings";
-import Missions from "./components/content/Missions";
-import TimeTable from "./components/content/TimeTable";
+import HomePage from "./components/Home/Home";
+import Profile from "./components/Profile/Profile";
+import SettingsPage from "./components/Settings/Settings";
+import Missions from "./components/Missions/Missions";
+import TimeTable from "./components/TimeTable/TimeTable";
 import "./App.css";
 import {
   Home as HomeIcon,
