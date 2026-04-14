@@ -28,9 +28,9 @@ export default function App() {
   const components: MenuItem[] = [
     { id: "home", icon: HomeIcon, label: HomePage },
     { id: "profile", icon: User, label: Profile },
-    { id: "settings", icon: SettingsIcon, label: SettingsPage },
-    { id: "missions", icon: Rocket, label: Missions },
     { id: "timetable", icon: Calendar, label: TimeTable },
+    { id: "missions", icon: Rocket, label: Missions },
+    { id: "settings", icon: SettingsIcon, label: SettingsPage },
   ];
 
   const RenderContent = ({ active }: { active: string }) => {

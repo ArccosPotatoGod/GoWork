@@ -283,21 +283,56 @@ export default function TimeTable() {
   const renderWeekView = () => {
     return (
       <div className="week-view">
-        {/* 左侧：未排任务列表 */}
-        <div className="unscheduled-list">
-          <div className="list-header">
-            <Clock size={16} />
-            <span>待排任务</span>
-            <span className="count">{unscheduledTasks.length}</span>
+        {/* 左侧：未排任务列表和长期任务 */}
+        <div className="left-sidebar">
+          <div className="unscheduled-list">
+            <div className="list-header">
+              <Clock size={16} />
+              <span>待排任务</span>
+              <span className="count">{unscheduledTasks.length}</span>
+            </div>
+            <div className="list-body">
+              {unscheduledTasks.length === 0 ? (
+                <div className="empty">暂无待排任务</div>
+              ) : (
+                unscheduledTasks.map((m) => (
+                  <UnscheduledTask key={m.id} mission={m} onPointerDown={handlePointerDown} />
+                ))
+              )}
+            </div>
           </div>
-          <div className="list-body">
-            {unscheduledTasks.length === 0 ? (
-              <div className="empty">暂无待排任务</div>
-            ) : (
-              unscheduledTasks.map((m) => (
-                <UnscheduledTask key={m.id} mission={m} onPointerDown={handlePointerDown} />
-              ))
-            )}
+
+          <div className="longterm-section">
+            <div className="section-header">
+              <h3>长期任务</h3>
+              <span className="task-count">{longtermMissions.length} 个任务</span>
+            </div>
+            <div className="longterm-list">
+              {longtermMissions.length === 0 ? (
+                <div className="empty-state">暂无长期任务</div>
+              ) : (
+                longtermMissions.map((mission) => {
+                  const progress = getLongtermProgress(mission);
+                  return (
+                    <div key={mission.id} className="longterm-card">
+                      <div className="longterm-info">
+                        <div className="longterm-title">{mission.title}</div>
+                        <div className="longterm-dates">
+                          {formatDate((mission.timeProps as LongTermTimeProps).startDate)} 至{" "}
+                          {formatDate((mission.timeProps as LongTermTimeProps).endDate)}
+                        </div>
+                      </div>
+                      <div className="longterm-progress-container">
+                        <div className="progress-bar">
+                          <div className="progress-fill" style={{ width: `${progress}%` }} />
+                        </div>
+                        <span className="progress-text">{progress}%</span>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
           </div>
         </div>
 
@@ -378,40 +413,6 @@ export default function TimeTable() {
                 );
               })}
             </div>
-          </div>
-        </div>
-
-        {/* 右侧下方：长期任务 */}
-        <div className="longterm-section">
-          <div className="section-header">
-            <h3>长期任务</h3>
-            <span className="task-count">{longtermMissions.length} 个任务</span>
-          </div>
-          <div className="longterm-list">
-            {longtermMissions.length === 0 ? (
-              <div className="empty-state">暂无长期任务</div>
-            ) : (
-              longtermMissions.map((mission) => {
-                const progress = getLongtermProgress(mission);
-                return (
-                  <div key={mission.id} className="longterm-card">
-                    <div className="longterm-info">
-                      <div className="longterm-title">{mission.title}</div>
-                      <div className="longterm-dates">
-                        {formatDate((mission.timeProps as LongTermTimeProps).startDate)} 至{" "}
-                        {formatDate((mission.timeProps as LongTermTimeProps).endDate)}
-                      </div>
-                    </div>
-                    <div className="longterm-progress-container">
-                      <div className="progress-bar">
-                        <div className="progress-fill" style={{ width: `${progress}%` }} />
-                      </div>
-                      <span className="progress-text">{progress}%</span>
-                    </div>
-                  </div>
-                );
-              })
-            )}
           </div>
         </div>
       </div>
