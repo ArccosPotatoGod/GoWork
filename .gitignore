@@ -3,3 +3,22 @@
 
 # npm packages
 node_modules/
+
+# Build output
+dist/
+release/
+
+# macOS
+.DS_Store
+
+# Logs
+*.log
+npm-debug.log*
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Electron
+electron/*.log
