@@ -25,7 +25,7 @@ export default function NowLine({ containerRef }: NowLineProps) {
   }, []);
 
   useEffect(() => {
-    if (nowTop === null || !containerRef.current || hasScrolled.current) return;
+    if (nowTop === null || !containerRef || !containerRef.current || hasScrolled.current) return;
 
     const container = containerRef.current;
     const containerHeight = container.clientHeight;
