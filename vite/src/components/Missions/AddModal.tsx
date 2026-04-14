@@ -1,0 +1,145 @@
+import { useState } from "react";
+import { Mission, ShortTermTimeProps, LongTermTimeProps, RepeatingTimeProps } from "../../types";
+import { X } from "lucide-react";
+import { generateId, formatDate, parseDate } from "./utils";
+
+interface AddModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  onAdd: (mission: Mission) => void;
+  defaultClass: string | null;
+}
+
+export default function AddModal({ isOpen, onClose, onAdd, defaultClass }: AddModalProps) {
+  const [form, setForm] = useState({
+    title: "",
+    class: defaultClass || "",
+    type: "shortterm" as Mission["type"],
+    dueDate: formatDate(new Date()),
+    expectedDuration: 60,
+  });
+
+  if (!isOpen) return null;
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!form.title.trim()) return;
+    if (!form.class) {
+      alert("请输入分类");
+      return;
+    }
+
+    const now = new Date();
+    let timeProps: ShortTermTimeProps | LongTermTimeProps | RepeatingTimeProps;
+
+    if (form.type === "shortterm") {
+      timeProps = {
+        dueDate: parseDate(form.dueDate) || new Date(),
+        expectedDuration: parseInt(String(form.expectedDuration), 10),
+      } as ShortTermTimeProps;
+    } else if (form.type === "longterm") {
+      timeProps = {
+        startDate: parseDate(form.dueDate) || new Date(),
+        endDate: parseDate(form.dueDate) || new Date(),
+      } as LongTermTimeProps;
+    } else {
+      timeProps = {
+        repeatInterval: "weekly",
+        nextDueDate: parseDate(form.dueDate) || new Date(),
+      } as RepeatingTimeProps;
+    }
+
+    const newMission: Mission = {
+      parentId: null,
+      class: form.class,
+      id: generateId(),
+      title: form.title.trim(),
+      description: null,
+      createdDate: now,
+      type: form.type,
+      timeProps,
+      subTasks: [],
+      completed: false,
+    };
+
+    onAdd(newMission);
+    onClose();
+    setForm({
+      title: "",
+      class: form.class,
+      type: "shortterm",
+      dueDate: formatDate(new Date()),
+      expectedDuration: 60,
+    });
+  };
+
+  return (
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="modal" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-header">
+          <h3>新建任务</h3>
+          <button className="close-btn" onClick={onClose}>
+            <X size={20} />
+          </button>
+        </div>
+        <form onSubmit={handleSubmit}>
+          <div className="form-group">
+            <label>标题 *</label>
+            <input
+              autoFocus
+              value={form.title}
+              onChange={(e) => setForm({ ...form, title: e.target.value })}
+              placeholder="任务名称"
+            />
+          </div>
+          <div className="form-group">
+            <label>分类 *</label>
+            <input
+              value={form.class}
+              onChange={(e) => setForm({ ...form, class: e.target.value })}
+              placeholder="如：学习、工作"
+            />
+          </div>
+          <div className="form-group">
+            <label>类型</label>
+            <select
+              value={form.type}
+              onChange={(e) => setForm({ ...form, type: e.target.value as Mission["type"] })}
+            >
+              <option value="shortterm">短期任务</option>
+              <option value="longterm">长期任务</option>
+              <option value="repeating">重复任务</option>
+            </select>
+          </div>
+          <div className="form-group">
+            <label>截止日期</label>
+            <input
+              type="date"
+              value={form.dueDate}
+              onChange={(e) => setForm({ ...form, dueDate: e.target.value })}
+            />
+          </div>
+          {form.type === "shortterm" && (
+            <div className="form-group">
+              <label>预计耗时（分钟）</label>
+              <input
+                type="number"
+                value={form.expectedDuration}
+                onChange={(e) => setForm({ ...form, expectedDuration: parseInt(e.target.value, 10) })}
+                min="1"
+              />
+            </div>
+          )}
+          <div className="modal-footer">
+            <button type="button" className="cancel-btn" onClick={onClose}>
+              取消
+            </button>
+            <button type="submit" className="submit-btn">
+              创建
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
