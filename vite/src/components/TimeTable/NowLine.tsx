@@ -26,10 +26,11 @@ export default function NowLine({ containerRef }: NowLineProps) {
   }, []);
 
   useEffect(() => {
-    if (nowTop === null || !containerRef || !containerRef.current) return;
 
     // 延迟滚动，确保容器已完全渲染
     const timer = setTimeout(() => {
+      console.log(nowTop, containerRef, containerRef?.current||null);
+      if (nowTop === null || !containerRef || !containerRef.current) return;
       if (!containerRef.current) return;
 
       const container = containerRef.current;
