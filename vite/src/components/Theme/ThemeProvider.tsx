@@ -12,6 +12,75 @@ const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 const THEME_STORAGE_KEY = "app-theme-filename";
 
+// Default CSS variable fallbacks - used to ensure all vars have values
+const DEFAULT_CSS_VARIABLES = `
+:root {
+  /* Background */
+  --color-bg: #f3f4f6;
+  --color-surface: #ffffff;
+  --color-surface-hover: #f9fafb;
+  --color-surface-active: #f1f5f9;
+  /* Sidebar */
+  --color-sidebar-bg: #ffffff;
+  --color-sidebar-item-hover: #f3f4f6;
+  /* Text */
+  --color-text-primary: #111827;
+  --color-text-secondary: #6b7280;
+  --color-text-muted: #9ca3af;
+  --color-text-inverse: #ffffff;
+  /* Border */
+  --color-border: #e5e7eb;
+  --color-border-light: #f3f4f6;
+  --color-border-strong: #d1d5db;
+  /* Primary - Orange */
+  --color-primary: #f97316;
+  --color-primary-hover: #ea580c;
+  --color-primary-light: #fff7ed;
+  --color-primary-text: #ffffff;
+  /* Purple accent */
+  --color-accent: #4f46e5;
+  --color-accent-hover: #6366f1;
+  --color-accent-light: #eef2ff;
+  /* Success - Green */
+  --color-success: #10b981;
+  --color-success-light: #d1fae5;
+  --color-success-text: #065f46;
+  /* Warning - Amber */
+  --color-warning: #f59e0b;
+  --color-warning-light: #fef3c7;
+  --color-warning-text: #92400e;
+  /* Error - Red */
+  --color-error: #ef4444;
+  --color-error-light: #fee2e2;
+  --color-error-text: #dc2626;
+  /* Info - Blue */
+  --color-info: #3b82f6;
+  --color-info-light: #dbeafe;
+  --color-info-text: #1e40af;
+  /* Today indicator */
+  --color-today: #4f46e5;
+  --color-today-text: #ffffff;
+  /* Complete */
+  --color-complete-bg: #d1fae5;
+  --color-complete-text: #065f46;
+  /* Titlebar */
+  --color-titlebar-bg: #ffffff;
+  --color-titlebar-border: #e5e7eb;
+  --color-titlebar-text: #1e293b;
+  --color-titlebar-btn: #64748b;
+  --color-titlebar-btn-hover-bg: #f1f5f9;
+  --color-titlebar-btn-close-hover: #ef4444;
+  /* Timeline */
+  --color-hour-cell-border: #f7f3fa;
+  --color-drop-target: #eff6ff;
+  --color-drop-preview: #f59e0b;
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 1px 3px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+`;
+
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [themes, setThemes] = useState<ThemeInfo[]>([]);
   const [currentTheme, setCurrentTheme] = useState<string>("default.css");
@@ -25,7 +94,16 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       const oldStyle = document.getElementById("user-theme");
       if (oldStyle) oldStyle.remove();
 
-      // 注入新主题
+      // 确保默认 CSS 变量存在（只创建一次）
+      let defaultStyle = document.getElementById("default-vars");
+      if (!defaultStyle) {
+        defaultStyle = document.createElement("style");
+        defaultStyle.id = "default-vars";
+        defaultStyle.textContent = DEFAULT_CSS_VARIABLES;
+        document.head.appendChild(defaultStyle);
+      }
+
+      // 注入主题（覆盖默认值）
       const style = document.createElement("style");
       style.id = "user-theme";
       style.textContent = result.data;
