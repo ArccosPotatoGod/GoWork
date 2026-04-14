@@ -22,3 +22,5 @@ npm-debug.log*
 
 # Electron
 electron/*.log
+
+themes/*.css

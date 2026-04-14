@@ -37,13 +37,31 @@ const getMissionsFilePath = () => {
 
 const getThemesDir = () => {
     if (app.isPackaged) {
-        return path.join(process.resourcesPath, "themes");
+        return path.join(app.getPath("userData"), "themes");
     }
     return path.join(__dirname, "themes");
 };
 
+const ensureUserThemes = () => {
+    if (!app.isPackaged) return;
+    const themesDir = getThemesDir();
+    if (!fs.existsSync(themesDir)) {
+        fs.mkdirSync(themesDir, { recursive: true });
+    }
+    // 内置主题列表
+    const bundledThemes = ["default.css", "dark.css"];
+    bundledThemes.forEach((filename) => {
+        const src = path.join(__dirname, "themes", filename);
+        const dest = path.join(themesDir, filename);
+        if (!fs.existsSync(dest) && fs.existsSync(src)) {
+            fs.copyFileSync(src, dest);
+        }
+    });
+};
+
 app.whenReady().then(() => {
     createWindow();
+    ensureUserThemes();
 
     // 保存任务列表到用户数据目录
     ipcMain.handle("save-missions", async (event, missions) => {
