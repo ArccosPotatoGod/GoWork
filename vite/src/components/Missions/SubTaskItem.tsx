@@ -11,7 +11,7 @@ interface SubTaskItemProps {
 export default function SubTaskItem({ task, onToggle, onEdit, onDelete }: SubTaskItemProps) {
   return (
     <div className="subtask-item">
-      <button className="checkbox" onClick={() => onToggle(task.id)}>
+      <button className={`checkbox priority-${task.priority}`} onClick={() => onToggle(task.id)}>
         {task.completed ? <Check size={16} /> : <div className="empty-check" />}
       </button>
       <span className="subtask-title" onClick={() => onEdit(task)}>{task.title}</span>

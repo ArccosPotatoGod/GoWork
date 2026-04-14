@@ -50,6 +50,11 @@ export function MissionListProvider({ children }: MissionListProviderProps) {
     return data.map((m) => {
       const parsed = { ...m };
 
+      // Default priority to 2 (重要但不紧急) if not set
+      if (parsed.priority === undefined) {
+        parsed.priority = 2;
+      }
+
       // Parse createdDate
       if (typeof parsed.createdDate === "string") {
         parsed.createdDate = new Date(parsed.createdDate);

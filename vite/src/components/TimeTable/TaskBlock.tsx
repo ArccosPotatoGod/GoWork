@@ -27,10 +27,11 @@ export default function TaskBlock({ mission, missions, isDragging, onPointerDown
   const height = Math.max(duration * PX_PER_MINUTE, 20);
 
   const parent = mission.parentId ? missions.find((m) => m.id === mission.parentId) : null;
+  const priorityClass = `priority-${mission.priority}`;
 
   return (
     <div
-      className={`task-block shortterm ${mission.parentId ? "subtask" : ""} ${isDragging ? "dragging" : ""} ${isCompact ? "compact" : ""}`}
+      className={`task-block ${priorityClass} ${mission.parentId ? "subtask" : ""} ${isDragging ? "dragging" : ""} ${isCompact ? "compact" : ""}`}
       style={{ top: `${top}px`, height: `${height}px` }}
       onPointerDown={(e) => {
         const cardEl = e.currentTarget as HTMLDivElement;

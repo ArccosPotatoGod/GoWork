@@ -76,4 +76,22 @@
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
   --shadow-md: 0 1px 3px rgba(0, 0, 0, 0.1);
   --shadow-lg: 0 4px 6px rgba(0, 0, 0, 0.1);
+
+  /* Priority - ordered by urgency/importance */
+  /* Priority 1: 重要且紧急 (Important & Urgent) - Red */
+  --color-priority-1: #ef4444;
+  --color-priority-1-light: #fee2e2;
+  --color-priority-1-text: #dc2626;
+  /* Priority 2: 重要但不紧急 (Important but Not Urgent) - Orange */
+  --color-priority-2: #f97316;
+  --color-priority-2-light: #fff7ed;
+  --color-priority-2-text: #ea580c;
+  /* Priority 3: 紧急但不重要 (Urgent but Not Important) - Yellow */
+  --color-priority-3: #eab308;
+  --color-priority-3-light: #fef9c3;
+  --color-priority-3-text: #a16207;
+  /* Priority 4: 不重要不紧急 (Not Important, Not Urgent) - Gray */
+  --color-priority-4: #9ca3af;
+  --color-priority-4-light: #f3f4f6;
+  --color-priority-4-text: #4b5563;
 }

@@ -78,6 +78,19 @@ const DEFAULT_CSS_VARIABLES = `
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
   --shadow-md: 0 1px 3px rgba(0, 0, 0, 0.1);
   --shadow-lg: 0 4px 6px rgba(0, 0, 0, 0.1);
+  /* Priority colors */
+  --color-priority-1: #ef4444;
+  --color-priority-1-light: #fee2e2;
+  --color-priority-1-text: #dc2626;
+  --color-priority-2: #f97316;
+  --color-priority-2-light: #fff7ed;
+  --color-priority-2-text: #ea580c;
+  --color-priority-3: #eab308;
+  --color-priority-3-light: #fef9c3;
+  --color-priority-3-text: #a16207;
+  --color-priority-4: #9ca3af;
+  --color-priority-4-light: #f3f4f6;
+  --color-priority-4-text: #4b5563;
 }
 `;
 
@@ -103,10 +116,24 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
         document.head.appendChild(defaultStyle);
       }
 
+      // 检查主题中缺失的变量
+      const allVars = [
+        // Priority colors
+        '--color-priority-1', '--color-priority-1-light', '--color-priority-1-text',
+        '--color-priority-2', '--color-priority-2-light', '--color-priority-2-text',
+        '--color-priority-3', '--color-priority-3-light', '--color-priority-3-text',
+        '--color-priority-4', '--color-priority-4-light', '--color-priority-4-text',
+      ];
+      const themeContent = result.data;
+      const missingVars = allVars.filter(v => !themeContent.includes(v));
+      if (missingVars.length > 0) {
+        console.warn(`[Theme] Missing CSS variables in "${filename}", using defaults:`, missingVars);
+      }
+
       // 注入主题（覆盖默认值）
       const style = document.createElement("style");
       style.id = "user-theme";
-      style.textContent = result.data;
+      style.textContent = themeContent;
       document.head.appendChild(style);
     }
   }, []);

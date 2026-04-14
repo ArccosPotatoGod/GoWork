@@ -18,10 +18,11 @@ export default function DraggableCardClone({
   cardHeight,
 }: DraggableCardCloneProps) {
   const parent = mission.parentId ? missions.find((m) => m.id === mission.parentId) : null;
+  const priorityClass = `priority-${mission.priority}`;
 
   return (
     <div
-      className={`dragging-card-clone ${mission.parentId ? "subtask" : ""}`}
+      className={`dragging-card-clone ${priorityClass} ${mission.parentId ? "subtask" : ""}`}
       style={{
         position: "fixed",
         left: x - cardWidth / 2,

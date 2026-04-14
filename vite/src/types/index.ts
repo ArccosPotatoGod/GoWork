@@ -1,3 +1,16 @@
+// ============================================================
+// 优先级定义（Priority）
+// ============================================================
+// 排序规则（从高到低）：
+//   1. 重要且紧急 (priority: 1) — 需要立即处理
+//   2. 重要但不紧急 (priority: 2) — 需要规划处理
+//   3. 紧急但不重要 (priority: 3) — 尽快处理但不需长期关注
+//   4. 不重要不紧急 (priority: 4) — 可延后或忽略
+//
+// 用途：在需要按优先级排序的场景以此为依据（数值越小优先级越高）
+// ============================================================
+export type Priority = 1 | 2 | 3 | 4;
+
 // 任务时间属性
 export interface ShortTermTimeProps {
   dueDate: Date;
@@ -33,6 +46,7 @@ export interface Mission {
   timeProps: TimeProps;
   subTasks: string[];
   completed: boolean;
+  priority: Priority;
 }
 
 // Redux-like action

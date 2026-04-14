@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Mission, ShortTermTimeProps, LongTermTimeProps, RepeatingTimeProps } from "../../types";
+import { Mission, Priority, ShortTermTimeProps, LongTermTimeProps, RepeatingTimeProps } from "../../types";
 import { X } from "lucide-react";
 import { generateId, formatDate, parseDate } from "./utils";
 import { useToast } from "../Toast/Toast";
@@ -17,6 +17,7 @@ export default function AddModal({ isOpen, onClose, onAdd, defaultClass }: AddMo
     title: "",
     class: defaultClass || "",
     type: "shortterm" as Mission["type"],
+    priority: 2 as Priority,
     dueDate: formatDate(new Date()),
     expectedDuration: 60,
     startDate: formatDate(new Date()),
@@ -65,6 +66,7 @@ export default function AddModal({ isOpen, onClose, onAdd, defaultClass }: AddMo
       timeProps,
       subTasks: [],
       completed: false,
+      priority: form.priority,
     };
 
     onAdd(newMission);
@@ -73,6 +75,7 @@ export default function AddModal({ isOpen, onClose, onAdd, defaultClass }: AddMo
       title: "",
       class: form.class,
       type: "shortterm",
+      priority: 2,
       dueDate: formatDate(new Date()),
       expectedDuration: 60,
       startDate: formatDate(new Date()),
@@ -110,14 +113,31 @@ export default function AddModal({ isOpen, onClose, onAdd, defaultClass }: AddMo
           </div>
           <div className="form-group">
             <label>类型</label>
-            <select
-              value={form.type}
-              onChange={(e) => setForm({ ...form, type: e.target.value as Mission["type"] })}
-            >
-              <option value="shortterm">短期任务</option>
-              <option value="longterm">长期任务</option>
-              <option value="repeating">重复任务</option>
-            </select>
+            <div className="select-wrapper">
+              <select
+                value={form.type}
+                onChange={(e) => setForm({ ...form, type: e.target.value as Mission["type"] })}
+              >
+                <option value="shortterm">短期任务</option>
+                <option value="longterm">长期任务</option>
+                <option value="repeating">重复任务</option>
+              </select>
+            </div>
+          </div>
+          <div className="form-group">
+            <label>优先级</label>
+            <div className="select-wrapper">
+              <select
+                className="priority-select"
+                value={form.priority}
+                onChange={(e) => setForm({ ...form, priority: Number(e.target.value) as Priority })}
+              >
+                <option value={1}>重要且紧急</option>
+                <option value={2}>重要但不紧急</option>
+                <option value={3}>紧急但不重要</option>
+                <option value={4}>不重要不紧急</option>
+              </select>
+            </div>
           </div>
           {(form.type === "shortterm" || form.type === "repeating") && (
             <div className="form-group">

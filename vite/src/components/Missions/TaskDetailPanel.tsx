@@ -1,6 +1,6 @@
 import { useState, useRef } from "react";
 import { useMissionDispatch } from "../MissionList/MissionList";
-import { Mission, ShortTermTimeProps, LongTermTimeProps, RepeatingTimeProps } from "../../types";
+import { Mission, Priority, ShortTermTimeProps, LongTermTimeProps, RepeatingTimeProps } from "../../types";
 import { X } from "lucide-react";
 import { formatDate, parseDate } from "./utils";
 
@@ -15,6 +15,7 @@ export default function TaskDetailPanel({ mission, onClose }: TaskDetailPanelPro
     title: mission.title,
     class: mission.class,
     type: mission.type,
+    priority: mission.priority,
     dueDate: mission.type === "shortterm" ? formatDate((mission.timeProps as ShortTermTimeProps).dueDate) : "",
     expectedDuration: mission.type === "shortterm" ? (mission.timeProps as ShortTermTimeProps).expectedDuration : 60,
     startDate: mission.type === "longterm" ? formatDate((mission.timeProps as LongTermTimeProps).startDate) : "",
@@ -84,6 +85,7 @@ export default function TaskDetailPanel({ mission, onClose }: TaskDetailPanelPro
         title: form.title,
         class: form.class,
         type: form.type as Mission["type"],
+        priority: form.priority as Priority,
         timeProps,
       },
     });
@@ -116,11 +118,24 @@ export default function TaskDetailPanel({ mission, onClose }: TaskDetailPanelPro
           </div>
           <div className="form-group">
             <label>类型</label>
-            <select value={form.type} onChange={(e) => updateField("type", e.target.value)}>
-              <option value="shortterm">短期任务</option>
-              <option value="longterm">长期任务</option>
-              <option value="repeating">重复任务</option>
-            </select>
+            <div className="select-wrapper">
+              <select value={form.type} onChange={(e) => updateField("type", e.target.value)}>
+                <option value="shortterm">短期任务</option>
+                <option value="longterm">长期任务</option>
+                <option value="repeating">重复任务</option>
+              </select>
+            </div>
+          </div>
+          <div className="form-group">
+            <label>优先级</label>
+            <div className="select-wrapper">
+              <select className="priority-select" value={form.priority} onChange={(e) => updateField("priority", Number(e.target.value))}>
+                <option value={1}>重要且紧急</option>
+                <option value={2}>重要但不紧急</option>
+                <option value={3}>紧急但不重要</option>
+                <option value={4}>不重要不紧急</option>
+              </select>
+            </div>
           </div>
 
           {form.type === "shortterm" && (

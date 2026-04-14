@@ -35,6 +35,7 @@ export default function TaskCard({ mission, onToggle, onDelete, onEdit }: TaskCa
       timeProps: { dueDate: new Date(), expectedDuration: 30, startTimeSet: false } as ShortTermTimeProps,
       subTasks: [],
       completed: false,
+      priority: 2,
     };
 
     dispatch({ type: "ADD", payload: newTask });
@@ -45,7 +46,7 @@ export default function TaskCard({ mission, onToggle, onDelete, onEdit }: TaskCa
     <div className={`task-card ${mission.completed ? "completed" : ""}`}>
       <div className="task-header">
         <button
-          className="checkbox"
+          className={`checkbox priority-${mission.priority}`}
           onClick={() => onToggle(mission.id)}
         >
           {mission.completed ? <Check size={18} /> : <div className="empty-check" />}

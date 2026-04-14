@@ -114,6 +114,7 @@ export default function Missions() {
       timeProps: { dueDate: now, expectedDuration: 60, startTimeSet: false } as ShortTermTimeProps,
       subTasks: [],
       completed: false,
+      priority: 2,
     };
 
     dispatch({ type: "ADD", payload: newMission });

@@ -316,6 +316,47 @@
   color: var(--color-text-inverse);
 }
 
+/* Priority-based task block colors - higher specificity than .subtask to win */
+.task-block.priority-1 {
+  background: linear-gradient(135deg, var(--color-priority-1), var(--color-priority-1-text));
+  color: var(--color-text-inverse);
+}
+
+.task-block.priority-1.subtask {
+  background: linear-gradient(135deg, var(--color-priority-1), var(--color-priority-1-text));
+  border-left: 3px solid var(--color-priority-1-text);
+}
+
+.task-block.priority-2 {
+  background: linear-gradient(135deg, var(--color-priority-2), var(--color-priority-2-text));
+  color: var(--color-text-inverse);
+}
+
+.task-block.priority-2.subtask {
+  background: linear-gradient(135deg, var(--color-priority-2), var(--color-priority-2-text));
+  border-left: 3px solid var(--color-priority-2-text);
+}
+
+.task-block.priority-3 {
+  background: linear-gradient(135deg, var(--color-priority-3), var(--color-priority-3-text));
+  color: var(--color-text-inverse);
+}
+
+.task-block.priority-3.subtask {
+  background: linear-gradient(135deg, var(--color-priority-3), var(--color-priority-3-text));
+  border-left: 3px solid var(--color-priority-3-text);
+}
+
+.task-block.priority-4 {
+  background: linear-gradient(135deg, var(--color-priority-4), var(--color-priority-4-text));
+  color: var(--color-text-inverse);
+}
+
+.task-block.priority-4.subtask {
+  background: linear-gradient(135deg, var(--color-priority-4), var(--color-priority-4-text));
+  border-left: 3px solid var(--color-priority-4-text);
+}
+
 .task-block.dragging {
   opacity: 0.0;
 }
@@ -332,9 +373,44 @@
   transform: scale(1.0);
 }
 
-.dragging-card-clone.subtask {
-  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-hover));
+.dragging-card-clone.priority-1 {
+  background: linear-gradient(135deg, var(--color-priority-1), var(--color-priority-1-text));
+  box-shadow: 0 8px 24px rgba(239, 68, 68, 0.4);
+}
+
+.dragging-card-clone.priority-2 {
+  background: linear-gradient(135deg, var(--color-priority-2), var(--color-priority-2-text));
   box-shadow: 0 8px 24px rgba(249, 115, 22, 0.4);
+}
+
+.dragging-card-clone.priority-3 {
+  background: linear-gradient(135deg, var(--color-priority-3), var(--color-priority-3-text));
+  box-shadow: 0 8px 24px rgba(234, 179, 8, 0.4);
+}
+
+.dragging-card-clone.priority-4 {
+  background: linear-gradient(135deg, var(--color-priority-4), var(--color-priority-4-text));
+  box-shadow: 0 8px 24px rgba(156, 163, 175, 0.4);
+}
+
+.dragging-card-clone.priority-1.subtask {
+  background: linear-gradient(135deg, var(--color-priority-1), var(--color-priority-1-text));
+  box-shadow: 0 8px 24px rgba(239, 68, 68, 0.4);
+}
+
+.dragging-card-clone.priority-2.subtask {
+  background: linear-gradient(135deg, var(--color-priority-2), var(--color-priority-2-text));
+  box-shadow: 0 8px 24px rgba(249, 115, 22, 0.4);
+}
+
+.dragging-card-clone.priority-3.subtask {
+  background: linear-gradient(135deg, var(--color-priority-3), var(--color-priority-3-text));
+  box-shadow: 0 8px 24px rgba(234, 179, 8, 0.4);
+}
+
+.dragging-card-clone.priority-4.subtask {
+  background: linear-gradient(135deg, var(--color-priority-4), var(--color-priority-4-text));
+  box-shadow: 0 8px 24px rgba(156, 163, 175, 0.4);
 }
 
 .task-block-title {
