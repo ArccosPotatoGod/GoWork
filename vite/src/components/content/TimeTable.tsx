@@ -90,10 +90,12 @@ const getLongtermProgress = (mission: Mission): number => {
 };
 
 // 未排时间的任务卡片（可拖拽）
-const UnscheduledTask = ({ mission, onPointerDown }: { mission: Mission; onPointerDown: (e: React.PointerEvent, mission: Mission, cardEl: HTMLDivElement) => void }) => {
+const UnscheduledTask = ({ mission, missions, onPointerDown }: { mission: Mission; missions: Mission[]; onPointerDown: (e: React.PointerEvent, mission: Mission, cardEl: HTMLDivElement) => void }) => {
+  const parent = mission.parentId ? missions.find((m) => m.id === mission.parentId) : null;
+
   return (
     <div
-      className="draggable-task"
+      className={`draggable-task ${mission.parentId ? "subtask" : ""}`}
       onPointerDown={(e) => {
         const cardEl = e.currentTarget as HTMLDivElement;
         onPointerDown(e, mission, cardEl);
@@ -101,6 +103,7 @@ const UnscheduledTask = ({ mission, onPointerDown }: { mission: Mission; onPoint
     >
       <GripVertical size={14} className="drag-handle" />
       <div className="task-info">
+        {parent && <span className="task-parent-name">{parent.title}</span>}
         <span className="task-name">{mission.title}</span>
         <span className="task-duration">
           {(mission.timeProps as ShortTermTimeProps).expectedDuration}分钟
@@ -232,17 +235,17 @@ export default function TimeTable() {
   const weekLabel = useMemo(() => getWeekLabel(weekDates), [weekDates]);
 
   const shorttermMissions = useMemo(
-    () => missions.filter((m) => m.type === "shortterm" && !m.completed && (m.timeProps as ShortTermTimeProps).startTimeSet),
+    () => missions.filter((m) => m.type === "shortterm" && !m.completed && (m.timeProps as ShortTermTimeProps).startTimeSet && !missions.some((sub) => sub.parentId === m.id)),
     [missions]
   );
 
   const longtermMissions = useMemo(
-    () => missions.filter((m) => m.type === "longterm" && !m.completed),
+    () => missions.filter((m) => m.type === "longterm" && !m.completed && !missions.some((sub) => sub.parentId === m.id)),
     [missions]
   );
 
   const unscheduledTasks = useMemo(
-    () => missions.filter((m) => m.type === "shortterm" && !m.completed && !(m.timeProps as ShortTermTimeProps).startTimeSet),
+    () => missions.filter((m) => m.type === "shortterm" && !m.completed && !(m.timeProps as ShortTermTimeProps).startTimeSet && !missions.some((sub) => sub.parentId === m.id)),
     [missions]
   );
 
@@ -296,7 +299,7 @@ export default function TimeTable() {
                 <div className="empty">暂无待排任务</div>
               ) : (
                 unscheduledTasks.map((m) => (
-                  <UnscheduledTask key={m.id} mission={m} onPointerDown={handlePointerDown} />
+                  <UnscheduledTask key={m.id} mission={m} missions={missions} onPointerDown={handlePointerDown} />
                 ))
               )}
             </div>
@@ -378,10 +381,12 @@ export default function TimeTable() {
                           style={{ top: `${hour * 60 + 30}px` }}
                         />
                       ))}
-                      {dayTasks.map((mission) => (
+                      {dayTasks.map((mission) => {
+                        const parent = mission.parentId ? missions.find((m) => m.id === mission.parentId) : null;
+                        return (
                         <div
                           key={mission.id}
-                          className={`task-block shortterm ${draggingCard?.mission.id === mission.id ? "dragging" : ""}`}
+                          className={`task-block shortterm ${mission.parentId ? "subtask" : ""} ${draggingCard?.mission.id === mission.id ? "dragging" : ""}`}
                           style={getTaskStyle(mission)}
                           onPointerDown={(e) => {
                             const cardEl = e.currentTarget as HTMLDivElement;
@@ -389,13 +394,14 @@ export default function TimeTable() {
                           }}
                           title={`${mission.title} (${(mission.timeProps as ShortTermTimeProps).expectedDuration}分钟)`}
                         >
-                          <GripVertical size={12} className="drag-handle" />
+                          {parent && <span className="task-block-parent">{parent.title}</span>}
                           <span className="task-block-title">{mission.title}</span>
                           <span className="task-block-time">
                             {(mission.timeProps as ShortTermTimeProps).expectedDuration}分钟
                           </span>
                         </div>
-                      ))}
+                        );
+                      })}
                       {/* 重排预览 */}
                       {reschedulePreview && isRescheduleTarget && (
                         <div
@@ -445,9 +451,11 @@ export default function TimeTable() {
       <div className="timetable-content">{renderWeekView()}</div>
 
       {/* 拖拽中的卡片克隆 */}
-      {draggingCard && (
+      {draggingCard && (() => {
+        const parent = draggingCard.mission.parentId ? missions.find((m) => m.id === draggingCard.mission.parentId) : null;
+        return (
         <div
-          className="dragging-card-clone"
+          className={`dragging-card-clone ${draggingCard.mission.parentId ? "subtask" : ""}`}
           style={{
             position: "fixed",
             left: draggingCard.x - draggingCard.cardWidth / 2,
@@ -459,13 +467,14 @@ export default function TimeTable() {
             opacity: 0.9,
           }}
         >
-          <GripVertical size={12} className="drag-handle" />
+          {parent && <span className="task-block-parent">{parent.title}</span>}
           <span className="task-block-title">{draggingCard.mission.title}</span>
           <span className="task-block-time">
             {(draggingCard.mission.timeProps as ShortTermTimeProps).expectedDuration}分钟
           </span>
         </div>
-      )}
+        );
+      })()}
     </div>
   );
 }

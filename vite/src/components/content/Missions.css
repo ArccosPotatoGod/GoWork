@@ -4,6 +4,7 @@
   min-height: 0;
   background-color: #f3f4f6;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  overflow: hidden;
 }
 
 /* 侧边栏 */
@@ -125,6 +126,7 @@
   border-radius: 16px;
   padding: 20px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  overflow: hidden;
 }
 
 .main-header {
@@ -228,6 +230,7 @@
   border: 1px solid #e5e7eb;
   overflow: hidden;
   transition: box-shadow 0.15s ease;
+  flex-shrink: 0;
 }
 
 .task-card:hover {
@@ -374,21 +377,18 @@
 }
 
 .delete-btn {
+  background: none;
+  border: none;
+  color: #9ca3af;
+  cursor: pointer;
+  padding: 4px;
   display: flex;
   align-items: center;
-  gap: 6px;
-  background-color: #fef2f2;
-  color: #dc2626;
-  border: none;
-  padding: 6px 12px;
-  border-radius: 6px;
-  font-size: 0.85rem;
-  cursor: pointer;
-  transition: background-color 0.15s ease;
+  margin-left: 4px;
 }
 
 .delete-btn:hover {
-  background-color: #fee2e2;
+  color: #dc2626;
 }
 
 /* 模态框 */
@@ -624,6 +624,42 @@
   border-color: #2563eb;
   color: #2563eb;
   background-color: #eff6ff;
+}
+
+.add-subtask-form {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.add-subtask-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  font-size: 0.85rem;
+}
+
+.add-subtask-form input:focus {
+  outline: none;
+  border-color: #2563eb;
+}
+
+.add-subtask-form button {
+  background-color: #eff6ff;
+  color: #2563eb;
+  border: none;
+  border-radius: 6px;
+  padding: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.add-subtask-form button:hover {
+  background-color: #dbeafe;
 }
 
 /* 编辑按钮 */

@@ -2,9 +2,11 @@
   display: flex;
   flex-direction: column;
   flex: 1;
+  min-height: 0;
   background-color: #f3f4f6;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   padding: 20px;
+  overflow: hidden;
 }
 
 /* Navigation Bar */
@@ -95,11 +97,13 @@
   gap: 24px;
   flex: 1;
   min-height: 0;
+  max-height: 100vh;
   overflow: hidden;
 }
 
 .left-sidebar {
   width: 280px;
+  max-height: 80vh;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
@@ -148,13 +152,15 @@
   display: flex;
   flex: 1;
   overflow-x: auto;
+  overflow-y: auto;
   min-height: 0;
+  max-height: calc(90vh - 200px);
 }
 
 .time-axis {
   display: flex;
   flex-direction: column;
-  width: 50px;
+  width: 40px;
   flex-shrink: 0;
   padding-top: 50px;
 }
@@ -279,6 +285,11 @@
   transform: scale(1.0);
 }
 
+.dragging-card-clone.subtask {
+  background: linear-gradient(135deg, #fb923c, #f97316);
+  box-shadow: 0 8px 24px rgba(249, 115, 22, 0.4);
+}
+
 .task-block-title {
   display: block;
   font-size: 0.75rem;
@@ -301,6 +312,7 @@
   padding: 16px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
   flex-shrink: 0;
+  min-height: 250px;
   max-height: 250px;
   overflow-y: auto;
 }
@@ -540,6 +552,38 @@
 .draggable-task .task-duration {
   font-size: 0.7rem;
   color: #9ca3af;
+}
+
+/* Subtask styling */
+.draggable-task.subtask {
+  background-color: #fff7ed;
+  border-left: 3px solid #f97316;
+}
+
+.draggable-task.subtask:hover {
+  background-color: #ffedd5;
+}
+
+.draggable-task .task-parent-name {
+  font-size: 0.7rem;
+  color: #f97316;
+  font-weight: 500;
+}
+
+/* Task block subtask */
+.task-block.subtask {
+  background: linear-gradient(135deg, #fb923c, #f97316);
+  border-left: 3px solid #c2410c;
+}
+
+.task-block-parent {
+  display: block;
+  font-size: 0.65rem;
+  color: rgba(255, 255, 255, 0.85);
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Panel Week View */

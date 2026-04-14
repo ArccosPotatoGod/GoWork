@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useMissionList, useMissionDispatch } from "./MissionList";
 import { Mission, ShortTermTimeProps, LongTermTimeProps, RepeatingTimeProps } from "../../types";
 import "./Missions.css";
-import { Plus, Check, ChevronDown, ChevronUp, X, Clock, Edit3 } from "lucide-react";
+import { Plus, Check, ChevronDown, ChevronUp, X, Clock, Edit3, Trash2 } from "lucide-react";
 
 const generateId = (): string => {
   if (typeof crypto !== "undefined" && crypto.randomUUID) return crypto.randomUUID();
@@ -26,13 +26,16 @@ const isScheduled = (mission: Mission): boolean => {
 };
 
 // 子任务卡片
-const SubTaskItem = ({ task, onToggle }: { task: Mission; onToggle: (id: string) => void }) => {
+const SubTaskItem = ({ task, onToggle, onEdit }: { task: Mission; onToggle: (id: string) => void; onEdit: (mission: Mission) => void }) => {
   return (
     <div className="subtask-item">
       <button className="checkbox" onClick={() => onToggle(task.id)}>
         {task.completed ? <Check size={16} /> : <div className="empty-check" />}
       </button>
-      <span className={`subtask-title ${task.completed ? "completed" : ""}`}>{task.title}</span>
+      <span className="subtask-title" onClick={() => onEdit(task)}>{task.title}</span>
+      <button className="edit-btn" onClick={() => onEdit(task)}>
+        <Edit3 size={14} />
+      </button>
     </div>
   );
 };
@@ -177,8 +180,9 @@ const TaskDetailPanel = ({ mission, onClose }: { mission: Mission; onClose: () =
 };
 
 // 任务卡片
-const TaskCard = ({ mission, onToggle, onEdit }: TaskCardProps) => {
+const TaskCard = ({ mission, onToggle, onDelete, onEdit }: TaskCardProps) => {
   const [expanded, setExpanded] = useState(false);
+  const [newSubtaskTitle, setNewSubtaskTitle] = useState("");
   const { missions } = useMissionList();
   const { dispatch } = useMissionDispatch();
 
@@ -186,7 +190,7 @@ const TaskCard = ({ mission, onToggle, onEdit }: TaskCardProps) => {
   const subTasks = missions.filter((m: Mission) => m.parentId === mission.id);
 
   const handleAddSubTask = () => {
-    const title = window.prompt("输入子任务标题：");
+    const title = newSubtaskTitle.trim();
     if (!title) return;
 
     const newTask: Mission = {
@@ -203,6 +207,7 @@ const TaskCard = ({ mission, onToggle, onEdit }: TaskCardProps) => {
     };
 
     dispatch({ type: "ADD", payload: newTask });
+    setNewSubtaskTitle("");
   };
 
   return (
@@ -226,30 +231,32 @@ const TaskCard = ({ mission, onToggle, onEdit }: TaskCardProps) => {
         <span className="expand-icon" onClick={() => setExpanded(!expanded)}>
           {expanded ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
         </span>
+        <button className="delete-btn" onClick={() => onDelete(mission.id)}>
+          <Trash2 size={16} />
+        </button>
       </div>
 
-      {expanded && subTasks.length > 0 && (
+      {expanded && (
         <div className="task-body subtask-list">
-          {subTasks.map((sub) => (
-            <SubTaskItem key={sub.id} task={sub} onToggle={onToggle} />
-          ))}
-          {subTasks.length === 0 && (
+          {subTasks.length > 0 ? (
+            subTasks.map((sub) => (
+              <SubTaskItem key={sub.id} task={sub} onToggle={onToggle} onEdit={onEdit} />
+            ))
+          ) : (
             <div className="empty-subtask">暂无子任务</div>
           )}
-          <button className="add-subtask-btn" onClick={handleAddSubTask}>
-            <Plus size={14} />
-            添加子任务
-          </button>
-        </div>
-      )}
-
-      {expanded && subTasks.length === 0 && (
-        <div className="task-body subtask-list">
-          <div className="empty-subtask">暂无子任务</div>
-          <button className="add-subtask-btn" onClick={handleAddSubTask}>
-            <Plus size={14} />
-            添加子任务
-          </button>
+          <div className="add-subtask-form">
+            <input
+              type="text"
+              placeholder="输入子任务..."
+              value={newSubtaskTitle}
+              onChange={(e) => setNewSubtaskTitle(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && handleAddSubTask()}
+            />
+            <button onClick={handleAddSubTask}>
+              <Plus size={16} />
+            </button>
+          </div>
         </div>
       )}
     </div>
@@ -259,6 +266,7 @@ const TaskCard = ({ mission, onToggle, onEdit }: TaskCardProps) => {
 interface TaskCardProps {
   mission: Mission;
   onToggle: (id: string) => void;
+  onDelete: (id: string) => void;
   onEdit: (mission: Mission) => void;
 }
 
@@ -415,7 +423,18 @@ export default function Missions() {
   const [newClassName, setNewClassName] = useState("");
 
   const allClasses = [...new Set(missions.filter(m => m.parentId === null).map((m) => m.class))].sort();
-  const filtered = missions.filter((m) => m.parentId === null && (activeClass ? m.class === activeClass : true));
+  const filtered = missions
+    .filter((m) => m.parentId === null && (activeClass ? m.class === activeClass : true))
+    .sort((a, b) => {
+      // 有子任务且已完成的排最后
+      const aHasSubs = missions.some((sub) => sub.parentId === a.id);
+      const bHasSubs = missions.some((sub) => sub.parentId === b.id);
+      if (aHasSubs && a.completed && !b.completed) return 1;
+      if (bHasSubs && b.completed && !a.completed) return -1;
+      // 普通已完成任务排最后
+      if (a.completed !== b.completed) return a.completed ? 1 : -1;
+      return 0;
+    });
 
   const handleAddClass = () => {
     const trimmed = newClassName.trim();
@@ -426,8 +445,52 @@ export default function Missions() {
   };
 
   const handleAdd = (mission: Mission) => dispatch({ type: "ADD", payload: mission });
-  const handleToggle = (id: string) =>
+  const handleToggle = (id: string) => {
+    const task = missions.find((m) => m.id === id);
+    if (!task) return;
+
+    // 如果是子任务
+    if (task.parentId) {
+      const wasCompleted = task.completed;
+      dispatch({ type: "TOGGLE_MISSION", payload: id });
+
+      // 重新获取最新的 siblings 状态
+      const siblings = missions.filter((m) => m.parentId === task.parentId);
+      const parent = missions.find((m) => m.id === task.parentId);
+
+      if (parent) {
+        if (wasCompleted) {
+          // 取消完成子任务，父任务也要取消完成
+          if (parent.completed) dispatch({ type: "TOGGLE_MISSION", payload: parent.id });
+        } else {
+          // 刚刚完成了这个子任务，检查是否所有子任务都完成了
+          const allDone = siblings.every((s) => s.id === id || s.completed);
+          if (allDone && !parent.completed) {
+            dispatch({ type: "TOGGLE_MISSION", payload: parent.id });
+          }
+        }
+      }
+      return;
+    }
+
+    // 如果是父任务且有子任务，不能直接完成
+    const subs = missions.filter((m) => m.parentId === id);
+    if (subs.length > 0) {
+      alert("请先完成所有子任务");
+      return;
+    }
+
     dispatch({ type: "TOGGLE_MISSION", payload: id });
+  };
+  const handleDelete = (id: string) => {
+    if (!window.confirm("确定删除该任务及其所有子任务？")) return;
+    // 删除所有子任务
+    missions.filter((m) => m.parentId === id).forEach((sub) => {
+      dispatch({ type: "REMOVE", payload: sub.id });
+    });
+    // 删除主任务
+    dispatch({ type: "REMOVE", payload: id });
+  };
 
   const handleQuickAdd = () => {
     const title = quickTitle.trim();
@@ -526,6 +589,7 @@ export default function Missions() {
                 key={m.id}
                 mission={m}
                 onToggle={handleToggle}
+                onDelete={handleDelete}
                 onEdit={setEditingMission}
               />
             ))

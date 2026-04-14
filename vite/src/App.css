@@ -1,7 +1,15 @@
+html, body, #root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
 .main-content {
   margin-left: 70px; /* 给 sidebar 留空间 */
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
+  height: 100vh;
   background-color: #f3f4f6;
+  overflow: hidden;
 }
