@@ -272,6 +272,27 @@
   height: calc(24 * var(--hour-height) + var(--border-height));
 }
 
+/* Now Line */
+.now-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background-color: var(--color-now-line);
+  z-index: 5;
+  pointer-events: none;
+}
+
+.now-line-dot {
+  position: absolute;
+  left: -4px;
+  top: -4px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: var(--color-now-line);
+}
+
 /* Task Block */
 .task-block {
   position: absolute;

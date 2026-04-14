@@ -109,6 +109,7 @@ export default function WeekView({
                   missions={missions}
                   draggingMissionId={draggingCard?.mission.id ?? null}
                   reschedulePreview={reschedulePreview}
+                  scrollContainerRef={scrollContainerRef}
                   onPointerDown={onPointerDown}
                 />
               ))}

@@ -1,6 +1,7 @@
 import { Mission } from "../../types";
 import { HOURS, formatDate, getDateKey, isToday } from "./utils";
 import TaskBlock from "./TaskBlock";
+import NowLine from "./NowLine";
 
 interface DropPreviewData {
   date: Date;
@@ -16,6 +17,7 @@ interface DayColumnProps {
   missions: Mission[];
   draggingMissionId: string | null;
   reschedulePreview: DropPreviewData | null;
+  scrollContainerRef: React.RefObject<HTMLDivElement | null>;
   onPointerDown: (e: React.PointerEvent, mission: Mission, cardEl: HTMLDivElement) => void;
 }
 
@@ -25,6 +27,7 @@ export default function DayColumn({
   missions,
   draggingMissionId,
   reschedulePreview,
+  scrollContainerRef,
   onPointerDown,
 }: DayColumnProps) {
   const isRescheduleTarget =
@@ -59,6 +62,7 @@ export default function DayColumn({
             </span>
           </div>
         )}
+        {isToday(date) && <NowLine scrollContainerRef={scrollContainerRef} />}
       </div>
     </div>
   );
