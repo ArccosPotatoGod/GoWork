@@ -2,12 +2,14 @@ import { useState } from "react";
 import { Settings as SettingsIcon, Download, Upload, Trash2, Info, Palette } from "lucide-react";
 import { useMissionList } from "../MissionList/MissionList";
 import { useTheme } from "../Theme/ThemeProvider";
+import ConfirmDialog from "../ConfirmDialog";
 import "./Settings.css";
 
 export default function SettingsPage() {
   const { missions, reload } = useMissionList();
   const { themes, currentTheme, switchTheme } = useTheme();
   const [message, setMessage] = useState("");
+  const [showClearConfirm, setShowClearConfirm] = useState(false);
 
   const showMessage = (msg: string) => {
     setMessage(msg);
@@ -79,15 +81,14 @@ export default function SettingsPage() {
   };
 
   const handleClear = async () => {
-    if (window.confirm("确定要清空所有任务吗？此操作不可恢复。")) {
-      if (window.electronAPI) {
-        await window.electronAPI.saveMissions([]);
-      } else {
-        localStorage.setItem("todolist-missions", JSON.stringify([]));
-      }
-      await reload();
-      showMessage("已清空");
+    setShowClearConfirm(false);
+    if (window.electronAPI) {
+      await window.electronAPI.saveMissions([]);
+    } else {
+      localStorage.setItem("todolist-missions", JSON.stringify([]));
     }
+    await reload();
+    showMessage("已清空");
   };
 
   return (
@@ -122,7 +123,7 @@ export default function SettingsPage() {
             </div>
           </div>
 
-          <div className="settings-item danger" onClick={handleClear}>
+          <div className="settings-item danger" onClick={() => setShowClearConfirm(true)}>
             <div className="item-icon">
               <Trash2 size={20} />
             </div>
@@ -171,6 +172,17 @@ export default function SettingsPage() {
           </div>
         </div>
       </div>
+
+      <ConfirmDialog
+        isOpen={showClearConfirm}
+        title="清空数据"
+        message="确定要清空所有任务吗？此操作不可恢复。"
+        confirmText="清空"
+        cancelText="取消"
+        onConfirm={handleClear}
+        onCancel={() => setShowClearConfirm(false)}
+        danger
+      />
     </div>
   );
 }

@@ -8,6 +8,7 @@ import TaskCard from "./TaskCard";
 import AddModal from "./AddModal";
 import TaskDetailPanel from "./TaskDetailPanel";
 import { useToast } from "../Toast/Toast";
+import ConfirmDialog from "../ConfirmDialog";
 
 // 主组件
 export default function Missions() {
@@ -19,6 +20,7 @@ export default function Missions() {
   const [editingMission, setEditingMission] = useState<Mission | null>(null);
   const [quickTitle, setQuickTitle] = useState("");
   const [newClassName, setNewClassName] = useState("");
+  const [deleteConfirm, setDeleteConfirm] = useState<{ id: string; title: string } | null>(null);
 
   const allClasses = useMemo(
     () => [...new Set(missions.filter((m) => m.parentId === null).map((m) => m.class))].sort(),
@@ -81,11 +83,19 @@ export default function Missions() {
     dispatch({ type: "TOGGLE_MISSION", payload: id });
   };
   const handleDelete = (id: string) => {
-    if (!window.confirm("确定删除该任务及其所有子任务？")) return;
-    missions.filter((m) => m.parentId === id).forEach((sub) => {
+    const task = missions.find((m) => m.id === id);
+    if (task) {
+      setDeleteConfirm({ id, title: task.title });
+    }
+  };
+
+  const confirmDelete = () => {
+    if (!deleteConfirm) return;
+    missions.filter((m) => m.parentId === deleteConfirm.id).forEach((sub) => {
       dispatch({ type: "REMOVE", payload: sub.id });
     });
-    dispatch({ type: "REMOVE", payload: id });
+    dispatch({ type: "REMOVE", payload: deleteConfirm.id });
+    setDeleteConfirm(null);
   };
 
   const handleQuickAdd = () => {
@@ -201,6 +211,17 @@ export default function Missions() {
       {editingMission && (
         <TaskDetailPanel mission={editingMission} onClose={() => setEditingMission(null)} />
       )}
+
+      <ConfirmDialog
+        isOpen={deleteConfirm !== null}
+        title="删除任务"
+        message={`确定删除任务「${deleteConfirm?.title}」及其所有子任务吗？此操作不可恢复。`}
+        confirmText="删除"
+        cancelText="取消"
+        onConfirm={confirmDelete}
+        onCancel={() => setDeleteConfirm(null)}
+        danger
+      />
     </div>
   );
 }
