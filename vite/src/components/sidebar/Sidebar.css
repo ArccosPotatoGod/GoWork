@@ -1,9 +1,9 @@
 .sidebar {
   position: fixed;
   left: 0;
-  top: 0;
+  top: 36px;
   width: 70px;
-  height: 100vh;
+  height: calc(100vh - 36px);
   background-color: #ffffff;
   display: flex;
   flex-direction: column;

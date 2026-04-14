@@ -17,6 +17,8 @@ export default function AddModal({ isOpen, onClose, onAdd, defaultClass }: AddMo
     type: "shortterm" as Mission["type"],
     dueDate: formatDate(new Date()),
     expectedDuration: 60,
+    startDate: formatDate(new Date()),
+    endDate: formatDate(new Date()),
   });
 
   if (!isOpen) return null;
@@ -39,8 +41,8 @@ export default function AddModal({ isOpen, onClose, onAdd, defaultClass }: AddMo
       } as ShortTermTimeProps;
     } else if (form.type === "longterm") {
       timeProps = {
-        startDate: parseDate(form.dueDate) || new Date(),
-        endDate: parseDate(form.dueDate) || new Date(),
+        startDate: parseDate(form.startDate) || new Date(),
+        endDate: parseDate(form.endDate) || new Date(),
       } as LongTermTimeProps;
     } else {
       timeProps = {
@@ -70,6 +72,8 @@ export default function AddModal({ isOpen, onClose, onAdd, defaultClass }: AddMo
       type: "shortterm",
       dueDate: formatDate(new Date()),
       expectedDuration: 60,
+      startDate: formatDate(new Date()),
+      endDate: formatDate(new Date()),
     });
   };
 
@@ -111,14 +115,16 @@ export default function AddModal({ isOpen, onClose, onAdd, defaultClass }: AddMo
               <option value="repeating">重复任务</option>
             </select>
           </div>
-          <div className="form-group">
-            <label>截止日期</label>
-            <input
-              type="date"
-              value={form.dueDate}
-              onChange={(e) => setForm({ ...form, dueDate: e.target.value })}
-            />
-          </div>
+          {(form.type === "shortterm" || form.type === "repeating") && (
+            <div className="form-group">
+              <label>截止日期</label>
+              <input
+                type="date"
+                value={form.dueDate}
+                onChange={(e) => setForm({ ...form, dueDate: e.target.value })}
+              />
+            </div>
+          )}
           {form.type === "shortterm" && (
             <div className="form-group">
               <label>预计耗时（分钟）</label>
@@ -129,6 +135,26 @@ export default function AddModal({ isOpen, onClose, onAdd, defaultClass }: AddMo
                 min="1"
               />
             </div>
+          )}
+          {form.type === "longterm" && (
+            <>
+              <div className="form-group">
+                <label>开始日期</label>
+                <input
+                  type="date"
+                  value={form.startDate}
+                  onChange={(e) => setForm({ ...form, startDate: e.target.value })}
+                />
+              </div>
+              <div className="form-group">
+                <label>结束日期</label>
+                <input
+                  type="date"
+                  value={form.endDate}
+                  onChange={(e) => setForm({ ...form, endDate: e.target.value })}
+                />
+              </div>
+            </>
           )}
           <div className="modal-footer">
             <button type="button" className="cancel-btn" onClick={onClose}>

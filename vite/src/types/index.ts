@@ -47,6 +47,10 @@ export type MissionAction =
 export interface ElectronAPI {
   saveMissions: (missions: Mission[]) => Promise<{ success: boolean; error?: string }>;
   loadMissions: () => Promise<{ success: boolean; data: Mission[]; error?: string }>;
+  minimize: () => void;
+  maximize: () => void;
+  close: () => void;
+  isMaximized: () => Promise<boolean>;
 }
 
 declare global {

@@ -6,6 +6,7 @@ import Profile from "./components/Profile/Profile";
 import SettingsPage from "./components/Settings/Settings";
 import Missions from "./components/Missions/Missions";
 import TimeTable from "./components/TimeTable/TimeTable";
+import TitleBar from "./components/TitleBar/TitleBar";
 import "./App.css";
 import {
   Home as HomeIcon,
@@ -40,6 +41,7 @@ export default function App() {
 
   return (
     <div>
+      <TitleBar />
       <MissionListProvider>
         <div className="main-content">
           <Sidebar active={active} onChange={setActive} menuItems={components} />

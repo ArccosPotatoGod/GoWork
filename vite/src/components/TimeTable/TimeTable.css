@@ -10,7 +10,7 @@
   display: flex;
   flex-direction: column;
   flex: 1;
-  min-height: 0;
+  min-height: calc(100vh - 36px);
   background-color: #f3f4f6;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   padding: 20px;
@@ -105,7 +105,6 @@
   gap: 24px;
   flex: 1;
   min-height: 0;
-  max-height: 100vh;
   overflow: hidden;
 }
 
@@ -163,7 +162,7 @@
   flex-direction: column;
   flex: 1;
   min-height: 0;
-  max-height: 690px;
+  max-height: calc(100vh - 250px);
 }
 
 .days-header-row {
@@ -271,6 +270,7 @@
 
 .day-column.drop-target {
   background-color: #eff6ff;
+  height: calc(24 * var(--hour-height) + var(--border-height));
 }
 
 /* Task Block */
@@ -668,6 +668,7 @@
 
 .panel-week-view .day-column.drop-target {
   background-color: #eff6ff;
+  height: calc(24 * var(--hour-height) + var(--border-height));
 }
 
 .drop-preview {

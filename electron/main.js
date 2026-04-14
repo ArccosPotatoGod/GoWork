@@ -2,15 +2,32 @@ const { app, BrowserWindow, ipcMain } = require("electron");
 const path = require("path");
 const fs = require("fs");
 
+let win = null;
+
 const createWindow = () => {
-    const win = new BrowserWindow({
+    win = new BrowserWindow({
         width: 1280,
         height: 800,
         minWidth: 1024,
-        minHeight: 700
+        minHeight: 700,
+        frame: false,
+        backgroundColor: "#ffffff",
+        titleBarStyle: "hidden",
+        webPreferences: {
+            preload: path.join(__dirname, "preload.js"),
+            contextIsolation: true,
+            sandbox: true,
+        },
     });
 
-    win.loadURL("http://localhost:5173");
+    // Load the app
+    const isDev = process.env.NODE_ENV !== "production" && !app.isPackaged;
+    if (isDev) {
+        win.loadURL("http://localhost:5173");
+        win.webContents.openDevTools();
+    } else {
+        win.loadFile(path.join(__dirname, "../dist/index.html"));
+    }
 };
 
 const getMissionsFilePath = () => {
@@ -47,4 +64,39 @@ app.whenReady().then(() => {
             return { success: false, error: error.message, data: [] };
         }
     });
+
+    // 窗口控制
+    ipcMain.on("window-minimize", () => {
+        if (win) win.minimize();
+    });
+
+    ipcMain.on("window-maximize", () => {
+        if (win) {
+            if (win.isMaximized()) {
+                win.unmaximize();
+            } else {
+                win.maximize();
+            }
+        }
+    });
+
+    ipcMain.on("window-close", () => {
+        if (win) win.close();
+    });
+
+    ipcMain.handle("window-is-maximized", () => {
+        return win ? win.isMaximized() : false;
+    });
+});
+
+app.on("window-all-closed", () => {
+    if (process.platform !== "darwin") {
+        app.quit();
+    }
+});
+
+app.on("activate", () => {
+    if (BrowserWindow.getAllWindows().length === 0) {
+        createWindow();
+    }
 });

@@ -48,7 +48,7 @@ export default function TimeTable() {
 
     const rect = timeline.getBoundingClientRect();
     const scrollTop = timeline.scrollTop;
-    const dragImageTop = clientY - rect.top;
+    const dragImageTop = clientY - cardHeight / 2 - rect.top;
     const y = dragImageTop + scrollTop;
     const totalMinutes = Math.round(y / PX_PER_MINUTE);
     const rawMinute = totalMinutes % 60;
@@ -94,38 +94,14 @@ export default function TimeTable() {
     const handlePointerUp = (e: PointerEvent) => {
       if (!draggingCard) return;
 
-      const target = document.elementFromPoint(e.clientX, e.clientY);
-      const timeline = target?.closest(".day-timeline");
-      if (timeline) {
-        const rect = timeline.getBoundingClientRect();
-        const dragImageTop = e.clientY - draggingCard.cardHeight / 2;
-        const y = dragImageTop - rect.top;
-        const totalMinutes = Math.floor(y);
-        const rawMinute = totalMinutes % 60;
-        const hour = Math.floor(totalMinutes / 60);
-        const snapped = snapToHalfHour(rawMinute);
-
-        let minute = rawMinute;
-        let finalHour = hour;
-        if (snapped !== -1) {
-          if (snapped === 60) {
-            minute = 0;
-            finalHour = hour + 1;
-          } else {
-            minute = snapped;
-          }
-        }
-
-        const dayColumn = timeline.closest(".day-column");
-        const dateAttr = dayColumn?.getAttribute("data-date");
-        const date = dateAttr ? new Date(dateAttr) : new Date();
-
+      const preview = calcPreview(e.clientX, e.clientY, draggingCard.cardHeight);
+      if (preview) {
         const dropTime = new Date(
-          date.getFullYear(),
-          date.getMonth(),
-          date.getDate(),
-          finalHour,
-          minute,
+          preview.date.getFullYear(),
+          preview.date.getMonth(),
+          preview.date.getDate(),
+          preview.hour,
+          preview.minute,
           0,
           0
         );

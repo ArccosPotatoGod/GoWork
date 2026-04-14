@@ -1,6 +1,6 @@
 .profile-container {
   flex: 1;
-  min-height: 0;
+  min-height: calc(100vh - 36px);
   padding: 20px;
   overflow-y: auto;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;

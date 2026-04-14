@@ -3,4 +3,9 @@ const { contextBridge, ipcRenderer } = require("electron");
 contextBridge.exposeInMainWorld("electronAPI", {
     saveMissions: (missions) => ipcRenderer.invoke("save-missions", missions),
     loadMissions: () => ipcRenderer.invoke("load-missions"),
+    // 窗口控制
+    minimize: () => ipcRenderer.send("window-minimize"),
+    maximize: () => ipcRenderer.send("window-maximize"),
+    close: () => ipcRenderer.send("window-close"),
+    isMaximized: () => ipcRenderer.invoke("window-is-maximized"),
 });
