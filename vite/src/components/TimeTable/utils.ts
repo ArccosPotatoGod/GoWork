@@ -86,7 +86,10 @@ export const getTaskForDay = (
 
   // 转换为分钟
   const startMinutes = segmentStart.getHours() * 60 + segmentStart.getMinutes();
-  const endMinutes = segmentEnd.getHours() * 60 + segmentEnd.getMinutes();
+  // segmentEnd如果是恰好 midnight (00:00)，getHours() 返回 0 而不是 24
+  const endMinutes = segmentEnd.getTime() === targetDateEnd.getTime()
+    ? 24 * 60
+    : segmentEnd.getHours() * 60 + segmentEnd.getMinutes();
   const dayDuration = endMinutes - startMinutes;
 
   return {
