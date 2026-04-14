@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState } from "react";
 import { HOUR_HEIGHT } from "./utils";
 
 interface NowLineProps {
@@ -9,7 +9,6 @@ const TOTAL_HEIGHT = 24 * HOUR_HEIGHT; // 984px
 
 export default function NowLine({ containerRef }: NowLineProps) {
   const [nowTop, setNowTop] = useState<number | null>(null);
-  const hasScrolled = useRef(false);
 
   useEffect(() => {
     const updateNowLine = () => {
@@ -27,31 +26,37 @@ export default function NowLine({ containerRef }: NowLineProps) {
   }, []);
 
   useEffect(() => {
-    if (nowTop === null || !containerRef || !containerRef.current || hasScrolled.current) return;
+    if (nowTop === null || !containerRef || !containerRef.current) return;
 
-    const container = containerRef.current;
-    const containerHeight = container.clientHeight;
+    // 延迟滚动，确保容器已完全渲染
+    const timer = setTimeout(() => {
+      if (!containerRef.current) return;
 
-    // 计算可滚动的最大位置
-    const maxScroll = TOTAL_HEIGHT - containerHeight;
+      const container = containerRef.current;
+      const containerHeight = container.clientHeight;
 
-    // 计算居中目标位置
-    let scrollTarget = nowTop - containerHeight / 2 + HOUR_HEIGHT / 2;
+      // 计算可滚动的最大位置
+      const maxScroll = TOTAL_HEIGHT - containerHeight;
 
-    // 边界处理：时间太早（靠顶部）无法居中时，滚动到顶部
-    if (scrollTarget < 0) {
-      scrollTarget = 0;
-    }
-    // 边界处理：时间太晚（靠底部）无法居中时，滚动到底部
-    else if (scrollTarget > maxScroll) {
-      scrollTarget = maxScroll;
-    }
+      // 计算居中目标位置
+      let scrollTarget = nowTop - containerHeight / 2 + HOUR_HEIGHT / 2;
 
-    container.scrollTo({
-      top: scrollTarget,
-      behavior: "smooth",
-    });
-    hasScrolled.current = true;
+      // 边界处理：时间太早（靠顶部）无法居中时，滚动到顶部
+      if (scrollTarget < 0) {
+        scrollTarget = 0;
+      }
+      // 边界处理：时间太晚（靠底部）无法居中时，滚动到底部
+      else if (scrollTarget > maxScroll) {
+        scrollTarget = maxScroll;
+      }
+
+      container.scrollTo({
+        top: scrollTarget,
+        behavior: "smooth",
+      });
+    }, 100);
+
+    return () => clearTimeout(timer);
   }, [nowTop, containerRef]);
 
   if (nowTop === null) return null;
