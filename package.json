@@ -11,7 +11,7 @@
     "vite": "^8.0.3"
   },
   "name": "todolist",
-  "version": "0.2.0-alpha",
+  "version": "0.2.1-alpha",
   "description": "A to-do list app",
   "main": "electron/main.js",
   "scripts": {
@@ -19,7 +19,8 @@
     "dev": "vite --config ./vite/vite.config.js",
     "electron": "electron .",
     "build": "vite build --config ./vite/vite.config.js",
-    "dist": "npm run build && electron-builder --linux --win"
+    "dist": "npm run build && electron-builder --linux --win",
+    "pack:win": "npm run build && electron-builder --win --dir && node scripts/zipWin.js"
   },
   "build": {
     "appId": "com.todolist.app",
@@ -37,8 +38,11 @@
       "category": "Utility"
     },
     "win": {
-      "target": "zip"
-    }
+      "target": "dir",
+      "signAndEditExecutable": false
+    },
+    "asar": true,
+    "afterPack": "./scripts/afterPack.js"
   },
   "author": "",
   "license": "GPL-3.0",
