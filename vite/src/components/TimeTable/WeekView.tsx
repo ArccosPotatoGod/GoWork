@@ -1,6 +1,6 @@
 import { Mission, ShortTermTimeProps } from "../../types";
 import { Clock } from "lucide-react";
-import { getWeekDates, getDateKey, isSameDay } from "./utils";
+import { getWeekDates, getDateKey, getTaskForDay } from "./utils";
 import UnscheduledTask from "./UnscheduledTask";
 import LongtermCard from "./LongtermCard";
 import TimeAxis from "./TimeAxis";
@@ -43,9 +43,14 @@ export default function WeekView({
   const weekDates = getWeekDates(currentDate);
 
   const getTasksForDay = (date: Date) => {
-    return shorttermMissions.filter((m) =>
-      isSameDay((m.timeProps as ShortTermTimeProps).expectedStartTime, date)
-    );
+    const segments: { mission: Mission; startHour: number; startMinute: number; duration: number }[] = [];
+    shorttermMissions.forEach((m) => {
+      const segment = getTaskForDay(m, date);
+      if (segment) {
+        segments.push(segment);
+      }
+    });
+    return segments;
   };
 
   return (

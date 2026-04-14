@@ -3,6 +3,13 @@ import { HOURS, formatDate, getDateKey, isToday } from "./utils";
 import TaskBlock from "./TaskBlock";
 import NowLine from "./NowLine";
 
+interface TaskSegment {
+  mission: Mission;
+  startHour: number;
+  startMinute: number;
+  duration: number;
+}
+
 interface DropPreviewData {
   date: Date;
   hour: number;
@@ -13,7 +20,7 @@ interface DropPreviewData {
 
 interface DayColumnProps {
   date: Date;
-  tasks: Mission[];
+  tasks: TaskSegment[];
   missions: Mission[];
   draggingMissionId: string | null;
   reschedulePreview: DropPreviewData | null;
@@ -42,13 +49,16 @@ export default function DayColumn({
         {HOURS.map((hour) => (
           <div key={hour} className="hour-cell" />
         ))}
-        {tasks.map((mission) => (
+        {tasks.map((segment) => (
           <TaskBlock
-            key={mission.id}
-            mission={mission}
+            key={`${segment.mission.id}-${segment.startHour}`}
+            mission={segment.mission}
             missions={missions}
-            isDragging={draggingMissionId === mission.id}
+            isDragging={draggingMissionId === segment.mission.id}
             onPointerDown={onPointerDown}
+            startHour={segment.startHour}
+            startMinute={segment.startMinute}
+            duration={segment.duration}
           />
         ))}
         {reschedulePreview && isRescheduleTarget && (
