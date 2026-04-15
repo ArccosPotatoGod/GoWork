@@ -53,14 +53,19 @@ export default function TaskCard({ mission, onToggle, onDelete, onEdit }: TaskCa
 
     // If parent is shortterm, convert it to longterm
     if (mission.type === "shortterm") {
+      // Set startDate to now, endDate to end of current day (23:59)
+      const now = new Date();
+      const endOfDay = new Date(now);
+      endOfDay.setHours(23, 59, 0, 0);
+
       dispatch({
         type: "UPDATE",
         payload: {
           ...mission,
           type: "longterm",
           timeProps: {
-            startDate: new Date(),
-            endDate: new Date(),
+            startDate: now,
+            endDate: endOfDay,
             subTasks: [newTask.id],
           },
         },

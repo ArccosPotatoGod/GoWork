@@ -33,18 +33,11 @@ export default function TaskDetailPanel({ mission, onClose }: TaskDetailPanelPro
     parentEndDate: Date;
   } | null>(null);
 
-  // Check if this longterm has subtasks - type cannot be changed if so
-  const hasSubtasks = mission.type === "longterm" && (mission.timeProps as LongProps).subTasks?.length > 0;
-
-  // Also check if this task has any shortterm children (another way to have subtasks)
-  const hasChildSubtasks = missions.some(
-    (m) => m.type === "shortterm" && (m.timeProps as ShortProps).parentId === mission.id
-  );
-
   // Check if this is a subtask (shortterm with a parent) - type cannot be changed
   const isSubtask = mission.type === "shortterm" && (mission.timeProps as ShortProps).parentId !== null;
+  const hasSubtasks = mission.type === "longterm" && (mission.timeProps as LongProps).subTasks.length > 0;
 
-  const typeLocked = hasSubtasks || hasChildSubtasks || isSubtask;
+  const typeLocked = isSubtask || hasSubtasks;
   const pointerDownRef = useRef<{ x: number; y: number } | null>(null);
   const [isDragging, setIsDragging] = useState(false);
 
@@ -83,7 +76,7 @@ export default function TaskDetailPanel({ mission, onClose }: TaskDetailPanelPro
 
     if (form.type === "shortterm") {
       timeProps = {
-        parentId: (mission.timeProps as ShortProps).parentId,
+        parentId: (mission.timeProps as ShortProps).parentId || null,
         dueDate: parseDate(form.dueDate) || now,
         expectedDuration: parseInt(String(form.expectedDuration), 10),
         startTimeSet: (mission.timeProps as ShortProps).startTimeSet || false,
@@ -120,6 +113,7 @@ export default function TaskDetailPanel({ mission, onClose }: TaskDetailPanelPro
       timeProps = {
         startDate: parseDate(form.startDate) || now,
         endDate: parseDate(form.endDate) || now,
+        subTasks: [],
       } as LongProps;
     } else {
       timeProps = {

@@ -40,6 +40,7 @@ export default function AddModal({ isOpen, onClose, onAdd, defaultClass }: AddMo
 
     if (form.type === "shortterm") {
       timeProps = {
+        parentId: null,
         dueDate: parseDate(form.dueDate) || new Date(),
         expectedDuration: parseInt(String(form.expectedDuration), 10),
       } as ShortProps;
@@ -47,6 +48,7 @@ export default function AddModal({ isOpen, onClose, onAdd, defaultClass }: AddMo
       timeProps = {
         startDate: parseDate(form.startDate) || new Date(),
         endDate: parseDate(form.endDate) || new Date(),
+        subTasks: [],
       } as LongProps;
     } else {
       timeProps = {

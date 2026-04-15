@@ -111,7 +111,7 @@ export default function Missions() {
       description: null,
       createdDate: now,
       type: "shortterm",
-      timeProps: { dueDate: now, expectedDuration: 60, startTimeSet: false } as ShortProps,
+      timeProps: { parentId: null, dueDate: now, expectedDuration: 60, startTimeSet: false } as ShortProps,
       completed: false,
       priority: 2,
     };

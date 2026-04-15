@@ -144,8 +144,7 @@ export default function TimeTable() {
         (m) =>
           m.type === "shortterm" &&
           !m.completed &&
-          (m.timeProps as ShortProps).startTimeSet &&
-          !(m.type === "shortterm" && (m.timeProps as ShortProps).parentId)
+          (m.timeProps as ShortProps).startTimeSet
       ),
     [missions]
   );
@@ -155,8 +154,7 @@ export default function TimeTable() {
       missions.filter(
         (m) =>
           m.type === "longterm" &&
-          !m.completed &&
-          !missions.some((sub) => sub.type === "shortterm" && (sub.timeProps as ShortProps).parentId === m.id)
+          !m.completed
       ),
     [missions]
   );
@@ -167,8 +165,7 @@ export default function TimeTable() {
         (m) =>
           m.type === "shortterm" &&
           !m.completed &&
-          !(m.timeProps as ShortProps).startTimeSet &&
-          !(m.type === "shortterm" && (m.timeProps as ShortProps).parentId)
+          !(m.timeProps as ShortProps).startTimeSet
       ),
     [missions]
   );

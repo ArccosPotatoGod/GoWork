@@ -39,6 +39,14 @@ export default function Home() {
         !m.completed &&
         (m.timeProps as ShortProps).startTimeSet
     );
+
+    // All non-completed shortterms (including those without start time set)
+    const allShortterm = missions.filter(
+      (m) =>
+        m.type === "shortterm" &&
+        !m.completed
+    );
+
     const todayShortterm = shortterm.filter((m) => {
       const tp = m.timeProps as ShortProps;
       if (!tp.expectedStartTime) return false;
@@ -47,7 +55,7 @@ export default function Home() {
       return expected.getTime() === today.getTime();
     });
 
-    const overdue = shortterm.filter((m) => {
+    const overdue = allShortterm.filter((m) => {
       const tp = m.timeProps as ShortProps;
       const due = new Date(tp.dueDate);
       return due < today && !m.completed;
@@ -62,7 +70,7 @@ export default function Home() {
       return start >= today && start <= end;
     });
 
-    const dueWithin7Days = shortterm.filter((m) => {
+    const dueWithin7Days = allShortterm.filter((m) => {
       const tp = m.timeProps as ShortProps;
       const due = new Date(tp.dueDate);
       const sevenDaysLater = new Date(today);

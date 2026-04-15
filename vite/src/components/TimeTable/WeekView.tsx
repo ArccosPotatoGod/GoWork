@@ -84,7 +84,7 @@ export default function WeekView({
               <div className="empty-state">暂无长期任务</div>
             ) : (
               longtermMissions.map((mission) => (
-                <LongtermCard key={mission.id} mission={mission} />
+                <LongtermCard key={mission.id} mission={mission} missions={missions} />
               ))
             )}
           </div>

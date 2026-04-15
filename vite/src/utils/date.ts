@@ -12,7 +12,13 @@ export const formatShortDate = (date: Date | string | null | undefined): string 
 
 export const parseDate = (dateStr: string): Date | null => {
   if (!dateStr) return null;
-  return new Date(dateStr);
+  const date = new Date(dateStr);
+  // 如果是日期字符串（YYYY-MM-DD格式，无时间部分），自动设为当天 23:59
+  // 以符合"最小分度是分钟"的约定
+  if (!dateStr.includes("T")) {
+    date.setHours(23, 59, 0, 0);
+  }
+  return date;
 };
 
 export const isSameDay = (date1: Date | null | undefined, date2: Date | null | undefined): boolean => {
