@@ -12,7 +12,6 @@ interface ProfileStats {
   completionRate: number;
   shortterm: Mission[];
   longterm: Mission[];
-  repeating: Mission[];
   totalDuration: number;
   categories: Category[];
 }
@@ -35,7 +34,6 @@ export default function Profile() {
 
     const shortterm = missions.filter((m) => m.type === "shortterm");
     const longterm = missions.filter((m) => m.type === "longterm");
-    const repeating = missions.filter((m) => m.type === "repeating");
 
     const totalDuration = missions
       .filter((m) => m.type === "shortterm" && m.completed)
@@ -48,7 +46,6 @@ export default function Profile() {
       completionRate,
       shortterm,
       longterm,
-      repeating,
       totalDuration,
       categories,
     };
@@ -132,10 +129,6 @@ export default function Profile() {
             <div className="stat-row">
               <span>长期任务</span>
               <span className="value">{stats.longterm.length}</span>
-            </div>
-            <div className="stat-row">
-              <span>重复任务</span>
-              <span className="value">{stats.repeating.length}</span>
             </div>
           </div>
         </div>

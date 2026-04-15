@@ -16,7 +16,6 @@ interface HomeStats {
   todayShortterm: Mission[];
   overdue: Mission[];
   longterm: Mission[];
-  repeating: Mission[];
   within7Days: Mission[];
   dueWithin7Days: Mission[];
   dueWithin7DaysAll: Mission[];
@@ -79,7 +78,6 @@ export default function Home() {
     });
 
     const longterm = missions.filter((m) => m.type === "longterm" && !m.completed);
-    const repeating = missions.filter((m) => m.type === "repeating" && !m.completed);
 
     const dueWithin7DaysLongterm = longterm.filter((m) => {
       const tp = m.timeProps as LongProps;
@@ -91,7 +89,7 @@ export default function Home() {
 
     const dueWithin7DaysAll = [...dueWithin7Days, ...dueWithin7DaysLongterm];
 
-    return { total, completed, pending, todayShortterm, overdue, longterm, repeating, within7Days, dueWithin7Days, dueWithin7DaysAll };
+    return { total, completed, pending, todayShortterm, overdue, longterm, within7Days, dueWithin7Days, dueWithin7DaysAll };
   }, [missions]);
 
   return (

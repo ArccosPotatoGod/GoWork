@@ -1,5 +1,5 @@
 import { useReducer, createContext, useContext, useEffect, useRef, useCallback, useState, ReactNode } from "react";
-import { Mission, MissionAction, ShortProps, LongProps, RepeatingProps } from "../../types";
+import { Mission, MissionAction, ShortProps, LongProps } from "../../types";
 
 export const MissionListContext = createContext<{ missions: Mission[]; reload: () => Promise<void>; isLoading: boolean }>({
   missions: [],
@@ -105,11 +105,6 @@ export function MissionListProvider({ children }: MissionListProviderProps) {
         }
         if (typeof tp.endDate === "string") {
           tp.endDate = new Date(tp.endDate);
-        }
-      } else if (parsed.type === "repeating") {
-        const tp = parsed.timeProps as RepeatingProps;
-        if (typeof tp.nextDueDate === "string") {
-          tp.nextDueDate = new Date(tp.nextDueDate);
         }
       }
 

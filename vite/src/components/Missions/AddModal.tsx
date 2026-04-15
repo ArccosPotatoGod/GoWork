@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Mission, Priority, ShortProps, LongProps, RepeatingProps } from "../../types";
+import { Mission, Priority, ShortProps, LongProps } from "../../types";
 import { X } from "lucide-react";
 import { generateId, formatDateTime, parseDate } from "./utils";
 import { useToast } from "../Toast/Toast";
@@ -23,7 +23,6 @@ export default function AddModal({ isOpen, onClose, onAdd, defaultCategoryId }: 
     expectedDuration: 60,
     startDate: formatDateTime(new Date()),
     endDate: formatDateTime(new Date()),
-    repeatInterval: "weekly" as "daily" | "weekly" | "monthly",
   });
 
   if (!isOpen) return null;
@@ -33,7 +32,7 @@ export default function AddModal({ isOpen, onClose, onAdd, defaultCategoryId }: 
     if (!form.title.trim()) return;
 
     const now = new Date();
-    let timeProps: ShortProps | LongProps | RepeatingProps;
+    let timeProps: ShortProps | LongProps;
 
     if (form.type === "shortterm") {
       timeProps = {
@@ -41,17 +40,12 @@ export default function AddModal({ isOpen, onClose, onAdd, defaultCategoryId }: 
         dueDate: parseDate(form.dueDate) || new Date(),
         expectedDuration: parseInt(String(form.expectedDuration), 10),
       } as ShortProps;
-    } else if (form.type === "longterm") {
+    } else {
       timeProps = {
         startDate: parseDate(form.startDate) || new Date(),
         endDate: parseDate(form.endDate) || new Date(),
         subTasks: [],
       } as LongProps;
-    } else {
-      timeProps = {
-        repeatInterval: form.repeatInterval,
-        nextDueDate: parseDate(form.dueDate) || new Date(),
-      } as RepeatingProps;
     }
 
     const newMission: Mission = {
@@ -77,7 +71,6 @@ export default function AddModal({ isOpen, onClose, onAdd, defaultCategoryId }: 
       expectedDuration: 60,
       startDate: formatDateTime(new Date()),
       endDate: formatDateTime(new Date()),
-      repeatInterval: "weekly",
     });
   };
 
@@ -107,7 +100,6 @@ export default function AddModal({ isOpen, onClose, onAdd, defaultCategoryId }: 
               options={[
                 { value: "shortterm", label: "短期任务" },
                 { value: "longterm", label: "长期任务" },
-                { value: "repeating", label: "重复任务" },
               ]}
               onChange={(val) => setForm({ ...form, type: val })}
             />
@@ -125,40 +117,26 @@ export default function AddModal({ isOpen, onClose, onAdd, defaultCategoryId }: 
               onChange={(val) => setForm({ ...form, priority: val as Priority })}
             />
           </div>
-          {(form.type === "shortterm" || form.type === "repeating") && (
-            <div className="form-group">
-              <label>截止日期</label>
-              <input
-                type="datetime-local"
-                value={form.dueDate}
-                onChange={(e) => setForm({ ...form, dueDate: e.target.value })}
-              />
-            </div>
-          )}
-          {form.type === "repeating" && (
-            <div className="form-group">
-              <label>重复周期</label>
-              <Dropdown
-                value={form.repeatInterval}
-                options={[
-                  { value: "daily", label: "每天" },
-                  { value: "weekly", label: "每周" },
-                  { value: "monthly", label: "每月" },
-                ]}
-                onChange={(val) => setForm({ ...form, repeatInterval: val })}
-              />
-            </div>
-          )}
           {form.type === "shortterm" && (
-            <div className="form-group">
-              <label>预计耗时（分钟）</label>
-              <input
-                type="number"
-                value={form.expectedDuration}
-                onChange={(e) => setForm({ ...form, expectedDuration: parseInt(e.target.value, 10) })}
-                min="1"
-              />
-            </div>
+            <>
+              <div className="form-group">
+                <label>截止日期</label>
+                <input
+                  type="datetime-local"
+                  value={form.dueDate}
+                  onChange={(e) => setForm({ ...form, dueDate: e.target.value })}
+                />
+              </div>
+              <div className="form-group">
+                <label>预计耗时（分钟）</label>
+                <input
+                  type="number"
+                  value={form.expectedDuration}
+                  onChange={(e) => setForm({ ...form, expectedDuration: parseInt(e.target.value, 10) })}
+                  min="1"
+                />
+              </div>
+            </>
           )}
           {form.type === "longterm" && (
             <>

@@ -1,6 +1,6 @@
 import { useState, useRef } from "react";
 import { useMissionDispatch, useMissionList } from "../MissionList/MissionList";
-import { Mission, Priority, ShortProps, LongProps, RepeatingProps } from "../../types";
+import { Mission, Priority, ShortProps, LongProps } from "../../types";
 import { X } from "lucide-react";
 import { formatDateTime, parseDate } from "./utils";
 import ConfirmDialog from "../ConfirmDialog";
@@ -23,18 +23,15 @@ export default function TaskDetailPanel({ mission, onClose }: TaskDetailPanelPro
     expectedDuration: mission.type === "shortterm" ? (mission.timeProps as ShortProps).expectedDuration : 60,
     startDate: mission.type === "longterm" ? formatDateTime((mission.timeProps as LongProps).startDate) : "",
     endDate: mission.type === "longterm" ? formatDateTime((mission.timeProps as LongProps).endDate) : "",
-    repeatInterval: mission.type === "repeating" ? (mission.timeProps as RepeatingProps).repeatInterval : "weekly",
-    nextDueDate: mission.type === "repeating" ? formatDateTime((mission.timeProps as RepeatingProps).nextDueDate) : "",
   });
   const [showDateWarning, setShowDateWarning] = useState(false);
   const [pendingUpdate, setPendingUpdate] = useState<{
     mission: Mission;
-    newTimeProps: ShortProps | LongProps | RepeatingProps;
+    newTimeProps: ShortProps | LongProps;
     parentId: string | null;
     parentEndDate: Date;
   } | null>(null);
 
-  // Check if this is a subtask (shortterm with a parent) - type cannot be changed
   const isSubtask = mission.type === "shortterm" && (mission.timeProps as ShortProps).parentId !== null;
   const hasSubtasks = mission.type === "longterm" && (mission.timeProps as LongProps).subTasks.length > 0;
 
@@ -73,7 +70,7 @@ export default function TaskDetailPanel({ mission, onClose }: TaskDetailPanelPro
 
   const handleSave = () => {
     const now = new Date();
-    let timeProps: ShortProps | LongProps | RepeatingProps;
+    let timeProps: ShortProps | LongProps;
 
     if (form.type === "shortterm") {
       timeProps = {
@@ -84,7 +81,6 @@ export default function TaskDetailPanel({ mission, onClose }: TaskDetailPanelPro
         expectedStartTime: (mission.timeProps as ShortProps).expectedStartTime,
       } as ShortProps;
 
-      // Check if this shortterm has a longterm parent and if dueDate exceeds parent's endDate
       const parentId = (mission.timeProps as ShortProps).parentId;
       if (parentId) {
         const parent = missions.find((m) => m.id === parentId);
@@ -110,17 +106,12 @@ export default function TaskDetailPanel({ mission, onClose }: TaskDetailPanelPro
           }
         }
       }
-    } else if (form.type === "longterm") {
+    } else {
       timeProps = {
         startDate: parseDate(form.startDate) || now,
         endDate: parseDate(form.endDate) || now,
         subTasks: [],
       } as LongProps;
-    } else {
-      timeProps = {
-        repeatInterval: form.repeatInterval as "daily" | "weekly" | "monthly",
-        nextDueDate: parseDate(form.nextDueDate) || now,
-      } as RepeatingProps;
     }
 
     dispatch({
@@ -139,7 +130,6 @@ export default function TaskDetailPanel({ mission, onClose }: TaskDetailPanelPro
 
   const handleDateWarningConfirm = () => {
     if (pendingUpdate) {
-      // Extend parent's end date to match the child's due date
       const parent = missions.find((m) => m.id === pendingUpdate.parentId);
       if (parent) {
         const parentTp = parent.timeProps as LongProps;
@@ -155,8 +145,6 @@ export default function TaskDetailPanel({ mission, onClose }: TaskDetailPanelPro
           },
         });
       }
-
-      // Now save the subtask
       dispatch({
         type: "UPDATE",
         payload: pendingUpdate.mission,
@@ -199,7 +187,6 @@ export default function TaskDetailPanel({ mission, onClose }: TaskDetailPanelPro
               options={[
                 { value: "shortterm", label: "短期任务" },
                 { value: "longterm", label: "长期任务" },
-                { value: "repeating", label: "重复任务" },
               ]}
               onChange={(val) => updateField("type", val)}
               disabled={typeLocked}
@@ -246,27 +233,6 @@ export default function TaskDetailPanel({ mission, onClose }: TaskDetailPanelPro
               <div className="form-group">
                 <label>结束日期</label>
                 <input type="datetime-local" value={form.endDate} onChange={(e) => updateField("endDate", e.target.value)} />
-              </div>
-            </>
-          )}
-
-          {form.type === "repeating" && (
-            <>
-              <div className="form-group">
-                <label>重复间隔</label>
-                <Dropdown
-                  value={form.repeatInterval}
-                  options={[
-                    { value: "daily", label: "每天" },
-                    { value: "weekly", label: "每周" },
-                    { value: "monthly", label: "每月" },
-                  ]}
-                  onChange={(val) => updateField("repeatInterval", val)}
-                />
-              </div>
-              <div className="form-group">
-                <label>下次执行</label>
-                <input type="datetime-local" value={form.nextDueDate} onChange={(e) => updateField("nextDueDate", e.target.value)} />
               </div>
             </>
           )}

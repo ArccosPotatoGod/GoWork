@@ -52,16 +52,10 @@ export interface LongProps {
   subTasks: string[];
 }
 
-// RepeatingProps: 重复任务属性，repeatInterval 表示重复周期
-export interface RepeatingProps {
-  repeatInterval: "daily" | "weekly" | "monthly";
-  nextDueDate: Date;
-}
-
-export type TimeProps = ShortProps | LongProps | RepeatingProps;
+export type TimeProps = ShortProps | LongProps;
 
 // 任务类型
-export type MissionType = "shortterm" | "longterm" | "repeating";
+export type MissionType = "shortterm" | "longterm";
 
 // 任务
 export interface Mission {
