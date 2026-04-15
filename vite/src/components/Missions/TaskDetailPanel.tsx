@@ -2,7 +2,7 @@ import { useState, useRef } from "react";
 import { useMissionDispatch, useMissionList } from "../MissionList/MissionList";
 import { Mission, Priority, ShortProps, LongProps, RepeatingProps } from "../../types";
 import { X } from "lucide-react";
-import { formatDate, parseDate } from "./utils";
+import { formatDateTime, parseDate } from "./utils";
 import ConfirmDialog from "../ConfirmDialog";
 
 interface TaskDetailPanelProps {
@@ -18,12 +18,12 @@ export default function TaskDetailPanel({ mission, onClose }: TaskDetailPanelPro
     class: mission.class,
     type: mission.type,
     priority: mission.priority,
-    dueDate: mission.type === "shortterm" ? formatDate((mission.timeProps as ShortProps).dueDate) : "",
+    dueDate: mission.type === "shortterm" ? formatDateTime((mission.timeProps as ShortProps).dueDate) : "",
     expectedDuration: mission.type === "shortterm" ? (mission.timeProps as ShortProps).expectedDuration : 60,
-    startDate: mission.type === "longterm" ? formatDate((mission.timeProps as LongProps).startDate) : "",
-    endDate: mission.type === "longterm" ? formatDate((mission.timeProps as LongProps).endDate) : "",
+    startDate: mission.type === "longterm" ? formatDateTime((mission.timeProps as LongProps).startDate) : "",
+    endDate: mission.type === "longterm" ? formatDateTime((mission.timeProps as LongProps).endDate) : "",
     repeatInterval: mission.type === "repeating" ? (mission.timeProps as RepeatingProps).repeatInterval : "weekly",
-    nextDueDate: mission.type === "repeating" ? formatDate((mission.timeProps as RepeatingProps).nextDueDate) : "",
+    nextDueDate: mission.type === "repeating" ? formatDateTime((mission.timeProps as RepeatingProps).nextDueDate) : "",
   });
   const [showDateWarning, setShowDateWarning] = useState(false);
   const [pendingUpdate, setPendingUpdate] = useState<{
@@ -225,7 +225,7 @@ export default function TaskDetailPanel({ mission, onClose }: TaskDetailPanelPro
             <>
               <div className="form-group">
                 <label>截止日期</label>
-                <input type="date" value={form.dueDate} onChange={(e) => updateField("dueDate", e.target.value)} />
+                <input type="datetime-local" value={form.dueDate} onChange={(e) => updateField("dueDate", e.target.value)} />
               </div>
               <div className="form-group">
                 <label>预计耗时（分钟）</label>
@@ -243,11 +243,11 @@ export default function TaskDetailPanel({ mission, onClose }: TaskDetailPanelPro
             <>
               <div className="form-group">
                 <label>开始日期</label>
-                <input type="date" value={form.startDate} onChange={(e) => updateField("startDate", e.target.value)} />
+                <input type="datetime-local" value={form.startDate} onChange={(e) => updateField("startDate", e.target.value)} />
               </div>
               <div className="form-group">
                 <label>结束日期</label>
-                <input type="date" value={form.endDate} onChange={(e) => updateField("endDate", e.target.value)} />
+                <input type="datetime-local" value={form.endDate} onChange={(e) => updateField("endDate", e.target.value)} />
               </div>
             </>
           )}
@@ -264,7 +264,7 @@ export default function TaskDetailPanel({ mission, onClose }: TaskDetailPanelPro
               </div>
               <div className="form-group">
                 <label>下次执行</label>
-                <input type="date" value={form.nextDueDate} onChange={(e) => updateField("nextDueDate", e.target.value)} />
+                <input type="datetime-local" value={form.nextDueDate} onChange={(e) => updateField("nextDueDate", e.target.value)} />
               </div>
             </>
           )}

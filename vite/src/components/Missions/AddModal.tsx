@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Mission, Priority, ShortProps, LongProps, RepeatingProps } from "../../types";
 import { X } from "lucide-react";
-import { generateId, formatDate, parseDate } from "./utils";
+import { generateId, formatDateTime, parseDate } from "./utils";
 import { useToast } from "../Toast/Toast";
 
 interface AddModalProps {
@@ -18,10 +18,10 @@ export default function AddModal({ isOpen, onClose, onAdd, defaultClass }: AddMo
     class: defaultClass || "",
     type: "shortterm" as Mission["type"],
     priority: 2 as Priority,
-    dueDate: formatDate(new Date()),
+    dueDate: formatDateTime(new Date()),
     expectedDuration: 60,
-    startDate: formatDate(new Date()),
-    endDate: formatDate(new Date()),
+    startDate: formatDateTime(new Date()),
+    endDate: formatDateTime(new Date()),
     repeatInterval: "weekly" as "daily" | "weekly" | "monthly",
   });
 
@@ -76,10 +76,10 @@ export default function AddModal({ isOpen, onClose, onAdd, defaultClass }: AddMo
       class: form.class,
       type: "shortterm",
       priority: 2,
-      dueDate: formatDate(new Date()),
+      dueDate: formatDateTime(new Date()),
       expectedDuration: 60,
-      startDate: formatDate(new Date()),
-      endDate: formatDate(new Date()),
+      startDate: formatDateTime(new Date()),
+      endDate: formatDateTime(new Date()),
       repeatInterval: "weekly",
     });
   };
@@ -143,7 +143,7 @@ export default function AddModal({ isOpen, onClose, onAdd, defaultClass }: AddMo
             <div className="form-group">
               <label>截止日期</label>
               <input
-                type="date"
+                type="datetime-local"
                 value={form.dueDate}
                 onChange={(e) => setForm({ ...form, dueDate: e.target.value })}
               />
@@ -178,7 +178,7 @@ export default function AddModal({ isOpen, onClose, onAdd, defaultClass }: AddMo
               <div className="form-group">
                 <label>开始日期</label>
                 <input
-                  type="date"
+                  type="datetime-local"
                   value={form.startDate}
                   onChange={(e) => setForm({ ...form, startDate: e.target.value })}
                 />
@@ -186,7 +186,7 @@ export default function AddModal({ isOpen, onClose, onAdd, defaultClass }: AddMo
               <div className="form-group">
                 <label>结束日期</label>
                 <input
-                  type="date"
+                  type="datetime-local"
                   value={form.endDate}
                   onChange={(e) => setForm({ ...form, endDate: e.target.value })}
                 />

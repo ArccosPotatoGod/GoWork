@@ -1,5 +1,5 @@
 import { Mission, ShortProps } from "../../types";
-export { parseDate } from "../../utils/date";
+export { parseDate, formatDateTime } from "../../utils/date";
 
 export const generateId = (): string => {
   if (typeof crypto !== "undefined" && crypto.randomUUID) return crypto.randomUUID();

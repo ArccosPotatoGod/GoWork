@@ -4,6 +4,15 @@ export const formatDate = (date: Date | string | null | undefined): string => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
 
+// Format date for datetime-local input (YYYY-MM-DDTHH:mm)
+export const formatDateTime = (date: Date | string | null | undefined): string => {
+  if (!date) return "";
+  const d = new Date(date);
+  const dateStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const timeStr = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+  return `${dateStr}T${timeStr}`;
+};
+
 export const formatShortDate = (date: Date | string | null | undefined): string => {
   if (!date) return "";
   const d = new Date(date);

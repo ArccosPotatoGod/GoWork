@@ -35,6 +35,7 @@ export interface LongProps {
   subTasks: string[];
 }
 
+// RepeatingProps: 重复任务属性，repeatInterval 表示重复周期
 export interface RepeatingProps {
   repeatInterval: "daily" | "weekly" | "monthly";
   nextDueDate: Date;
