@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { useMissionList } from "../MissionList/MissionList";
-import { Mission, ShortProps } from "../../types";
+import { useCategoryList } from "../CategoryList/CategoryList";
+import { Mission, ShortProps, Category } from "../../types";
 import { User, CheckCircle, Clock, Target, TrendingUp } from "lucide-react";
 import "./Profile.css";
 
@@ -13,11 +14,18 @@ interface ProfileStats {
   longterm: Mission[];
   repeating: Mission[];
   totalDuration: number;
-  classes: string[];
+  categories: Category[];
 }
 
 export default function Profile() {
   const { missions } = useMissionList();
+  const { categories } = useCategoryList();
+
+  // Get category info by ID
+  const getCategoryById = (id: string | null): Category | null => {
+    if (id === null) return null;
+    return categories.find((c) => c.id === id) || null;
+  };
 
   const stats = useMemo((): ProfileStats => {
     const total = missions.length;
@@ -33,8 +41,6 @@ export default function Profile() {
       .filter((m) => m.type === "shortterm" && m.completed)
       .reduce((sum, m) => sum + ((m.timeProps as ShortProps).expectedDuration || 0), 0);
 
-    const classes = [...new Set(missions.map((m) => m.class))];
-
     return {
       total,
       completed,
@@ -44,9 +50,9 @@ export default function Profile() {
       longterm,
       repeating,
       totalDuration,
-      classes,
+      categories,
     };
-  }, [missions]);
+  }, [missions, categories]);
 
   return (
     <div className="profile-container">
@@ -117,7 +123,7 @@ export default function Profile() {
           <div className="stat-body">
             <div className="stat-row">
               <span>分类数量</span>
-              <span className="value">{stats.classes.length}</span>
+              <span className="value">{stats.categories.length}</span>
             </div>
             <div className="stat-row">
               <span>短期任务</span>
@@ -138,21 +144,21 @@ export default function Profile() {
       <div className="category-breakdown">
         <h3>分类详情</h3>
         <div className="category-list">
-          {stats.classes.length === 0 ? (
+          {stats.categories.length === 0 ? (
             <div className="empty">暂无分类</div>
           ) : (
-            stats.classes.map((cls) => {
-              const classMissions = missions.filter((m) => m.class === cls);
-              const completed = classMissions.filter((m) => m.completed).length;
+            stats.categories.map((cat) => {
+              const catMissions = missions.filter((m) => m.categoryId === cat.id);
+              const completed = catMissions.filter((m) => m.completed).length;
               const rate =
-                classMissions.length > 0
-                  ? Math.round((completed / classMissions.length) * 100)
+                catMissions.length > 0
+                  ? Math.round((completed / catMissions.length) * 100)
                   : 0;
               return (
-                <div key={cls} className="category-item">
+                <div key={cat.id} className="category-item">
                   <div className="category-info">
-                    <span className="category-name">{cls}</span>
-                    <span className="category-count">{classMissions.length} 任务</span>
+                    <span className="category-name">{cat.emoji} {cat.name}</span>
+                    <span className="category-count">{catMissions.length} 任务</span>
                   </div>
                   <div className="category-progress">
                     <div className="progress-bar">

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { MissionListProvider } from "./components/MissionList/MissionList";
+import { CategoryListProvider } from "./components/CategoryList/CategoryList";
 import { ThemeProvider } from "./components/Theme/ThemeProvider";
 import { ToastProvider } from "./components/Toast/Toast";
 import Sidebar from "./components/sidebar/Sidebar";
@@ -45,14 +46,16 @@ export default function App() {
     <div>
       <TitleBar />
       <ThemeProvider>
-        <MissionListProvider>
-          <ToastProvider>
-            <div className="main-content">
-              <Sidebar active={active} onChange={setActive} menuItems={components} />
-              <RenderContent active={active} />
-            </div>
-          </ToastProvider>
-        </MissionListProvider>
+        <CategoryListProvider>
+          <MissionListProvider>
+            <ToastProvider>
+              <div className="main-content">
+                <Sidebar active={active} onChange={setActive} menuItems={components} />
+                <RenderContent active={active} />
+              </div>
+            </ToastProvider>
+          </MissionListProvider>
+        </CategoryListProvider>
       </ThemeProvider>
     </div>
   );

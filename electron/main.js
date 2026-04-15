@@ -35,6 +35,16 @@ const getMissionsFilePath = () => {
     return path.join(userDataPath, "missions.json");
 };
 
+const getCategoriesFilePath = () => {
+    const userDataPath = app.getPath("userData");
+    return path.join(userDataPath, "categories.json");
+};
+
+const getConfigFilePath = () => {
+    const userDataPath = app.getPath("userData");
+    return path.join(userDataPath, "config.json");
+};
+
 const getThemesDir = () => {
     if (app.isPackaged) {
         return path.join(app.getPath("userData"), "themes");
@@ -197,6 +207,60 @@ app.whenReady().then(() => {
 
     ipcMain.handle("get-version", () => {
         return app.getVersion();
+    });
+
+    // 保存任务类别列表
+    ipcMain.handle("save-categories", async (_event, categories) => {
+        try {
+            const filePath = getCategoriesFilePath();
+            fs.writeFileSync(filePath, JSON.stringify(categories, null, 2), "utf-8");
+            return { success: true };
+        } catch (error) {
+            console.error("Failed to save categories:", error);
+            return { success: false, error: error.message };
+        }
+    });
+
+    // 加载任务类别列表
+    ipcMain.handle("load-categories", async () => {
+        try {
+            const filePath = getCategoriesFilePath();
+            if (fs.existsSync(filePath)) {
+                const data = fs.readFileSync(filePath, "utf-8");
+                return { success: true, data: JSON.parse(data) };
+            }
+            return { success: true, data: [] };
+        } catch (error) {
+            console.error("Failed to load categories:", error);
+            return { success: false, error: error.message, data: [] };
+        }
+    });
+
+    // 保存应用配置
+    ipcMain.handle("save-config", async (_event, config) => {
+        try {
+            const filePath = getConfigFilePath();
+            fs.writeFileSync(filePath, JSON.stringify(config, null, 2), "utf-8");
+            return { success: true };
+        } catch (error) {
+            console.error("Failed to save config:", error);
+            return { success: false, error: error.message };
+        }
+    });
+
+    // 加载应用配置
+    ipcMain.handle("load-config", async () => {
+        try {
+            const filePath = getConfigFilePath();
+            if (fs.existsSync(filePath)) {
+                const data = fs.readFileSync(filePath, "utf-8");
+                return { success: true, data: JSON.parse(data) };
+            }
+            return { success: true, data: null };
+        } catch (error) {
+            console.error("Failed to load config:", error);
+            return { success: false, error: error.message, data: null };
+        }
     });
 });
 

@@ -26,6 +26,8 @@ interface DayColumnProps {
   reschedulePreview: DropPreviewData | null;
   scrollContainerRef: React.RefObject<HTMLDivElement | null>;
   onPointerDown: (e: React.PointerEvent, mission: Mission, cardEl: HTMLDivElement) => void;
+  nightStart?: number;
+  nightEnd?: number;
 }
 
 export default function DayColumn({
@@ -36,9 +38,19 @@ export default function DayColumn({
   reschedulePreview,
   scrollContainerRef,
   onPointerDown,
+  nightStart = 22,
+  nightEnd = 6,
 }: DayColumnProps) {
   const isRescheduleTarget =
     reschedulePreview !== null && getDateKey(reschedulePreview.date) === getDateKey(date);
+
+  const isNightHour = (hour: number) => {
+    if (nightStart <= nightEnd) {
+      return hour >= nightStart && hour < nightEnd;
+    } else {
+      return hour >= nightStart || hour < nightEnd;
+    }
+  };
 
   return (
     <div
@@ -47,7 +59,7 @@ export default function DayColumn({
     >
       <div className="day-timeline">
         {HOURS.map((hour) => (
-          <div key={hour} className="hour-cell" />
+          <div key={hour} className={`hour-cell ${isNightHour(hour) ? "night" : ""}`} />
         ))}
         {tasks.map((segment) => (
           <TaskBlock

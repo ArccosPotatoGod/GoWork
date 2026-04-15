@@ -71,6 +71,7 @@
   --color-hour-cell-border: #1f2937;
   --color-drop-target: #1e3a8a;
   --color-drop-preview: #fbbf24;
+  --color-night: rgba(0, 0, 10, 0.5);
 
   /* Shadows */
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);

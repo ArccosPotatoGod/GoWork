@@ -46,7 +46,7 @@ export function MissionListProvider({ children }: MissionListProviderProps) {
   const isInitialLoad = useRef(true);
 
   // Parse dates in mission data after loading
-  // Also handles migration from old structure (parentId/subTasks at Mission level)
+  // Also handles migration from old structure (parentId/subTasks at Mission level, class to categoryId)
   const parseMissionDates = (data: Mission[]): Mission[] => {
     return data.map((m) => {
       const parsed = { ...m } as Mission;
@@ -54,6 +54,14 @@ export function MissionListProvider({ children }: MissionListProviderProps) {
       // Default priority to 2 (重要但不紧急) if not set
       if (parsed.priority === undefined) {
         parsed.priority = 2;
+      }
+
+      // Migration: class (string) -> categoryId (string | null)
+      // Old missions had 'class' as string; new missions have 'categoryId' as UUID or null
+      if ((m as any).class !== undefined && (m as any).categoryId === undefined) {
+        // Old format: convert class string to categoryId (null for default)
+        parsed.categoryId = null;
+        delete (m as any).class;
       }
 
       // Handle migration from old structure

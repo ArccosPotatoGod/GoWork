@@ -15,7 +15,7 @@ export default function TaskDetailPanel({ mission, onClose }: TaskDetailPanelPro
   const { missions } = useMissionList();
   const [form, setForm] = useState({
     title: mission.title,
-    class: mission.class,
+    categoryId: mission.categoryId,
     type: mission.type,
     priority: mission.priority,
     dueDate: mission.type === "shortterm" ? formatDateTime((mission.timeProps as ShortProps).dueDate) : "",
@@ -95,7 +95,7 @@ export default function TaskDetailPanel({ mission, onClose }: TaskDetailPanelPro
               mission: {
                 ...mission,
                 title: form.title,
-                class: form.class,
+                categoryId: form.categoryId,
                 type: form.type as Mission["type"],
                 priority: form.priority as Priority,
                 timeProps,
@@ -127,7 +127,7 @@ export default function TaskDetailPanel({ mission, onClose }: TaskDetailPanelPro
       payload: {
         ...mission,
         title: form.title,
-        class: form.class,
+        categoryId: form.categoryId,
         type: form.type as Mission["type"],
         priority: form.priority as Priority,
         timeProps,
@@ -190,10 +190,6 @@ export default function TaskDetailPanel({ mission, onClose }: TaskDetailPanelPro
           <div className="form-group">
             <label>标题</label>
             <input value={form.title} onChange={(e) => updateField("title", e.target.value)} />
-          </div>
-          <div className="form-group">
-            <label>分类</label>
-            <input value={form.class} onChange={(e) => updateField("class", e.target.value)} />
           </div>
           <div className="form-group">
             <label>类型 {typeLocked && "(已锁定)"}</label>

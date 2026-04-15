@@ -8,14 +8,14 @@ interface AddModalProps {
   isOpen: boolean;
   onClose: () => void;
   onAdd: (mission: Mission) => void;
-  defaultClass: string | null;
+  defaultCategoryId: string | null;
 }
 
-export default function AddModal({ isOpen, onClose, onAdd, defaultClass }: AddModalProps) {
+export default function AddModal({ isOpen, onClose, onAdd, defaultCategoryId }: AddModalProps) {
   const { showToast } = useToast();
   const [form, setForm] = useState({
     title: "",
-    class: defaultClass || "",
+    categoryId: defaultCategoryId,
     type: "shortterm" as Mission["type"],
     priority: 2 as Priority,
     dueDate: formatDateTime(new Date()),
@@ -30,10 +30,6 @@ export default function AddModal({ isOpen, onClose, onAdd, defaultClass }: AddMo
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.title.trim()) return;
-    if (!form.class) {
-      showToast("请输入分类", "error");
-      return;
-    }
 
     const now = new Date();
     let timeProps: ShortProps | LongProps | RepeatingProps;
@@ -58,7 +54,7 @@ export default function AddModal({ isOpen, onClose, onAdd, defaultClass }: AddMo
     }
 
     const newMission: Mission = {
-      class: form.class,
+      categoryId: form.categoryId,
       id: generateId(),
       title: form.title.trim(),
       description: null,
@@ -73,7 +69,7 @@ export default function AddModal({ isOpen, onClose, onAdd, defaultClass }: AddMo
     onClose();
     setForm({
       title: "",
-      class: form.class,
+      categoryId: defaultCategoryId,
       type: "shortterm",
       priority: 2,
       dueDate: formatDateTime(new Date()),
@@ -101,14 +97,6 @@ export default function AddModal({ isOpen, onClose, onAdd, defaultClass }: AddMo
               value={form.title}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
               placeholder="任务名称"
-            />
-          </div>
-          <div className="form-group">
-            <label>分类 *</label>
-            <input
-              value={form.class}
-              onChange={(e) => setForm({ ...form, class: e.target.value })}
-              placeholder="如：学习、工作"
             />
           </div>
           <div className="form-group">

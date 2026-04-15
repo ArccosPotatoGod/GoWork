@@ -308,6 +308,10 @@
   border-bottom: var(--border-height) solid var(--color-hour-cell-border);
 }
 
+.hour-cell.night {
+  background-color: var(--color-night);
+}
+
 .day-column.drop-target {
   background-color: var(--color-drop-target);
   height: calc(26 * var(--hour-height) + var(--border-height));

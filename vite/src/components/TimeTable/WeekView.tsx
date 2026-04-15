@@ -6,6 +6,7 @@ import LongtermCard from "./LongtermCard";
 import TimeAxis from "./TimeAxis";
 import DayColumn from "./DayColumn";
 import DayHeader from "./DayHeader";
+import NightTimeCard from "./NightTimeCard";
 
 interface DropPreviewData {
   date: Date;
@@ -26,6 +27,9 @@ interface WeekViewProps {
   scrollContainerRef: React.RefObject<HTMLDivElement | null>;
   onTimelineScroll: () => void;
   onPointerDown: (e: React.PointerEvent, mission: Mission, cardEl: HTMLDivElement) => void;
+  nightStart?: number;
+  nightEnd?: number;
+  onNightTimeChange: (start: number, end: number) => void;
 }
 
 export default function WeekView({
@@ -39,6 +43,9 @@ export default function WeekView({
   scrollContainerRef,
   onTimelineScroll,
   onPointerDown,
+  nightStart = 22,
+  nightEnd = 6,
+  onNightTimeChange,
 }: WeekViewProps) {
   const weekDates = getWeekDates(currentDate);
 
@@ -57,6 +64,11 @@ export default function WeekView({
     <div className="week-view">
       {/* 左侧：未排任务列表和长期任务 */}
       <div className="left-sidebar">
+        <NightTimeCard
+          nightStart={nightStart}
+          nightEnd={nightEnd}
+          onChange={onNightTimeChange}
+        />
         <div className="unscheduled-list">
           <div className="list-header">
             <Clock size={16} />
@@ -116,6 +128,8 @@ export default function WeekView({
                   reschedulePreview={reschedulePreview}
                   scrollContainerRef={scrollContainerRef}
                   onPointerDown={onPointerDown}
+                  nightStart={nightStart}
+                  nightEnd={nightEnd}
                 />
               ))}
             </div>

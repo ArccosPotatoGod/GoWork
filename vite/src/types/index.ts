@@ -12,6 +12,23 @@
 export type Priority = 1 | 2 | 3 | 4;
 
 // ============================================================
+// 任务类别定义（Category）
+// ============================================================
+// 任务类别包含名称、emoji图标和唯一ID
+// 默认类别（categoryId 为 null）不在类别列表中存储，用于：
+//   1. 创建任务时的默认选择
+//   2. 防止因 UUID 错误导致的程序崩溃
+// ============================================================
+export interface Category {
+  id: string;
+  name: string;
+  emoji: string;
+}
+
+// 默认类别 ID（表示使用默认分类）
+export const DEFAULT_CATEGORY_ID = null;
+
+// ============================================================
 // 任务时间属性说明
 // ============================================================
 // 注意：所有 Date 类型的时间属性精确到分钟（不是天）
@@ -48,7 +65,7 @@ export type MissionType = "shortterm" | "longterm" | "repeating";
 
 // 任务
 export interface Mission {
-  class: string;
+  categoryId: string | null;  // 类别 ID，null 表示默认类别
   id: string;
   title: string;
   description: string | null;
@@ -67,6 +84,13 @@ export type MissionAction =
   | { type: "UPDATE"; payload: Mission }
   | { type: "LOAD"; payload: Mission[] };
 
+// Category action
+export type CategoryAction =
+  | { type: "ADD"; payload: Category }
+  | { type: "REMOVE"; payload: string }
+  | { type: "UPDATE"; payload: Category }
+  | { type: "LOAD"; payload: Category[] };
+
 // Electron API
 export interface ElectronAPI {
   saveMissions: (missions: Mission[]) => Promise<{ success: boolean; error?: string }>;
@@ -82,6 +106,17 @@ export interface ElectronAPI {
   deleteTheme: (filename: string) => Promise<{ success: boolean; error?: string }>;
   // 获取版本号
   getVersion: () => Promise<string>;
+  // 任务类别
+  saveCategories: (categories: Category[]) => Promise<{ success: boolean; error?: string }>;
+  loadCategories: () => Promise<{ success: boolean; data: Category[]; error?: string }>;
+  // 应用配置
+  saveConfig: (config: AppConfig) => Promise<{ success: boolean; error?: string }>;
+  loadConfig: () => Promise<{ success: boolean; data: AppConfig | null; error?: string }>;
+}
+
+export interface AppConfig {
+  nightStart?: number;
+  nightEnd?: number;
 }
 
 export interface ThemeInfo {

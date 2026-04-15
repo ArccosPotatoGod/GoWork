@@ -28,7 +28,7 @@ export default function TaskCard({ mission, onToggle, onDelete, onEdit }: TaskCa
     if (!title) return;
 
     const newTask: Mission = {
-      class: mission.class,
+      categoryId: mission.categoryId,
       id: generateId(),
       title,
       description: null,

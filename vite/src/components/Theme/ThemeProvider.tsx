@@ -74,6 +74,7 @@ const DEFAULT_CSS_VARIABLES = `
   --color-hour-cell-border: #f7f3fa;
   --color-drop-target: #eff6ff;
   --color-drop-preview: #f59e0b;
+  --color-night: rgba(30, 30, 60, 0.35);
   /* Shadows */
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
   --shadow-md: 0 1px 3px rgba(0, 0, 0, 0.1);
@@ -123,6 +124,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
         '--color-priority-2', '--color-priority-2-light', '--color-priority-2-text',
         '--color-priority-3', '--color-priority-3-light', '--color-priority-3-text',
         '--color-priority-4', '--color-priority-4-light', '--color-priority-4-text',
+        // Night hours
+        '--color-night',
       ];
       const themeContent = result.data;
       const missingVars = allVars.filter(v => !themeContent.includes(v));

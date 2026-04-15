@@ -15,4 +15,10 @@ contextBridge.exposeInMainWorld("electronAPI", {
     deleteTheme: (filename) => ipcRenderer.invoke("delete-theme", filename),
     // 获取版本号
     getVersion: () => ipcRenderer.invoke("get-version"),
+    // 任务类别
+    saveCategories: (categories) => ipcRenderer.invoke("save-categories", categories),
+    loadCategories: () => ipcRenderer.invoke("load-categories"),
+    // 应用配置
+    saveConfig: (config) => ipcRenderer.invoke("save-config", config),
+    loadConfig: () => ipcRenderer.invoke("load-config"),
 });

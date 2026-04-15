@@ -1,6 +1,7 @@
 import { useState, useMemo } from "react";
 import { useMissionList, useMissionDispatch } from "../MissionList/MissionList";
-import { Mission, ShortProps } from "../../types";
+import { useCategoryList, useCategoryDispatch } from "../CategoryList/CategoryList";
+import { Mission, ShortProps, Category } from "../../types";
 import "./Missions.css";
 import { Plus } from "lucide-react";
 import { generateId } from "./utils";
@@ -14,22 +15,45 @@ import ConfirmDialog from "../ConfirmDialog";
 export default function Missions() {
   const { missions } = useMissionList();
   const { dispatch } = useMissionDispatch();
+  const { categories } = useCategoryList();
+  const { dispatch: categoryDispatch } = useCategoryDispatch();
   const { showToast } = useToast();
-  const [activeClass, setActiveClass] = useState<string | null>(null);
+  const [activeCategoryId, setActiveCategoryId] = useState<string | null>(null);
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingMission, setEditingMission] = useState<Mission | null>(null);
   const [quickTitle, setQuickTitle] = useState("");
-  const [newClassName, setNewClassName] = useState("");
+  const [newCategoryName, setNewCategoryName] = useState("");
   const [deleteConfirm, setDeleteConfirm] = useState<{ id: string; title: string } | null>(null);
 
-  const allClasses = useMemo(
-    () => [...new Set(missions.filter((m) => !(m.type === "shortterm" && (m.timeProps as ShortProps).parentId)).map((m) => m.class))].sort(),
-    [missions]
+  // Get category info by ID
+  const getCategoryById = (id: string | null): Category | null => {
+    if (id === null) return null;
+    return categories.find((c) => c.id === id) || null;
+  };
+
+  // Get category name (returns "默认" for null categoryId)
+  const getCategoryName = (id: string | null): string => {
+    if (id === null) return "默认";
+    const cat = categories.find((c) => c.id === id);
+    return cat ? cat.name : "默认";
+  };
+
+  // Get category emoji (returns "" for null categoryId)
+  const getCategoryEmoji = (id: string | null): string => {
+    if (id === null) return "";
+    const cat = categories.find((c) => c.id === id);
+    return cat ? cat.emoji : "";
+  };
+
+  // Top-level missions (not subtasks)
+  const topLevelMissions = missions.filter(
+    (m) => !(m.type === "shortterm" && (m.timeProps as ShortProps).parentId)
   );
+
   const filtered = useMemo(
     () =>
-      missions
-        .filter((m) => !(m.type === "shortterm" && (m.timeProps as ShortProps).parentId) && (activeClass ? m.class === activeClass : true))
+      topLevelMissions
+        .filter((m) => activeCategoryId === null || m.categoryId === activeCategoryId)
         .sort((a, b) => {
           const aHasSubs = missions.some((sub) => sub.type === "shortterm" && (sub.timeProps as ShortProps).parentId === a.id);
           const bHasSubs = missions.some((sub) => sub.type === "shortterm" && (sub.timeProps as ShortProps).parentId === b.id);
@@ -38,14 +62,20 @@ export default function Missions() {
           if (a.completed !== b.completed) return a.completed ? 1 : -1;
           return 0;
         }),
-    [missions, activeClass]
+    [topLevelMissions, missions, activeCategoryId]
   );
 
-  const handleAddClass = () => {
-    const trimmed = newClassName.trim();
+  const handleAddCategory = () => {
+    const trimmed = newCategoryName.trim();
     if (trimmed) {
-      setActiveClass(trimmed);
-      setNewClassName("");
+      const newCat: Category = {
+        id: crypto.randomUUID(),
+        name: trimmed,
+        emoji: "📁",
+      };
+      categoryDispatch({ type: "ADD", payload: newCat });
+      setActiveCategoryId(newCat.id);
+      setNewCategoryName("");
     }
   };
 
@@ -105,7 +135,7 @@ export default function Missions() {
     const now = new Date();
 
     const newMission: Mission = {
-      class: activeClass || "默认",
+      categoryId: activeCategoryId,
       id: generateId(),
       title,
       description: null,
@@ -128,21 +158,21 @@ export default function Missions() {
         </div>
         <ul className="class-list">
           <li
-            className={`class-item ${!activeClass ? "active" : ""}`}
-            onClick={() => setActiveClass(null)}
+            className={`class-item ${!activeCategoryId ? "active" : ""}`}
+            onClick={() => setActiveCategoryId(null)}
           >
             <span>全部</span>
-            <span className="count">{missions.filter((m) => !(m.type === "shortterm" && (m.timeProps as ShortProps).parentId)).length}</span>
+            <span className="count">{topLevelMissions.length}</span>
           </li>
-          {allClasses.map((cls) => (
+          {categories.map((cat) => (
             <li
-              key={cls}
-              className={`class-item ${activeClass === cls ? "active" : ""}`}
-              onClick={() => setActiveClass(cls)}
+              key={cat.id}
+              className={`class-item ${activeCategoryId === cat.id ? "active" : ""}`}
+              onClick={() => setActiveCategoryId(cat.id)}
             >
-              <span>{cls}</span>
+              <span>{cat.emoji} {cat.name}</span>
               <span className="count">
-                {missions.filter((m) => !(m.type === "shortterm" && (m.timeProps as ShortProps).parentId) && m.class === cls).length}
+                {topLevelMissions.filter((m) => m.categoryId === cat.id).length}
               </span>
             </li>
           ))}
@@ -150,11 +180,11 @@ export default function Missions() {
         <div className="add-class">
           <input
             placeholder="新分类"
-            value={newClassName}
-            onChange={(e) => setNewClassName(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && handleAddClass()}
+            value={newCategoryName}
+            onChange={(e) => setNewCategoryName(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && handleAddCategory()}
           />
-          <button onClick={handleAddClass}>
+          <button onClick={handleAddCategory}>
             <Plus size={16} />
           </button>
         </div>
@@ -162,7 +192,7 @@ export default function Missions() {
 
       <main className="missions-main">
         <div className="main-header">
-          <h2>{activeClass || "全部任务"}</h2>
+          <h2>{activeCategoryId ? `${getCategoryEmoji(activeCategoryId)} ${getCategoryName(activeCategoryId)}` : "全部任务"}</h2>
           <div className="header-actions">
             <div className="quick-add">
               <input
@@ -185,7 +215,7 @@ export default function Missions() {
         <div className="task-list">
           {filtered.length === 0 ? (
             <div className="empty">
-              <p>{activeClass ? `暂无「${activeClass}」任务` : "暂无任务"}</p>
+              <p>{activeCategoryId ? `暂无「${getCategoryName(activeCategoryId)}」任务` : "暂无任务"}</p>
             </div>
           ) : (
             filtered.map((m) => (
@@ -205,7 +235,7 @@ export default function Missions() {
         isOpen={showAddModal}
         onClose={() => setShowAddModal(false)}
         onAdd={handleAdd}
-        defaultClass={activeClass}
+        defaultCategoryId={activeCategoryId}
       />
 
       {editingMission && (
