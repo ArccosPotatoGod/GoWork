@@ -80,6 +80,8 @@ export interface ElectronAPI {
   loadTheme: (filename: string) => Promise<{ success: boolean; data?: string; error?: string }>;
   saveTheme: (filename: string, content: string) => Promise<{ success: boolean; error?: string }>;
   deleteTheme: (filename: string) => Promise<{ success: boolean; error?: string }>;
+  // 获取版本号
+  getVersion: () => Promise<string>;
 }
 
 export interface ThemeInfo {

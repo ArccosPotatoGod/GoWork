@@ -194,6 +194,10 @@ app.whenReady().then(() => {
             return { success: false, error: error.message };
         }
     });
+
+    ipcMain.handle("get-version", () => {
+        return app.getVersion();
+    });
 });
 
 app.on("window-all-closed", () => {

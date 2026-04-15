@@ -13,4 +13,6 @@ contextBridge.exposeInMainWorld("electronAPI", {
     loadTheme: (filename) => ipcRenderer.invoke("load-theme", filename),
     saveTheme: (filename, content) => ipcRenderer.invoke("save-theme", filename, content),
     deleteTheme: (filename) => ipcRenderer.invoke("delete-theme", filename),
+    // 获取版本号
+    getVersion: () => ipcRenderer.invoke("get-version"),
 });

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Settings as SettingsIcon, Download, Upload, Trash2, Info, Palette, FilePlus, FileDown } from "lucide-react";
 import { useMissionList } from "../MissionList/MissionList";
 import { useTheme } from "../Theme/ThemeProvider";
@@ -10,6 +10,15 @@ export default function SettingsPage() {
   const { themes, currentTheme, switchTheme } = useTheme();
   const [message, setMessage] = useState("");
   const [showClearConfirm, setShowClearConfirm] = useState(false);
+  const [version, setVersion] = useState("0.4.0-alpha");
+
+  useEffect(() => {
+    if (window.electronAPI?.getVersion) {
+      window.electronAPI.getVersion().then((v) => {
+        if (v) setVersion(v);
+      });
+    }
+  }, []);
 
   const showMessage = (msg: string) => {
     setMessage(msg);
@@ -256,7 +265,7 @@ export default function SettingsPage() {
             </div>
             <div className="item-info">
               <span className="item-title">ToDoList</span>
-              <span className="item-desc">版本 0.3.1-alpha</span>
+              <span className="item-desc">{version}</span>
             </div>
           </div>
         </div>
