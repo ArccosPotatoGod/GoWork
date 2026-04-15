@@ -61,7 +61,7 @@ export default function Home() {
       return due < today && !m.completed;
     });
 
-    const within7Days = shortterm.filter((m) => {
+    const within7Days = allShortterm.filter((m) => {
       const tp = m.timeProps as ShortProps;
       if (!tp.expectedStartTime) return false;
       const start = new Date(tp.expectedStartTime);

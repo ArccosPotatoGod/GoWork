@@ -1,10 +1,11 @@
-import { Mission, LongProps } from "../../types";
+import { Mission, LongProps, ShortProps } from "../../types";
+import { useMissionList } from "../MissionList/MissionList";
 import { getLongtermProgress } from "../../utils/date";
 
-const formatFullDate = (date: Date | string | null | undefined): string => {
+const formatDate = (date: Date | string | null | undefined): string => {
   if (!date) return "";
   const d = new Date(date);
-  return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`;
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
 
 interface LongtermSectionProps {
@@ -12,6 +13,8 @@ interface LongtermSectionProps {
 }
 
 export default function LongtermSection({ longterm }: LongtermSectionProps) {
+  const { missions } = useMissionList();
+
   return (
     <div className="home-section longterm-section">
       <h3>长期任务进度</h3>
@@ -21,21 +24,38 @@ export default function LongtermSection({ longterm }: LongtermSectionProps) {
         ) : (
           longterm.slice(0, 5).map((m) => {
             const tp = m.timeProps as LongProps;
-            const progress = getLongtermProgress(tp.startDate, tp.endDate);
+
+            // Get subtasks for this longterm
+            const subtasks = missions.filter(
+              (s) => s.type === "shortterm" && (s.timeProps as ShortProps).parentId === m.id
+            );
+
+            // Calculate progress based on subtasks if any, otherwise use time-based progress
+            let progress: number;
+            let progressText: string;
+
+            if (subtasks.length > 0) {
+              const completedCount = subtasks.filter((s) => s.completed).length;
+              progress = Math.round((completedCount / subtasks.length) * 100);
+              progressText = `${completedCount}/${subtasks.length}`;
+            } else {
+              progress = getLongtermProgress(tp.startDate, tp.endDate);
+              progressText = `${progress}%`;
+            }
+
             return (
-              <div key={m.id} className="longterm-item">
-                <div className="longterm-header">
-                  <span className="task-title">{m.title}</span>
-                  <span className="progress-text">{progress}%</span>
+              <div key={m.id} className="longterm-card">
+                <div className="longterm-info">
+                  <div className="longterm-title">{m.title}</div>
+                  <div className="longterm-dates">
+                    {formatDate(tp.startDate)} 至 {formatDate(tp.endDate)}
+                  </div>
                 </div>
-                <div className="progress-bar">
-                  <div
-                    className="progress-fill"
-                    style={{ width: `${progress}%` }}
-                  />
-                </div>
-                <div className="longterm-dates">
-                  截止 {formatFullDate(tp.endDate)}
+                <div className="longterm-progress-container">
+                  <div className="progress-bar">
+                    <div className="progress-fill" style={{ width: `${progress}%` }} />
+                  </div>
+                  <span className="progress-text">{progressText}</span>
                 </div>
               </div>
             );
