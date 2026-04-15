@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useMissionList, useMissionDispatch } from "../MissionList/MissionList";
+import { useMissionList, useMissionDispatch } from "../../model/mission/context";
 import { Mission, ShortProps, LongProps } from "../../types";
 import { Plus, Check, ChevronDown, ChevronUp, Clock, Edit3, Trash2 } from "lucide-react";
 import { generateId, isScheduled } from "./utils";

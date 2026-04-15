@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { useMissionList } from "../MissionList/MissionList";
+import { useMissionList } from "../../model/mission/context";
 import { Mission, ShortProps, LongProps } from "../../types";
 import { CheckCircle, Clock, AlertCircle, Calendar } from "lucide-react";
 import { formatShortDate } from "../../utils/date";

@@ -1,14 +1,15 @@
-import { createContext, useContext, useState, useEffect, useCallback, ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useCallback,
+  ReactNode,
+} from "react";
 
 export interface AppConfig {
   nightStart: number;
   nightEnd: number;
-}
-
-interface ConfigContextValue {
-  config: AppConfig;
-  updateConfig: (updates: Partial<AppConfig>) => Promise<void>;
-  loading: boolean;
 }
 
 const defaultConfig: AppConfig = {
@@ -16,21 +17,32 @@ const defaultConfig: AppConfig = {
   nightEnd: 6,
 };
 
+interface ConfigContextValue {
+  config: AppConfig;
+  updateConfig: (updates: Partial<AppConfig>) => Promise<void>;
+  loading: boolean;
+}
+
 const ConfigContext = createContext<ConfigContextValue | null>(null);
 
 export function ConfigProvider({ children }: { children: ReactNode }) {
   const [config, setConfig] = useState<AppConfig>(defaultConfig);
   const [loading, setLoading] = useState(true);
 
-  // Load config from disk on mount
   useEffect(() => {
     const load = async () => {
       if (window.electronAPI) {
         const result = await window.electronAPI.loadConfig();
         if (result.success && result.data) {
           setConfig({
-            nightStart: typeof result.data.nightStart === "number" ? result.data.nightStart : defaultConfig.nightStart,
-            nightEnd: typeof result.data.nightEnd === "number" ? result.data.nightEnd : defaultConfig.nightEnd,
+            nightStart:
+              typeof result.data.nightStart === "number"
+                ? result.data.nightStart
+                : defaultConfig.nightStart,
+            nightEnd:
+              typeof result.data.nightEnd === "number"
+                ? result.data.nightEnd
+                : defaultConfig.nightEnd,
           });
         }
       }

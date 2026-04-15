@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect, useRef } from "react";
-import { useMissionList, useMissionDispatch } from "../MissionList/MissionList";
+import { useMissionList, useMissionDispatch } from "../../model/mission/context";
 import { Mission, ShortProps } from "../../types";
 import "./TimeTable.css";
 import { getWeekDates, getWeekLabel, snapToHalfHour, HOUR_HEIGHT } from "./utils";

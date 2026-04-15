@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Settings as SettingsIcon, Download, Upload, Trash2, Info, Palette, FilePlus, FileDown } from "lucide-react";
-import { useMissionList } from "../MissionList/MissionList";
+import { useMissionList } from "../../model/mission/context";
 import { useTheme } from "../Theme/ThemeProvider";
 import ConfirmDialog from "../ConfirmDialog";
 import "./Settings.css";

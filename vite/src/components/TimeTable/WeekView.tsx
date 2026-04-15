@@ -8,7 +8,7 @@ import DayColumn from "./DayColumn";
 import DayHeader from "./DayHeader";
 import NightTimeCard from "./NightTimeCard";
 import NightOverlay from "./NightOverlay";
-import { useConfig } from "../Config/ConfigContext";
+import { useConfig } from "../../model/config/context";
 
 interface DropPreviewData {
   date: Date;

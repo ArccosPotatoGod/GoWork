@@ -1,6 +1,6 @@
 import { useMemo } from "react";
-import { useMissionList } from "../MissionList/MissionList";
-import { useCategoryList } from "../CategoryList/CategoryList";
+import { useMissionList } from "../../model/mission/context";
+import { useCategoryList } from "../../model/category/context";
 import { Mission, ShortProps, Category } from "../../types";
 import { User, CheckCircle, Clock, Target, TrendingUp } from "lucide-react";
 import "./Profile.css";

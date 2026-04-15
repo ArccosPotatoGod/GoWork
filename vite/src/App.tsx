@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { MissionListProvider } from "./components/MissionList/MissionList";
-import { CategoryListProvider } from "./components/CategoryList/CategoryList";
+import { MissionListProvider } from "./model/mission/context";
+import { CategoryListProvider } from "./model/category/context";
 import { ThemeProvider } from "./components/Theme/ThemeProvider";
 import { ToastProvider } from "./components/Toast/Toast";
-import { ConfigProvider } from "./components/Config/ConfigContext";
+import { ConfigProvider } from "./model/config/context";
 import Sidebar from "./components/sidebar/Sidebar";
 import HomePage from "./components/Home/Home";
 import Profile from "./components/Profile/Profile";

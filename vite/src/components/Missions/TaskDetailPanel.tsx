@@ -1,6 +1,6 @@
 import { useState, useRef } from "react";
-import { useMissionDispatch, useMissionList } from "../MissionList/MissionList";
-import { useCategoryList } from "../CategoryList/CategoryList";
+import { useMissionDispatch, useMissionList } from "../../model/mission/context";
+import { useCategoryList } from "../../model/category/context";
 import { Mission, Priority, ShortProps, LongProps } from "../../types";
 import { X } from "lucide-react";
 import { formatDateTime, parseDate } from "./utils";
