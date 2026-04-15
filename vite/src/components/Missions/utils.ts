@@ -1,4 +1,4 @@
-import { Mission, ShortTermTimeProps } from "../../types";
+import { Mission, ShortProps } from "../../types";
 export { parseDate } from "../../utils/date";
 
 export const generateId = (): string => {
@@ -13,5 +13,5 @@ export const formatDate = (date: Date | string | null | undefined): string => {
 };
 
 export const isScheduled = (mission: Mission): boolean => {
-  return mission.type === "shortterm" && (mission.timeProps as ShortTermTimeProps).startTimeSet === true;
+  return mission.type === "shortterm" && (mission.timeProps as ShortProps).startTimeSet === true;
 };

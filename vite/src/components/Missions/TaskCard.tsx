@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { useMissionList, useMissionDispatch } from "../MissionList/MissionList";
-import { Mission, ShortTermTimeProps } from "../../types";
+import { Mission, ShortProps, LongProps } from "../../types";
 import { Plus, Check, ChevronDown, ChevronUp, Clock, Edit3, Trash2 } from "lucide-react";
 import { generateId, isScheduled } from "./utils";
 import SubTaskItem from "./SubTaskItem";
+import ConfirmDialog from "../ConfirmDialog";
 
 export interface TaskCardProps {
   mission: Mission;
@@ -15,31 +16,112 @@ export interface TaskCardProps {
 export default function TaskCard({ mission, onToggle, onDelete, onEdit }: TaskCardProps) {
   const [expanded, setExpanded] = useState(false);
   const [newSubtaskTitle, setNewSubtaskTitle] = useState("");
+  const [showDateWarning, setShowDateWarning] = useState(false);
+  const [pendingSubtask, setPendingSubtask] = useState<Mission | null>(null);
   const { missions } = useMissionList();
   const { dispatch } = useMissionDispatch();
 
-  const subTasks = missions.filter((m: Mission) => m.parentId === mission.id);
+  const subTasks = missions.filter((m: Mission) => m.type === "shortterm" && (m.timeProps as ShortProps).parentId === mission.id);
 
   const handleAddSubTask = () => {
     const title = newSubtaskTitle.trim();
     if (!title) return;
 
     const newTask: Mission = {
-      parentId: mission.id,
       class: mission.class,
       id: generateId(),
       title,
       description: null,
       createdDate: new Date(),
       type: "shortterm",
-      timeProps: { dueDate: new Date(), expectedDuration: 30, startTimeSet: false } as ShortTermTimeProps,
-      subTasks: [],
+      timeProps: { parentId: mission.id, dueDate: new Date(), expectedDuration: 30, startTimeSet: false } as ShortProps,
       completed: false,
       priority: 2,
     };
 
+    // If parent is longterm, check if subtask's dueDate exceeds parent's endDate
+    if (mission.type === "longterm") {
+      const parentEndDate = (mission.timeProps as LongProps).endDate;
+      if (newTask.timeProps.dueDate > parentEndDate) {
+        setPendingSubtask(newTask);
+        setShowDateWarning(true);
+        return;
+      }
+    }
+
     dispatch({ type: "ADD", payload: newTask });
+
+    // If parent is shortterm, convert it to longterm
+    if (mission.type === "shortterm") {
+      dispatch({
+        type: "UPDATE",
+        payload: {
+          ...mission,
+          type: "longterm",
+          timeProps: {
+            startDate: new Date(),
+            endDate: new Date(),
+            subTasks: [newTask.id],
+          },
+        },
+      });
+    } else {
+      // Add to existing longterm's subTasks
+      const tp = mission.timeProps as { subTasks: string[] };
+      dispatch({
+        type: "UPDATE",
+        payload: {
+          ...mission,
+          timeProps: {
+            ...tp,
+            subTasks: [...tp.subTasks, newTask.id],
+          },
+        },
+      });
+    }
+
     setNewSubtaskTitle("");
+  };
+
+  const handleDateWarningConfirm = () => {
+    if (pendingSubtask) {
+      // Extend parent's end date to subtask's due date
+      const parentTp = mission.timeProps as LongProps;
+      dispatch({
+        type: "UPDATE",
+        payload: {
+          ...mission,
+          timeProps: {
+            ...parentTp,
+            endDate: pendingSubtask.timeProps.dueDate,
+          },
+        },
+      });
+
+      // Add the subtask
+      dispatch({ type: "ADD", payload: pendingSubtask });
+
+      // Update parent's subTasks
+      const tp = mission.timeProps as { subTasks: string[] };
+      dispatch({
+        type: "UPDATE",
+        payload: {
+          ...mission,
+          timeProps: {
+            ...tp,
+            subTasks: [...tp.subTasks, pendingSubtask.id],
+          },
+        },
+      });
+    }
+    setShowDateWarning(false);
+    setPendingSubtask(null);
+    setNewSubtaskTitle("");
+  };
+
+  const handleDateWarningCancel = () => {
+    setShowDateWarning(false);
+    setPendingSubtask(null);
   };
 
   return (
@@ -91,6 +173,16 @@ export default function TaskCard({ mission, onToggle, onDelete, onEdit }: TaskCa
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        isOpen={showDateWarning}
+        title="截止日期超出父任务范围"
+        message={`该任务的截止日期晚于父任务的结束日期。是否需要将父任务的结束日期延长至该截止日期？`}
+        confirmText="是"
+        cancelText="否"
+        onConfirm={handleDateWarningConfirm}
+        onCancel={handleDateWarningCancel}
+      />
     </div>
   );
 }

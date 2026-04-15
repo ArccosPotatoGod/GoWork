@@ -12,31 +12,34 @@
 export type Priority = 1 | 2 | 3 | 4;
 
 // 任务时间属性
-export interface ShortTermTimeProps {
+// ShortProps: 短期任务属性，parentId 表示该任务的父任务（如果有的话）
+export interface ShortProps {
+  parentId?: string | null;
   dueDate: Date;
   expectedStartTime?: Date;
   expectedDuration: number;
   startTimeSet?: boolean;
 }
 
-export interface LongTermTimeProps {
+// LongProps: 长期任务属性，subTasks 存储子任务ID列表
+export interface LongProps {
   startDate: Date;
   endDate: Date;
+  subTasks: string[];
 }
 
-export interface RepeatingTimeProps {
+export interface RepeatingProps {
   repeatInterval: "daily" | "weekly" | "monthly";
   nextDueDate: Date;
 }
 
-export type TimeProps = ShortTermTimeProps | LongTermTimeProps | RepeatingTimeProps;
+export type TimeProps = ShortProps | LongProps | RepeatingProps;
 
 // 任务类型
 export type MissionType = "shortterm" | "longterm" | "repeating";
 
 // 任务
 export interface Mission {
-  parentId: string | null;
   class: string;
   id: string;
   title: string;
@@ -44,7 +47,6 @@ export interface Mission {
   createdDate: Date;
   type: MissionType;
   timeProps: TimeProps;
-  subTasks: string[];
   completed: boolean;
   priority: Priority;
 }

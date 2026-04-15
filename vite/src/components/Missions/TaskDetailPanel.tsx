@@ -1,8 +1,9 @@
 import { useState, useRef } from "react";
-import { useMissionDispatch } from "../MissionList/MissionList";
-import { Mission, Priority, ShortTermTimeProps, LongTermTimeProps, RepeatingTimeProps } from "../../types";
+import { useMissionDispatch, useMissionList } from "../MissionList/MissionList";
+import { Mission, Priority, ShortProps, LongProps, RepeatingProps } from "../../types";
 import { X } from "lucide-react";
 import { formatDate, parseDate } from "./utils";
+import ConfirmDialog from "../ConfirmDialog";
 
 interface TaskDetailPanelProps {
   mission: Mission;
@@ -11,18 +12,39 @@ interface TaskDetailPanelProps {
 
 export default function TaskDetailPanel({ mission, onClose }: TaskDetailPanelProps) {
   const { dispatch } = useMissionDispatch();
+  const { missions } = useMissionList();
   const [form, setForm] = useState({
     title: mission.title,
     class: mission.class,
     type: mission.type,
     priority: mission.priority,
-    dueDate: mission.type === "shortterm" ? formatDate((mission.timeProps as ShortTermTimeProps).dueDate) : "",
-    expectedDuration: mission.type === "shortterm" ? (mission.timeProps as ShortTermTimeProps).expectedDuration : 60,
-    startDate: mission.type === "longterm" ? formatDate((mission.timeProps as LongTermTimeProps).startDate) : "",
-    endDate: mission.type === "longterm" ? formatDate((mission.timeProps as LongTermTimeProps).endDate) : "",
-    repeatInterval: mission.type === "repeating" ? (mission.timeProps as RepeatingTimeProps).repeatInterval : "weekly",
-    nextDueDate: mission.type === "repeating" ? formatDate((mission.timeProps as RepeatingTimeProps).nextDueDate) : "",
+    dueDate: mission.type === "shortterm" ? formatDate((mission.timeProps as ShortProps).dueDate) : "",
+    expectedDuration: mission.type === "shortterm" ? (mission.timeProps as ShortProps).expectedDuration : 60,
+    startDate: mission.type === "longterm" ? formatDate((mission.timeProps as LongProps).startDate) : "",
+    endDate: mission.type === "longterm" ? formatDate((mission.timeProps as LongProps).endDate) : "",
+    repeatInterval: mission.type === "repeating" ? (mission.timeProps as RepeatingProps).repeatInterval : "weekly",
+    nextDueDate: mission.type === "repeating" ? formatDate((mission.timeProps as RepeatingProps).nextDueDate) : "",
   });
+  const [showDateWarning, setShowDateWarning] = useState(false);
+  const [pendingUpdate, setPendingUpdate] = useState<{
+    mission: Mission;
+    newTimeProps: ShortProps | LongProps | RepeatingProps;
+    parentId: string | null;
+    parentEndDate: Date;
+  } | null>(null);
+
+  // Check if this longterm has subtasks - type cannot be changed if so
+  const hasSubtasks = mission.type === "longterm" && (mission.timeProps as LongProps).subTasks?.length > 0;
+
+  // Also check if this task has any shortterm children (another way to have subtasks)
+  const hasChildSubtasks = missions.some(
+    (m) => m.type === "shortterm" && (m.timeProps as ShortProps).parentId === mission.id
+  );
+
+  // Check if this is a subtask (shortterm with a parent) - type cannot be changed
+  const isSubtask = mission.type === "shortterm" && (mission.timeProps as ShortProps).parentId !== null;
+
+  const typeLocked = hasSubtasks || hasChildSubtasks || isSubtask;
   const pointerDownRef = useRef<{ x: number; y: number } | null>(null);
   const [isDragging, setIsDragging] = useState(false);
 
@@ -57,25 +79,53 @@ export default function TaskDetailPanel({ mission, onClose }: TaskDetailPanelPro
 
   const handleSave = () => {
     const now = new Date();
-    let timeProps: ShortTermTimeProps | LongTermTimeProps | RepeatingTimeProps;
+    let timeProps: ShortProps | LongProps | RepeatingProps;
 
     if (form.type === "shortterm") {
       timeProps = {
+        parentId: (mission.timeProps as ShortProps).parentId,
         dueDate: parseDate(form.dueDate) || now,
         expectedDuration: parseInt(String(form.expectedDuration), 10),
-        startTimeSet: (mission.timeProps as ShortTermTimeProps).startTimeSet || false,
-        expectedStartTime: (mission.timeProps as ShortTermTimeProps).expectedStartTime,
-      } as ShortTermTimeProps;
+        startTimeSet: (mission.timeProps as ShortProps).startTimeSet || false,
+        expectedStartTime: (mission.timeProps as ShortProps).expectedStartTime,
+      } as ShortProps;
+
+      // Check if this shortterm has a longterm parent and if dueDate exceeds parent's endDate
+      const parentId = (mission.timeProps as ShortProps).parentId;
+      if (parentId) {
+        const parent = missions.find((m) => m.id === parentId);
+        if (parent && parent.type === "longterm") {
+          const parentEndDate = (parent.timeProps as LongProps).endDate;
+          const newDueDate = parseDate(form.dueDate) || now;
+          if (newDueDate > parentEndDate) {
+            setPendingUpdate({
+              mission: {
+                ...mission,
+                title: form.title,
+                class: form.class,
+                type: form.type as Mission["type"],
+                priority: form.priority as Priority,
+                timeProps,
+              },
+              newTimeProps: timeProps,
+              parentId,
+              parentEndDate,
+            });
+            setShowDateWarning(true);
+            return;
+          }
+        }
+      }
     } else if (form.type === "longterm") {
       timeProps = {
         startDate: parseDate(form.startDate) || now,
         endDate: parseDate(form.endDate) || now,
-      } as LongTermTimeProps;
+      } as LongProps;
     } else {
       timeProps = {
         repeatInterval: form.repeatInterval as "daily" | "weekly" | "monthly",
         nextDueDate: parseDate(form.nextDueDate) || now,
-      } as RepeatingTimeProps;
+      } as RepeatingProps;
     }
 
     dispatch({
@@ -90,6 +140,41 @@ export default function TaskDetailPanel({ mission, onClose }: TaskDetailPanelPro
       },
     });
     onClose();
+  };
+
+  const handleDateWarningConfirm = () => {
+    if (pendingUpdate) {
+      // Extend parent's end date to match the child's due date
+      const parent = missions.find((m) => m.id === pendingUpdate.parentId);
+      if (parent) {
+        const parentTp = parent.timeProps as LongProps;
+        const newDueDate = (pendingUpdate.newTimeProps as ShortProps).dueDate;
+        dispatch({
+          type: "UPDATE",
+          payload: {
+            ...parent,
+            timeProps: {
+              ...parentTp,
+              endDate: newDueDate,
+            },
+          },
+        });
+      }
+
+      // Now save the subtask
+      dispatch({
+        type: "UPDATE",
+        payload: pendingUpdate.mission,
+      });
+      onClose();
+    }
+    setShowDateWarning(false);
+    setPendingUpdate(null);
+  };
+
+  const handleDateWarningCancel = () => {
+    setShowDateWarning(false);
+    setPendingUpdate(null);
   };
 
   return (
@@ -117,9 +202,13 @@ export default function TaskDetailPanel({ mission, onClose }: TaskDetailPanelPro
             <input value={form.class} onChange={(e) => updateField("class", e.target.value)} />
           </div>
           <div className="form-group">
-            <label>类型</label>
+            <label>类型 {typeLocked && "(已锁定)"}</label>
             <div className="select-wrapper">
-              <select value={form.type} onChange={(e) => updateField("type", e.target.value)}>
+              <select
+                value={form.type}
+                onChange={(e) => updateField("type", e.target.value)}
+                disabled={typeLocked}
+              >
                 <option value="shortterm">短期任务</option>
                 <option value="longterm">长期任务</option>
                 <option value="repeating">重复任务</option>
@@ -191,6 +280,16 @@ export default function TaskDetailPanel({ mission, onClose }: TaskDetailPanelPro
           <button className="submit-btn" onClick={handleSave}>保存</button>
         </div>
       </div>
+
+      <ConfirmDialog
+        isOpen={showDateWarning}
+        title="截止日期超出父任务范围"
+        message={`该任务的截止日期晚于父任务的结束日期。是否需要将父任务的结束日期延长至该截止日期？`}
+        confirmText="是"
+        cancelText="否"
+        onConfirm={handleDateWarningConfirm}
+        onCancel={handleDateWarningCancel}
+      />
     </div>
   );
 }

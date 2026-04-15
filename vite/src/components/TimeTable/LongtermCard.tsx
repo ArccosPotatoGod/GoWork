@@ -1,4 +1,4 @@
-import { Mission, LongTermTimeProps } from "../../types";
+import { Mission, LongProps } from "../../types";
 import { formatDate, getLongtermProgress } from "./utils";
 
 interface LongtermCardProps {
@@ -6,7 +6,7 @@ interface LongtermCardProps {
 }
 
 export default function LongtermCard({ mission }: LongtermCardProps) {
-  const tp = mission.timeProps as LongTermTimeProps;
+  const tp = mission.timeProps as LongProps;
   const progress = getLongtermProgress(tp.startDate, tp.endDate);
 
   return (
@@ -14,8 +14,8 @@ export default function LongtermCard({ mission }: LongtermCardProps) {
       <div className="longterm-info">
         <div className="longterm-title">{mission.title}</div>
         <div className="longterm-dates">
-          {formatDate((mission.timeProps as LongTermTimeProps).startDate)} 至{" "}
-          {formatDate((mission.timeProps as LongTermTimeProps).endDate)}
+          {formatDate((mission.timeProps as LongProps).startDate)} 至{" "}
+          {formatDate((mission.timeProps as LongProps).endDate)}
         </div>
       </div>
       <div className="longterm-progress-container">

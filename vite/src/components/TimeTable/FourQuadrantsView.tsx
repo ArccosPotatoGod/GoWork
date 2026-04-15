@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { Mission } from "../../types";
+import { Mission, ShortProps } from "../../types";
 import { ChevronDown, ChevronRight } from "lucide-react";
 
 interface FourQuadrantsViewProps {
@@ -18,7 +18,7 @@ export default function FourQuadrantsView({ missions }: FourQuadrantsViewProps) 
   const tasksByPriority = useMemo(() => {
     const grouped: Record<number, Mission[]> = { 1: [], 2: [], 3: [], 4: [] };
     missions
-      .filter((m) => !m.completed && m.parentId === null)
+      .filter((m) => !m.completed && !(m.type === "shortterm" && (m.timeProps as ShortProps).parentId))
       .forEach((m) => {
         const p = m.priority;
         if (grouped[p]) {
@@ -76,7 +76,7 @@ function Quadrant({ priority, tasks, allMissions }: QuadrantProps) {
           <div className="quadrant-empty">暂无任务</div>
         ) : (
           tasks.map((task) => {
-            const subtasks = allMissions.filter((m) => m.parentId === task.id);
+            const subtasks = allMissions.filter((m) => m.type === "shortterm" && (m.timeProps as ShortProps).parentId === task.id);
             const hasSubtasks = subtasks.length > 0;
             const isExpanded = expandedTasks.has(task.id);
 

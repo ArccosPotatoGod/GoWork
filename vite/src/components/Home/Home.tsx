@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useMissionList } from "../MissionList/MissionList";
-import { Mission, ShortTermTimeProps, LongTermTimeProps } from "../../types";
+import { Mission, ShortProps, LongProps } from "../../types";
 import { CheckCircle, Clock, AlertCircle, Calendar } from "lucide-react";
 import { formatShortDate } from "../../utils/date";
 import OverdueSection from "./OverdueSection";
@@ -37,10 +37,10 @@ export default function Home() {
       (m) =>
         m.type === "shortterm" &&
         !m.completed &&
-        (m.timeProps as ShortTermTimeProps).startTimeSet
+        (m.timeProps as ShortProps).startTimeSet
     );
     const todayShortterm = shortterm.filter((m) => {
-      const tp = m.timeProps as ShortTermTimeProps;
+      const tp = m.timeProps as ShortProps;
       if (!tp.expectedStartTime) return false;
       const expected = new Date(tp.expectedStartTime);
       expected.setHours(0, 0, 0, 0);
@@ -48,13 +48,13 @@ export default function Home() {
     });
 
     const overdue = shortterm.filter((m) => {
-      const tp = m.timeProps as ShortTermTimeProps;
+      const tp = m.timeProps as ShortProps;
       const due = new Date(tp.dueDate);
       return due < today && !m.completed;
     });
 
     const within7Days = shortterm.filter((m) => {
-      const tp = m.timeProps as ShortTermTimeProps;
+      const tp = m.timeProps as ShortProps;
       if (!tp.expectedStartTime) return false;
       const start = new Date(tp.expectedStartTime);
       const end = new Date(start);
@@ -63,7 +63,7 @@ export default function Home() {
     });
 
     const dueWithin7Days = shortterm.filter((m) => {
-      const tp = m.timeProps as ShortTermTimeProps;
+      const tp = m.timeProps as ShortProps;
       const due = new Date(tp.dueDate);
       const sevenDaysLater = new Date(today);
       sevenDaysLater.setDate(sevenDaysLater.getDate() + 7);
@@ -74,7 +74,7 @@ export default function Home() {
     const repeating = missions.filter((m) => m.type === "repeating" && !m.completed);
 
     const dueWithin7DaysLongterm = longterm.filter((m) => {
-      const tp = m.timeProps as LongTermTimeProps;
+      const tp = m.timeProps as LongProps;
       const end = new Date(tp.endDate);
       const sevenDaysLater = new Date(today);
       sevenDaysLater.setDate(sevenDaysLater.getDate() + 7);

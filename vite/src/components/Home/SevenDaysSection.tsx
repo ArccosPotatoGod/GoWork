@@ -1,4 +1,4 @@
-import { Mission, ShortTermTimeProps, LongTermTimeProps } from "../../types";
+import { Mission, ShortProps, LongProps } from "../../types";
 import { formatDate } from "../../utils/date";
 
 const formatFullDate = (date: Date | string | null | undefined): string => {
@@ -26,7 +26,7 @@ export default function SevenDaysSection({ within7Days, dueWithin7DaysAll }: Sev
               <div key={m.id} className="task-item">
                 <span className="task-title">{m.title}</span>
                 <span className="task-due">
-                  {formatDate((m.timeProps as ShortTermTimeProps).expectedStartTime)}
+                  {formatDate((m.timeProps as ShortProps).expectedStartTime)}
                 </span>
               </div>
             ))
@@ -42,8 +42,8 @@ export default function SevenDaysSection({ within7Days, dueWithin7DaysAll }: Sev
                 <span className="task-title">{m.title}</span>
                 <span className="task-due">
                   {m.type === "longterm"
-                    ? formatFullDate((m.timeProps as LongTermTimeProps).endDate)
-                    : formatDate((m.timeProps as ShortTermTimeProps).dueDate)}
+                    ? formatFullDate((m.timeProps as LongProps).endDate)
+                    : formatDate((m.timeProps as ShortProps).dueDate)}
                 </span>
               </div>
             ))

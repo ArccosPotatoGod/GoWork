@@ -1,4 +1,4 @@
-import { Mission, ShortTermTimeProps } from "../../types";
+import { Mission, ShortProps } from "../../types";
 import { Clock } from "lucide-react";
 import { getWeekDates, getDateKey, getTaskForDay } from "./utils";
 import UnscheduledTask from "./UnscheduledTask";

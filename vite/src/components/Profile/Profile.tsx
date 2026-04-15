@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useMissionList } from "../MissionList/MissionList";
-import { Mission, ShortTermTimeProps } from "../../types";
+import { Mission, ShortProps } from "../../types";
 import { User, CheckCircle, Clock, Target, TrendingUp } from "lucide-react";
 import "./Profile.css";
 
@@ -31,7 +31,7 @@ export default function Profile() {
 
     const totalDuration = missions
       .filter((m) => m.type === "shortterm" && m.completed)
-      .reduce((sum, m) => sum + ((m.timeProps as ShortTermTimeProps).expectedDuration || 0), 0);
+      .reduce((sum, m) => sum + ((m.timeProps as ShortProps).expectedDuration || 0), 0);
 
     const classes = [...new Set(missions.map((m) => m.class))];
 

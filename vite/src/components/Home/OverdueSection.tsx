@@ -1,4 +1,4 @@
-import { Mission, ShortTermTimeProps } from "../../types";
+import { Mission, ShortProps } from "../../types";
 import { formatDate } from "../../utils/date";
 
 interface OverdueSectionProps {
@@ -17,7 +17,7 @@ export default function OverdueSection({ overdue }: OverdueSectionProps) {
             <div key={m.id} className="task-item overdue">
               <span className="task-title">{m.title}</span>
               <span className="task-due">
-                截止 {formatDate((m.timeProps as ShortTermTimeProps).dueDate)}
+                截止 {formatDate((m.timeProps as ShortProps).dueDate)}
               </span>
             </div>
           ))

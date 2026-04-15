@@ -1,4 +1,4 @@
-import { Mission, ShortTermTimeProps } from "../../types";
+import { Mission, ShortProps } from "../../types";
 import { HOUR_HEIGHT } from "./utils";
 
 interface TaskBlockProps {
@@ -15,7 +15,7 @@ const MIN_FULL_HEIGHT = 35;
 const PX_PER_MINUTE = HOUR_HEIGHT / 60;
 
 export default function TaskBlock({ mission, missions, isDragging, onPointerDown, startHour, startMinute, duration: customDuration }: TaskBlockProps) {
-  const tp = mission.timeProps as ShortTermTimeProps;
+  const tp = mission.timeProps as ShortProps;
   const duration = customDuration ?? tp.expectedDuration ?? 30;
   const actualStartHour = startHour ?? (tp.expectedStartTime ? new Date(tp.expectedStartTime).getHours() : 0);
   const actualStartMinute = startMinute ?? (tp.expectedStartTime ? new Date(tp.expectedStartTime).getMinutes() : 0);
@@ -26,12 +26,14 @@ export default function TaskBlock({ mission, missions, isDragging, onPointerDown
   const top = (actualStartHour * 60 + actualStartMinute) * PX_PER_MINUTE;
   const height = Math.max(duration * PX_PER_MINUTE, 20);
 
-  const parent = mission.parentId ? missions.find((m) => m.id === mission.parentId) : null;
+  const parent = mission.type === "shortterm" && (mission.timeProps as ShortProps).parentId
+    ? missions.find((m) => m.id === (mission.timeProps as ShortProps).parentId)
+    : null;
   const priorityClass = `priority-${mission.priority}`;
 
   return (
     <div
-      className={`task-block ${priorityClass} ${mission.parentId ? "subtask" : ""} ${isDragging ? "dragging" : ""} ${isCompact ? "compact" : ""}`}
+      className={`task-block ${priorityClass} ${mission.type === "shortterm" && (mission.timeProps as ShortProps).parentId ? "subtask" : ""} ${isDragging ? "dragging" : ""} ${isCompact ? "compact" : ""}`}
       style={{ top: `${top}px`, height: `${height}px` }}
       onPointerDown={(e) => {
         const cardEl = e.currentTarget as HTMLDivElement;

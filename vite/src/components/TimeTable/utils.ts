@@ -1,4 +1,4 @@
-import { Mission, ShortTermTimeProps } from "../../types";
+import { Mission, ShortProps } from "../../types";
 import { formatDate, isSameDay, getLongtermProgress } from "../../utils/date";
 export { formatDate, isSameDay, getLongtermProgress };
 
@@ -58,7 +58,7 @@ export const getTaskForDay = (
   mission: Mission,
   date: Date
 ): { mission: Mission; startHour: number; startMinute: number; duration: number } | null => {
-  const tp = mission.timeProps as ShortTermTimeProps;
+  const tp = mission.timeProps as ShortProps;
   if (!tp.expectedStartTime) return null;
 
   const startTime = new Date(tp.expectedStartTime);

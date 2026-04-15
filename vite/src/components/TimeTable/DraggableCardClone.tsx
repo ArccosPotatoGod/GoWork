@@ -1,4 +1,4 @@
-import { Mission, ShortTermTimeProps } from "../../types";
+import { Mission, ShortProps } from "../../types";
 
 interface DraggableCardCloneProps {
   mission: Mission;
@@ -17,12 +17,14 @@ export default function DraggableCardClone({
   cardWidth,
   cardHeight,
 }: DraggableCardCloneProps) {
-  const parent = mission.parentId ? missions.find((m) => m.id === mission.parentId) : null;
+  const parent = mission.type === "shortterm" && (mission.timeProps as ShortProps).parentId
+    ? missions.find((m) => m.id === (mission.timeProps as ShortProps).parentId)
+    : null;
   const priorityClass = `priority-${mission.priority}`;
 
   return (
     <div
-      className={`dragging-card-clone ${priorityClass} ${mission.parentId ? "subtask" : ""}`}
+      className={`dragging-card-clone ${priorityClass} ${mission.type === "shortterm" && (mission.timeProps as ShortProps).parentId ? "subtask" : ""}`}
       style={{
         position: "fixed",
         left: x - cardWidth / 2,
@@ -37,7 +39,7 @@ export default function DraggableCardClone({
       {parent && <span className="task-block-parent">{parent.title}</span>}
       <span className="task-block-title">{mission.title}</span>
       <span className="task-block-time">
-        {(mission.timeProps as ShortTermTimeProps).expectedDuration}分钟
+        {(mission.timeProps as ShortProps).expectedDuration}分钟
       </span>
     </div>
   );

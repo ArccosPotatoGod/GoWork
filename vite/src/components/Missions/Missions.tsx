@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
 import { useMissionList, useMissionDispatch } from "../MissionList/MissionList";
-import { Mission, ShortTermTimeProps } from "../../types";
+import { Mission, ShortProps } from "../../types";
 import "./Missions.css";
 import { Plus } from "lucide-react";
 import { generateId } from "./utils";
@@ -23,16 +23,16 @@ export default function Missions() {
   const [deleteConfirm, setDeleteConfirm] = useState<{ id: string; title: string } | null>(null);
 
   const allClasses = useMemo(
-    () => [...new Set(missions.filter((m) => m.parentId === null).map((m) => m.class))].sort(),
+    () => [...new Set(missions.filter((m) => !(m.type === "shortterm" && (m.timeProps as ShortProps).parentId)).map((m) => m.class))].sort(),
     [missions]
   );
   const filtered = useMemo(
     () =>
       missions
-        .filter((m) => m.parentId === null && (activeClass ? m.class === activeClass : true))
+        .filter((m) => !(m.type === "shortterm" && (m.timeProps as ShortProps).parentId) && (activeClass ? m.class === activeClass : true))
         .sort((a, b) => {
-          const aHasSubs = missions.some((sub) => sub.parentId === a.id);
-          const bHasSubs = missions.some((sub) => sub.parentId === b.id);
+          const aHasSubs = missions.some((sub) => sub.type === "shortterm" && (sub.timeProps as ShortProps).parentId === a.id);
+          const bHasSubs = missions.some((sub) => sub.type === "shortterm" && (sub.timeProps as ShortProps).parentId === b.id);
           if (aHasSubs && a.completed && !b.completed) return 1;
           if (bHasSubs && b.completed && !a.completed) return -1;
           if (a.completed !== b.completed) return a.completed ? 1 : -1;
@@ -54,12 +54,13 @@ export default function Missions() {
     const task = missions.find((m) => m.id === id);
     if (!task) return;
 
-    if (task.parentId) {
+    const taskParentId = task.type === "shortterm" ? (task.timeProps as ShortProps).parentId : null;
+    if (taskParentId) {
       const wasCompleted = task.completed;
       dispatch({ type: "TOGGLE_MISSION", payload: id });
 
-      const siblings = missions.filter((m) => m.parentId === task.parentId);
-      const parent = missions.find((m) => m.id === task.parentId);
+      const siblings = missions.filter((m) => m.type === "shortterm" && (m.timeProps as ShortProps).parentId === taskParentId);
+      const parent = missions.find((m) => m.id === taskParentId);
 
       if (parent) {
         if (wasCompleted) {
@@ -74,7 +75,7 @@ export default function Missions() {
       return;
     }
 
-    const subs = missions.filter((m) => m.parentId === id);
+    const subs = missions.filter((m) => m.type === "shortterm" && (m.timeProps as ShortProps).parentId === id);
     if (subs.length > 0) {
       showToast("请先完成所有子任务", "error");
       return;
@@ -91,7 +92,7 @@ export default function Missions() {
 
   const confirmDelete = () => {
     if (!deleteConfirm) return;
-    missions.filter((m) => m.parentId === deleteConfirm.id).forEach((sub) => {
+    missions.filter((m) => m.type === "shortterm" && (m.timeProps as ShortProps).parentId === deleteConfirm.id).forEach((sub) => {
       dispatch({ type: "REMOVE", payload: sub.id });
     });
     dispatch({ type: "REMOVE", payload: deleteConfirm.id });
@@ -104,15 +105,13 @@ export default function Missions() {
     const now = new Date();
 
     const newMission: Mission = {
-      parentId: null,
       class: activeClass || "默认",
       id: generateId(),
       title,
       description: null,
       createdDate: now,
       type: "shortterm",
-      timeProps: { dueDate: now, expectedDuration: 60, startTimeSet: false } as ShortTermTimeProps,
-      subTasks: [],
+      timeProps: { dueDate: now, expectedDuration: 60, startTimeSet: false } as ShortProps,
       completed: false,
       priority: 2,
     };
@@ -133,7 +132,7 @@ export default function Missions() {
             onClick={() => setActiveClass(null)}
           >
             <span>全部</span>
-            <span className="count">{missions.filter((m) => m.parentId === null).length}</span>
+            <span className="count">{missions.filter((m) => !(m.type === "shortterm" && (m.timeProps as ShortProps).parentId)).length}</span>
           </li>
           {allClasses.map((cls) => (
             <li
@@ -143,7 +142,7 @@ export default function Missions() {
             >
               <span>{cls}</span>
               <span className="count">
-                {missions.filter((m) => m.parentId === null && m.class === cls).length}
+                {missions.filter((m) => !(m.type === "shortterm" && (m.timeProps as ShortProps).parentId) && m.class === cls).length}
               </span>
             </li>
           ))}

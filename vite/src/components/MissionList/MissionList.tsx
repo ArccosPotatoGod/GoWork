@@ -1,5 +1,5 @@
 import { useReducer, createContext, useContext, useEffect, useRef, useCallback, useState, ReactNode } from "react";
-import { Mission, MissionAction, ShortTermTimeProps, LongTermTimeProps, RepeatingTimeProps } from "../../types";
+import { Mission, MissionAction, ShortProps, LongProps, RepeatingProps } from "../../types";
 
 export const MissionListContext = createContext<{ missions: Mission[]; reload: () => Promise<void>; isLoading: boolean }>({
   missions: [],
@@ -46,13 +46,34 @@ export function MissionListProvider({ children }: MissionListProviderProps) {
   const isInitialLoad = useRef(true);
 
   // Parse dates in mission data after loading
+  // Also handles migration from old structure (parentId/subTasks at Mission level)
   const parseMissionDates = (data: Mission[]): Mission[] => {
     return data.map((m) => {
-      const parsed = { ...m };
+      const parsed = { ...m } as Mission;
 
       // Default priority to 2 (重要但不紧急) if not set
       if (parsed.priority === undefined) {
         parsed.priority = 2;
+      }
+
+      // Handle migration from old structure
+      if (parsed.type === "shortterm") {
+        const tp = parsed.timeProps as ShortProps;
+        // Migrate parentId from mission level to ShortProps
+        if ((m as any).parentId && tp.parentId === undefined) {
+          tp.parentId = (m as any).parentId;
+        }
+        // Ensure subTasks doesn't exist on shortterm
+        delete (m as any).parentId;
+        delete (m as any).subTasks;
+        // Initialize subTasks as empty array on LongProps if not present
+      } else if (parsed.type === "longterm") {
+        const tp = parsed.timeProps as LongProps;
+        if (!tp.subTasks) {
+          tp.subTasks = (m as any).subTasks || [];
+        }
+        delete (m as any).parentId;
+        delete (m as any).subTasks;
       }
 
       // Parse createdDate
@@ -62,7 +83,7 @@ export function MissionListProvider({ children }: MissionListProviderProps) {
 
       // Parse timeProps based on type
       if (parsed.type === "shortterm") {
-        const tp = parsed.timeProps as ShortTermTimeProps;
+        const tp = parsed.timeProps as ShortProps;
         if (typeof tp.dueDate === "string") {
           tp.dueDate = new Date(tp.dueDate);
         }
@@ -70,7 +91,7 @@ export function MissionListProvider({ children }: MissionListProviderProps) {
           tp.expectedStartTime = new Date(tp.expectedStartTime);
         }
       } else if (parsed.type === "longterm") {
-        const tp = parsed.timeProps as LongTermTimeProps;
+        const tp = parsed.timeProps as LongProps;
         if (typeof tp.startDate === "string") {
           tp.startDate = new Date(tp.startDate);
         }
@@ -78,7 +99,7 @@ export function MissionListProvider({ children }: MissionListProviderProps) {
           tp.endDate = new Date(tp.endDate);
         }
       } else if (parsed.type === "repeating") {
-        const tp = parsed.timeProps as RepeatingTimeProps;
+        const tp = parsed.timeProps as RepeatingProps;
         if (typeof tp.nextDueDate === "string") {
           tp.nextDueDate = new Date(tp.nextDueDate);
         }

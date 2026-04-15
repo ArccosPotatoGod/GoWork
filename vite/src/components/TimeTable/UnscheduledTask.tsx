@@ -1,4 +1,4 @@
-import { Mission, ShortTermTimeProps } from "../../types";
+import { Mission, ShortProps } from "../../types";
 import { GripVertical } from "lucide-react";
 
 interface UnscheduledTaskProps {
@@ -8,11 +8,13 @@ interface UnscheduledTaskProps {
 }
 
 export default function UnscheduledTask({ mission, missions, onPointerDown }: UnscheduledTaskProps) {
-  const parent = mission.parentId ? missions.find((m) => m.id === mission.parentId) : null;
+  const parent = mission.type === "shortterm" && (mission.timeProps as ShortProps).parentId
+    ? missions.find((m) => m.id === (mission.timeProps as ShortProps).parentId)
+    : null;
 
   return (
     <div
-      className={`draggable-task ${mission.parentId ? "subtask" : ""}`}
+      className={`draggable-task ${mission.type === "shortterm" && (mission.timeProps as ShortProps).parentId ? "subtask" : ""}`}
       onPointerDown={(e) => {
         const cardEl = e.currentTarget as HTMLDivElement;
         onPointerDown(e, mission, cardEl);
@@ -23,7 +25,7 @@ export default function UnscheduledTask({ mission, missions, onPointerDown }: Un
         {parent && <span className="task-parent-name">{parent.title}</span>}
         <span className="task-name">{mission.title}</span>
         <span className="task-duration">
-          {(mission.timeProps as ShortTermTimeProps).expectedDuration}分钟
+          {(mission.timeProps as ShortProps).expectedDuration}分钟
         </span>
       </div>
     </div>

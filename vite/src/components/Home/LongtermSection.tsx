@@ -1,4 +1,4 @@
-import { Mission, LongTermTimeProps } from "../../types";
+import { Mission, LongProps } from "../../types";
 import { getLongtermProgress } from "../../utils/date";
 
 const formatFullDate = (date: Date | string | null | undefined): string => {
@@ -20,7 +20,7 @@ export default function LongtermSection({ longterm }: LongtermSectionProps) {
           <div className="empty-text">暂无长期任务</div>
         ) : (
           longterm.slice(0, 5).map((m) => {
-            const tp = m.timeProps as LongTermTimeProps;
+            const tp = m.timeProps as LongProps;
             const progress = getLongtermProgress(tp.startDate, tp.endDate);
             return (
               <div key={m.id} className="longterm-item">

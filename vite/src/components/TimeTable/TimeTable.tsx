@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect, useRef } from "react";
 import { useMissionList, useMissionDispatch } from "../MissionList/MissionList";
-import { Mission, ShortTermTimeProps } from "../../types";
+import { Mission, ShortProps } from "../../types";
 import "./TimeTable.css";
 import { getWeekDates, getWeekLabel, snapToHalfHour, HOUR_HEIGHT } from "./utils";
 import WeekView from "./WeekView";
@@ -107,7 +107,7 @@ export default function TimeTable() {
           0,
           0
         );
-        const tp = draggingCard.mission.timeProps as ShortTermTimeProps;
+        const tp = draggingCard.mission.timeProps as ShortProps;
 
         dispatch({
           type: "UPDATE",
@@ -144,8 +144,8 @@ export default function TimeTable() {
         (m) =>
           m.type === "shortterm" &&
           !m.completed &&
-          (m.timeProps as ShortTermTimeProps).startTimeSet &&
-          !missions.some((sub) => sub.parentId === m.id)
+          (m.timeProps as ShortProps).startTimeSet &&
+          !(m.type === "shortterm" && (m.timeProps as ShortProps).parentId)
       ),
     [missions]
   );
@@ -156,7 +156,7 @@ export default function TimeTable() {
         (m) =>
           m.type === "longterm" &&
           !m.completed &&
-          !missions.some((sub) => sub.parentId === m.id)
+          !missions.some((sub) => sub.type === "shortterm" && (sub.timeProps as ShortProps).parentId === m.id)
       ),
     [missions]
   );
@@ -167,8 +167,8 @@ export default function TimeTable() {
         (m) =>
           m.type === "shortterm" &&
           !m.completed &&
-          !(m.timeProps as ShortTermTimeProps).startTimeSet &&
-          !missions.some((sub) => sub.parentId === m.id)
+          !(m.timeProps as ShortProps).startTimeSet &&
+          !(m.type === "shortterm" && (m.timeProps as ShortProps).parentId)
       ),
     [missions]
   );

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Mission, Priority, ShortTermTimeProps, LongTermTimeProps, RepeatingTimeProps } from "../../types";
+import { Mission, Priority, ShortProps, LongProps, RepeatingProps } from "../../types";
 import { X } from "lucide-react";
 import { generateId, formatDate, parseDate } from "./utils";
 import { useToast } from "../Toast/Toast";
@@ -36,27 +36,26 @@ export default function AddModal({ isOpen, onClose, onAdd, defaultClass }: AddMo
     }
 
     const now = new Date();
-    let timeProps: ShortTermTimeProps | LongTermTimeProps | RepeatingTimeProps;
+    let timeProps: ShortProps | LongProps | RepeatingProps;
 
     if (form.type === "shortterm") {
       timeProps = {
         dueDate: parseDate(form.dueDate) || new Date(),
         expectedDuration: parseInt(String(form.expectedDuration), 10),
-      } as ShortTermTimeProps;
+      } as ShortProps;
     } else if (form.type === "longterm") {
       timeProps = {
         startDate: parseDate(form.startDate) || new Date(),
         endDate: parseDate(form.endDate) || new Date(),
-      } as LongTermTimeProps;
+      } as LongProps;
     } else {
       timeProps = {
         repeatInterval: form.repeatInterval,
         nextDueDate: parseDate(form.dueDate) || new Date(),
-      } as RepeatingTimeProps;
+      } as RepeatingProps;
     }
 
     const newMission: Mission = {
-      parentId: null,
       class: form.class,
       id: generateId(),
       title: form.title.trim(),
@@ -64,7 +63,6 @@ export default function AddModal({ isOpen, onClose, onAdd, defaultClass }: AddMo
       createdDate: now,
       type: form.type,
       timeProps,
-      subTasks: [],
       completed: false,
       priority: form.priority,
     };
