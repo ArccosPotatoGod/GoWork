@@ -1,5 +1,6 @@
 import { useState, useRef } from "react";
 import { useMissionDispatch, useMissionList } from "../MissionList/MissionList";
+import { useCategoryList } from "../CategoryList/CategoryList";
 import { Mission, Priority, ShortProps, LongProps } from "../../types";
 import { X } from "lucide-react";
 import { formatDateTime, parseDate } from "./utils";
@@ -14,6 +15,7 @@ interface TaskDetailPanelProps {
 export default function TaskDetailPanel({ mission, onClose }: TaskDetailPanelProps) {
   const { dispatch } = useMissionDispatch();
   const { missions } = useMissionList();
+  const { categories } = useCategoryList();
   const [form, setForm] = useState({
     title: mission.title,
     categoryId: mission.categoryId,
@@ -30,6 +32,10 @@ export default function TaskDetailPanel({ mission, onClose }: TaskDetailPanelPro
     newTimeProps: ShortProps | LongProps;
     parentId: string | null;
     parentEndDate: Date;
+  } | null>(null);
+  const [pendingDueDate, setPendingDueDate] = useState<{
+    mission: Mission;
+    newDueDate: Date;
   } | null>(null);
 
   const isSubtask = mission.type === "shortterm" && (mission.timeProps as ShortProps).parentId !== null;
@@ -73,13 +79,38 @@ export default function TaskDetailPanel({ mission, onClose }: TaskDetailPanelPro
     let timeProps: ShortProps | LongProps;
 
     if (form.type === "shortterm") {
+      const expectedStartTime = (mission.timeProps as ShortProps).expectedStartTime;
+      const expectedDuration = parseInt(String(form.expectedDuration), 10);
+      const dueDate = parseDate(form.dueDate) || now;
+
       timeProps = {
         parentId: (mission.timeProps as ShortProps).parentId || null,
-        dueDate: parseDate(form.dueDate) || now,
-        expectedDuration: parseInt(String(form.expectedDuration), 10),
-        startTimeSet: (mission.timeProps as ShortProps).startTimeSet || false,
-        expectedStartTime: (mission.timeProps as ShortProps).expectedStartTime,
+        dueDate,
+        expectedDuration,
+        startTimeSet: expectedStartTime ? true : false,
+        expectedStartTime,
       } as ShortProps;
+
+      // Duration vs deadline check
+      if (expectedStartTime) {
+        const expectedEndTime = new Date(expectedStartTime.getTime() + expectedDuration * 60 * 1000);
+        if (expectedEndTime > dueDate) {
+          const adjustedDueDate = new Date(expectedEndTime.getTime() + 60 * 60 * 1000);
+          setPendingDueDate({
+            mission: {
+              ...mission,
+              title: form.title,
+              categoryId: form.categoryId,
+              type: form.type as Mission["type"],
+              priority: form.priority as Priority,
+              timeProps: { ...timeProps, dueDate: adjustedDueDate },
+            },
+            newDueDate: adjustedDueDate,
+          });
+          setShowDateWarning(true);
+          return;
+        }
+      }
 
       const parentId = (mission.timeProps as ShortProps).parentId;
       if (parentId) {
@@ -129,7 +160,10 @@ export default function TaskDetailPanel({ mission, onClose }: TaskDetailPanelPro
   };
 
   const handleDateWarningConfirm = () => {
-    if (pendingUpdate) {
+    if (pendingDueDate) {
+      dispatch({ type: "UPDATE", payload: pendingDueDate.mission });
+      onClose();
+    } else if (pendingUpdate) {
       const parent = missions.find((m) => m.id === pendingUpdate.parentId);
       if (parent) {
         const parentTp = parent.timeProps as LongProps;
@@ -153,11 +187,18 @@ export default function TaskDetailPanel({ mission, onClose }: TaskDetailPanelPro
     }
     setShowDateWarning(false);
     setPendingUpdate(null);
+    setPendingDueDate(null);
   };
 
   const handleDateWarningCancel = () => {
+    if (pendingDueDate) {
+      // Save without adjusting deadline
+      dispatch({ type: "UPDATE", payload: pendingDueDate.mission });
+      onClose();
+    }
     setShowDateWarning(false);
     setPendingUpdate(null);
+    setPendingDueDate(null);
   };
 
   return (
@@ -205,6 +246,17 @@ export default function TaskDetailPanel({ mission, onClose }: TaskDetailPanelPro
               onChange={(val) => updateField("priority", val)}
             />
           </div>
+          <div className="form-group">
+            <label>分类</label>
+            <Dropdown
+              value={form.categoryId ?? "__none__"}
+              options={[
+                { value: "__none__", label: "默认" },
+                ...categories.map((cat) => ({ value: cat.id, label: `${cat.emoji} ${cat.name}` })),
+              ]}
+              onChange={(val) => updateField("categoryId", val === "__none__" ? null : val)}
+            />
+          </div>
 
           {form.type === "shortterm" && (
             <>
@@ -245,8 +297,12 @@ export default function TaskDetailPanel({ mission, onClose }: TaskDetailPanelPro
 
       <ConfirmDialog
         isOpen={showDateWarning}
-        title="截止日期超出父任务范围"
-        message={`该任务的截止日期晚于父任务的结束日期。是否需要将父任务的结束日期延长至该截止日期？`}
+        title={pendingDueDate ? "截止日期早于预计完成时间" : "截止日期超出父任务范围"}
+        message={
+          pendingDueDate
+            ? `预计完成时间（开始时间 + 持续时长）晚于截止日期。是否将截止日期延长至预计完成时间后的一小时？`
+            : `该任务的截止日期晚于父任务的结束日期。是否需要将父任务的结束日期延长至该截止日期？`
+        }
         confirmText="是"
         cancelText="否"
         onConfirm={handleDateWarningConfirm}

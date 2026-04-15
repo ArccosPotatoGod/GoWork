@@ -7,6 +7,7 @@ import WeekView from "./WeekView";
 import NavigationBar, { ViewMode } from "./NavigationBar";
 import DraggableCardClone from "./DraggableCardClone";
 import FourQuadrantsView from "./FourQuadrantsView";
+import ConfirmDialog from "../ConfirmDialog";
 
 interface DropPreviewData {
   date: Date;
@@ -31,6 +32,7 @@ export default function TimeTable() {
     cardHeight: number;
   } | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const [pendingDragUpdate, setPendingDragUpdate] = useState<{ mission: Mission; newStartTime: Date } | null>(null);
 
   // 同步滚动 header 和 timeline
   const handleTimelineScroll = () => {
@@ -108,6 +110,22 @@ export default function TimeTable() {
           0
         );
         const tp = draggingCard.mission.timeProps as ShortProps;
+        const expectedEndTime = new Date(dropTime.getTime() + tp.expectedDuration * 60 * 1000);
+
+        if (expectedEndTime > tp.dueDate) {
+          // Show warning — user must confirm deadline adjustment
+          const adjustedDueDate = new Date(expectedEndTime.getTime() + 60 * 60 * 1000);
+          setPendingDragUpdate({
+            mission: {
+              ...draggingCard.mission,
+              timeProps: { ...tp, expectedStartTime: dropTime, startTimeSet: true, dueDate: adjustedDueDate },
+            },
+            newStartTime: dropTime,
+          });
+          setDraggingCard(null);
+          setReschedulePreview(null);
+          return;
+        }
 
         dispatch({
           type: "UPDATE",
@@ -134,6 +152,17 @@ export default function TimeTable() {
       window.removeEventListener("pointerup", handlePointerUp);
     };
   }, [draggingCard, dispatch]);
+
+  const handleDragConfirm = () => {
+    if (pendingDragUpdate) {
+      dispatch({ type: "UPDATE", payload: pendingDragUpdate.mission });
+    }
+    setPendingDragUpdate(null);
+  };
+
+  const handleDragCancel = () => {
+    setPendingDragUpdate(null);
+  };
 
   const weekDates = useMemo(() => getWeekDates(currentDate), [currentDate]);
   const weekLabel = useMemo(() => getWeekLabel(weekDates), [weekDates]);
@@ -235,6 +264,18 @@ export default function TimeTable() {
           y={draggingCard.y}
           cardWidth={draggingCard.cardWidth}
           cardHeight={draggingCard.cardHeight}
+        />
+      )}
+
+      {pendingDragUpdate && (
+        <ConfirmDialog
+          isOpen={true}
+          title="截止日期早于预计完成时间"
+          message="拖拽后的预计完成时间将晚于截止日期。是否将截止日期延长至预计完成时间后的一小时？"
+          confirmText="是"
+          cancelText="否"
+          onConfirm={handleDragConfirm}
+          onCancel={handleDragCancel}
         />
       )}
     </div>
