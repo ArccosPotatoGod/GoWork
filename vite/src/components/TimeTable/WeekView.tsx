@@ -7,6 +7,8 @@ import TimeAxis from "./TimeAxis";
 import DayColumn from "./DayColumn";
 import DayHeader from "./DayHeader";
 import NightTimeCard from "./NightTimeCard";
+import NightOverlay from "./NightOverlay";
+import { useConfig } from "../Config/ConfigContext";
 
 interface DropPreviewData {
   date: Date;
@@ -27,9 +29,6 @@ interface WeekViewProps {
   scrollContainerRef: React.RefObject<HTMLDivElement | null>;
   onTimelineScroll: () => void;
   onPointerDown: (e: React.PointerEvent, mission: Mission, cardEl: HTMLDivElement) => void;
-  nightStart?: number;
-  nightEnd?: number;
-  onNightTimeChange: (start: number, end: number) => void;
 }
 
 export default function WeekView({
@@ -43,10 +42,9 @@ export default function WeekView({
   scrollContainerRef,
   onTimelineScroll,
   onPointerDown,
-  nightStart = 22,
-  nightEnd = 6,
-  onNightTimeChange,
 }: WeekViewProps) {
+  const { config, updateConfig } = useConfig();
+  const { nightStart, nightEnd } = config;
   const weekDates = getWeekDates(currentDate);
 
   const getTasksForDay = (date: Date) => {
@@ -67,7 +65,7 @@ export default function WeekView({
         <NightTimeCard
           nightStart={nightStart}
           nightEnd={nightEnd}
-          onChange={onNightTimeChange}
+          onChange={(start, end) => updateConfig({ nightStart: start, nightEnd: end })}
         />
         <div className="unscheduled-list">
           <div className="list-header">
@@ -118,6 +116,7 @@ export default function WeekView({
           >
             <TimeAxis />
             <div className="days-columns">
+              <NightOverlay nightStart={nightStart} nightEnd={nightEnd} />
               {weekDates.map((date) => (
                 <DayColumn
                   key={getDateKey(date)}
@@ -128,8 +127,6 @@ export default function WeekView({
                   reschedulePreview={reschedulePreview}
                   scrollContainerRef={scrollContainerRef}
                   onPointerDown={onPointerDown}
-                  nightStart={nightStart}
-                  nightEnd={nightEnd}
                 />
               ))}
             </div>

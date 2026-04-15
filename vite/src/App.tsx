@@ -3,6 +3,7 @@ import { MissionListProvider } from "./components/MissionList/MissionList";
 import { CategoryListProvider } from "./components/CategoryList/CategoryList";
 import { ThemeProvider } from "./components/Theme/ThemeProvider";
 import { ToastProvider } from "./components/Toast/Toast";
+import { ConfigProvider } from "./components/Config/ConfigContext";
 import Sidebar from "./components/sidebar/Sidebar";
 import HomePage from "./components/Home/Home";
 import Profile from "./components/Profile/Profile";
@@ -46,16 +47,18 @@ export default function App() {
     <div>
       <TitleBar />
       <ThemeProvider>
-        <CategoryListProvider>
-          <MissionListProvider>
-            <ToastProvider>
-              <div className="main-content">
-                <Sidebar active={active} onChange={setActive} menuItems={components} />
-                <RenderContent active={active} />
-              </div>
-            </ToastProvider>
-          </MissionListProvider>
-        </CategoryListProvider>
+        <ConfigProvider>
+          <CategoryListProvider>
+            <MissionListProvider>
+              <ToastProvider>
+                <div className="main-content">
+                  <Sidebar active={active} onChange={setActive} menuItems={components} />
+                  <RenderContent active={active} />
+                </div>
+              </ToastProvider>
+            </MissionListProvider>
+          </CategoryListProvider>
+        </ConfigProvider>
       </ThemeProvider>
     </div>
   );

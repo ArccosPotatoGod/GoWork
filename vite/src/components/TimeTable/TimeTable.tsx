@@ -30,31 +30,7 @@ export default function TimeTable() {
     cardWidth: number;
     cardHeight: number;
   } | null>(null);
-  const [nightStart, setNightStart] = useState(22);
-  const [nightEnd, setNightEnd] = useState(6);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
-
-  // Load config on mount
-  useEffect(() => {
-    const loadConfig = async () => {
-      if (window.electronAPI) {
-        const result = await window.electronAPI.loadConfig();
-        if (result.success && result.data) {
-          if (typeof result.data.nightStart === "number") setNightStart(result.data.nightStart);
-          if (typeof result.data.nightEnd === "number") setNightEnd(result.data.nightEnd);
-        }
-      }
-    };
-    loadConfig();
-  }, []);
-
-  const handleNightTimeChange = async (start: number, end: number) => {
-    setNightStart(start);
-    setNightEnd(end);
-    if (window.electronAPI) {
-      await window.electronAPI.saveConfig({ nightStart: start, nightEnd: end });
-    }
-  };
 
   // 同步滚动 header 和 timeline
   const handleTimelineScroll = () => {
@@ -245,9 +221,6 @@ export default function TimeTable() {
           scrollContainerRef={scrollContainerRef}
           onTimelineScroll={handleTimelineScroll}
           onPointerDown={handlePointerDown}
-          nightStart={nightStart}
-          nightEnd={nightEnd}
-          onNightTimeChange={handleNightTimeChange}
         />
         ) : (
           <FourQuadrantsView missions={missions} />

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Moon } from "lucide-react";
 import "./NightTimeCard.css";
 
@@ -11,31 +11,31 @@ interface NightTimeCardProps {
 export default function NightTimeCard({ nightStart, nightEnd, onChange }: NightTimeCardProps) {
   const [start, setStart] = useState(nightStart);
   const [end, setEnd] = useState(nightEnd);
-  const [error, setError] = useState("");
+  const startRef = useRef(nightStart);
+  const endRef = useRef(nightEnd);
 
+  // Sync local state when props change (after load from disk)
   useEffect(() => {
     setStart(nightStart);
     setEnd(nightEnd);
+    startRef.current = nightStart;
+    endRef.current = nightEnd;
   }, [nightStart, nightEnd]);
 
+  // Keep refs in sync with state on every render
+  useEffect(() => {
+    startRef.current = start;
+    endRef.current = end;
+  });
+
   const handleStartChange = (val: number) => {
-    if (val > end) {
-      setError("起始时间不能大于结束时间");
-      return;
-    }
     setStart(val);
-    setError("");
-    onChange(val, end);
+    onChange(val, endRef.current);
   };
 
   const handleEndChange = (val: number) => {
-    if (val < start) {
-      setError("结束时间不能小于起始时间");
-      return;
-    }
     setEnd(val);
-    setError("");
-    onChange(start, val);
+    onChange(startRef.current, val);
   };
 
   const hourOptions = Array.from({ length: 25 }, (_, i) => i);
@@ -68,7 +68,6 @@ export default function NightTimeCard({ nightStart, nightEnd, onChange }: NightT
             ))}
           </select>
         </div>
-        {error && <div className="night-time-error">{error}</div>}
       </div>
     </div>
   );
