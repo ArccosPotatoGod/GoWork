@@ -327,7 +327,7 @@
   z-index: 0;
 }
 
-/* Night overlay - continuous background for night hours */
+/* Night overlay - dark color only, blended with grid lines beneath */
 .night-overlay {
   position: absolute;
   left: 0;
@@ -336,36 +336,7 @@
   pointer-events: none;
   background-color: var(--color-night);
   background-blend-mode: multiply;
-  background-image:
-    radial-gradient(circle 1px at 8% 12%, var(--color-stars) 100%, transparent 100%),
-    radial-gradient(circle 1px at 22% 38%, var(--color-stars) 100%, transparent 100%),
-    radial-gradient(circle 1px at 38% 68%, var(--color-stars) 100%, transparent 100%),
-    radial-gradient(circle 1px at 55% 22%, var(--color-stars) 100%, transparent 100%),
-    radial-gradient(circle 1px at 68% 88%, var(--color-stars) 100%, transparent 100%),
-    radial-gradient(circle 1px at 75% 45%, var(--color-stars) 100%, transparent 100%),
-    radial-gradient(circle 1px at 12% 72%, var(--color-stars) 100%, transparent 100%),
-    radial-gradient(circle 1px at 32% 18%, var(--color-stars) 100%, transparent 100%),
-    radial-gradient(circle 1px at 45% 92%, var(--color-stars) 100%, transparent 100%),
-    radial-gradient(circle 1px at 62% 55%, var(--color-stars) 100%, transparent 100%),
-    radial-gradient(circle 1px at 82% 30%, var(--color-stars) 100%, transparent 100%),
-    radial-gradient(circle 1px at 18% 48%, var(--color-stars) 100%, transparent 100%),
-    radial-gradient(circle 1px at 92% 78%, var(--color-stars) 100%, transparent 100%),
-    radial-gradient(circle 1px at 5% 28%, var(--color-stars) 100%, transparent 100%),
-    radial-gradient(circle 1px at 28% 82%, var(--color-stars) 100%, transparent 100%),
-    radial-gradient(circle 1px at 48% 8%, var(--color-stars) 100%, transparent 100%),
-    radial-gradient(circle 1px at 72% 65%, var(--color-stars) 100%, transparent 100%),
-    radial-gradient(circle 1px at 88% 18%, var(--color-stars) 100%, transparent 100%),
-    radial-gradient(circle 1px at 35% 35%, var(--color-stars) 100%, transparent 100%),
-    radial-gradient(circle 1px at 58% 75%, var(--color-stars) 100%, transparent 100%),
-    radial-gradient(circle 1px at 15% 58%, var(--color-stars) 100%, transparent 100%),
-    radial-gradient(circle 1px at 42% 42%, var(--color-stars) 100%, transparent 100%),
-    radial-gradient(circle 1px at 78% 92%, var(--color-stars) 100%, transparent 100%),
-    radial-gradient(circle 1px at 25% 25%, var(--color-stars) 100%, transparent 100%),
-    radial-gradient(circle 1px at 65% 35%, var(--color-stars) 100%, transparent 100%),
-    radial-gradient(circle 1px at 52% 52%, var(--color-stars) 100%, transparent 100%),
-    radial-gradient(circle 1px at 3% 92%, var(--color-stars) 100%, transparent 100%),
-    radial-gradient(circle 1px at 95% 55%, var(--color-stars) 100%, transparent 100%);
-  /* Gradient fade at top and bottom edges over the solid color */
+  /* Gradient fade at top and bottom edges */
   -webkit-mask-image: linear-gradient(
     to bottom,
     transparent 0%,
@@ -382,7 +353,7 @@
   );
 }
 
-/* Cross-day top segment: solid at top (outer edge), fades to transparent at bottom (inner edge) */
+/* Cross-day top segment: solid at top, fades to transparent at bottom */
 .night-overlay-inner-bottom {
   position: absolute;
   left: 0;
@@ -391,36 +362,6 @@
   pointer-events: none;
   background-color: var(--color-night);
   background-blend-mode: multiply;
-  background-image:
-    radial-gradient(circle 1px at 8% 12%, var(--color-stars) 100%, transparent 100%),
-    radial-gradient(circle 1px at 22% 38%, var(--color-stars) 100%, transparent 100%),
-    radial-gradient(circle 1px at 38% 68%, var(--color-stars) 100%, transparent 100%),
-    radial-gradient(circle 1px at 55% 22%, var(--color-stars) 100%, transparent 100%),
-    radial-gradient(circle 1px at 68% 88%, var(--color-stars) 100%, transparent 100%),
-    radial-gradient(circle 1px at 75% 45%, var(--color-stars) 100%, transparent 100%),
-    radial-gradient(circle 1px at 12% 72%, var(--color-stars) 100%, transparent 100%),
-    radial-gradient(circle 1px at 32% 18%, var(--color-stars) 100%, transparent 100%),
-    radial-gradient(circle 1px at 45% 92%, var(--color-stars) 100%, transparent 100%),
-    radial-gradient(circle 1px at 62% 55%, var(--color-stars) 100%, transparent 100%),
-    radial-gradient(circle 1px at 82% 30%, var(--color-stars) 100%, transparent 100%),
-    radial-gradient(circle 1px at 18% 48%, var(--color-stars) 100%, transparent 100%),
-    radial-gradient(circle 1px at 92% 78%, var(--color-stars) 100%, transparent 100%),
-    radial-gradient(circle 1px at 5% 28%, var(--color-stars) 100%, transparent 100%),
-    radial-gradient(circle 1px at 28% 82%, var(--color-stars) 100%, transparent 100%),
-    radial-gradient(circle 1px at 48% 8%, var(--color-stars) 100%, transparent 100%),
-    radial-gradient(circle 1px at 72% 65%, var(--color-stars) 100%, transparent 100%),
-    radial-gradient(circle 1px at 88% 18%, var(--color-stars) 100%, transparent 100%),
-    radial-gradient(circle 1px at 35% 35%, var(--color-stars) 100%, transparent 100%),
-    radial-gradient(circle 1px at 58% 75%, var(--color-stars) 100%, transparent 100%),
-    radial-gradient(circle 1px at 15% 58%, var(--color-stars) 100%, transparent 100%),
-    radial-gradient(circle 1px at 42% 42%, var(--color-stars) 100%, transparent 100%),
-    radial-gradient(circle 1px at 78% 92%, var(--color-stars) 100%, transparent 100%),
-    radial-gradient(circle 1px at 25% 25%, var(--color-stars) 100%, transparent 100%),
-    radial-gradient(circle 1px at 65% 35%, var(--color-stars) 100%, transparent 100%),
-    radial-gradient(circle 1px at 52% 52%, var(--color-stars) 100%, transparent 100%),
-    radial-gradient(circle 1px at 3% 92%, var(--color-stars) 100%, transparent 100%),
-    radial-gradient(circle 1px at 95% 55%, var(--color-stars) 100%, transparent 100%);
-  /* Solid at top, fades to transparent at bottom */
   -webkit-mask-image: linear-gradient(
     to bottom,
     rgba(0,0,0,1) 0%,
@@ -435,7 +376,7 @@
   );
 }
 
-/* Cross-day bottom segment: transparent at top (inner edge), fades to solid at bottom (outer edge) */
+/* Cross-day bottom segment: transparent at top, solid at bottom */
 .night-overlay-inner-top {
   position: absolute;
   left: 0;
@@ -444,6 +385,27 @@
   pointer-events: none;
   background-color: var(--color-night);
   background-blend-mode: multiply;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    transparent 25%,
+    rgba(0,0,0,1) 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    transparent 25%,
+    rgba(0,0,0,1) 100%
+  );
+}
+
+/* Stars - above night color, fully opaque, no blending */
+.night-stars {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  pointer-events: none;
   background-image:
     radial-gradient(circle 1px at 8% 12%, var(--color-stars) 100%, transparent 100%),
     radial-gradient(circle 1px at 22% 38%, var(--color-stars) 100%, transparent 100%),
@@ -473,7 +435,106 @@
     radial-gradient(circle 1px at 52% 52%, var(--color-stars) 100%, transparent 100%),
     radial-gradient(circle 1px at 3% 92%, var(--color-stars) 100%, transparent 100%),
     radial-gradient(circle 1px at 95% 55%, var(--color-stars) 100%, transparent 100%);
-  /* Transparent at top, solid at bottom */
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0,0,0,1) 15%,
+    rgba(0,0,0,1) 85%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0,0,0,1) 15%,
+    rgba(0,0,0,1) 85%,
+    transparent 100%
+  );
+}
+
+.night-stars-inner-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle 1px at 8% 12%, var(--color-stars) 100%, transparent 100%),
+    radial-gradient(circle 1px at 22% 38%, var(--color-stars) 100%, transparent 100%),
+    radial-gradient(circle 1px at 38% 68%, var(--color-stars) 100%, transparent 100%),
+    radial-gradient(circle 1px at 55% 22%, var(--color-stars) 100%, transparent 100%),
+    radial-gradient(circle 1px at 68% 88%, var(--color-stars) 100%, transparent 100%),
+    radial-gradient(circle 1px at 75% 45%, var(--color-stars) 100%, transparent 100%),
+    radial-gradient(circle 1px at 12% 72%, var(--color-stars) 100%, transparent 100%),
+    radial-gradient(circle 1px at 32% 18%, var(--color-stars) 100%, transparent 100%),
+    radial-gradient(circle 1px at 45% 92%, var(--color-stars) 100%, transparent 100%),
+    radial-gradient(circle 1px at 62% 55%, var(--color-stars) 100%, transparent 100%),
+    radial-gradient(circle 1px at 82% 30%, var(--color-stars) 100%, transparent 100%),
+    radial-gradient(circle 1px at 18% 48%, var(--color-stars) 100%, transparent 100%),
+    radial-gradient(circle 1px at 92% 78%, var(--color-stars) 100%, transparent 100%),
+    radial-gradient(circle 1px at 5% 28%, var(--color-stars) 100%, transparent 100%),
+    radial-gradient(circle 1px at 28% 82%, var(--color-stars) 100%, transparent 100%),
+    radial-gradient(circle 1px at 48% 8%, var(--color-stars) 100%, transparent 100%),
+    radial-gradient(circle 1px at 72% 65%, var(--color-stars) 100%, transparent 100%),
+    radial-gradient(circle 1px at 88% 18%, var(--color-stars) 100%, transparent 100%),
+    radial-gradient(circle 1px at 35% 35%, var(--color-stars) 100%, transparent 100%),
+    radial-gradient(circle 1px at 58% 75%, var(--color-stars) 100%, transparent 100%),
+    radial-gradient(circle 1px at 15% 58%, var(--color-stars) 100%, transparent 100%),
+    radial-gradient(circle 1px at 42% 42%, var(--color-stars) 100%, transparent 100%),
+    radial-gradient(circle 1px at 78% 92%, var(--color-stars) 100%, transparent 100%),
+    radial-gradient(circle 1px at 25% 25%, var(--color-stars) 100%, transparent 100%),
+    radial-gradient(circle 1px at 65% 35%, var(--color-stars) 100%, transparent 100%),
+    radial-gradient(circle 1px at 52% 52%, var(--color-stars) 100%, transparent 100%),
+    radial-gradient(circle 1px at 3% 92%, var(--color-stars) 100%, transparent 100%),
+    radial-gradient(circle 1px at 95% 55%, var(--color-stars) 100%, transparent 100%);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    rgba(0,0,0,1) 0%,
+    rgba(0,0,0,1) 25%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    rgba(0,0,0,1) 0%,
+    rgba(0,0,0,1) 25%,
+    transparent 100%
+  );
+}
+
+.night-stars-inner-top {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle 1px at 8% 12%, var(--color-stars) 100%, transparent 100%),
+    radial-gradient(circle 1px at 22% 38%, var(--color-stars) 100%, transparent 100%),
+    radial-gradient(circle 1px at 38% 68%, var(--color-stars) 100%, transparent 100%),
+    radial-gradient(circle 1px at 55% 22%, var(--color-stars) 100%, transparent 100%),
+    radial-gradient(circle 1px at 68% 88%, var(--color-stars) 100%, transparent 100%),
+    radial-gradient(circle 1px at 75% 45%, var(--color-stars) 100%, transparent 100%),
+    radial-gradient(circle 1px at 12% 72%, var(--color-stars) 100%, transparent 100%),
+    radial-gradient(circle 1px at 32% 18%, var(--color-stars) 100%, transparent 100%),
+    radial-gradient(circle 1px at 45% 92%, var(--color-stars) 100%, transparent 100%),
+    radial-gradient(circle 1px at 62% 55%, var(--color-stars) 100%, transparent 100%),
+    radial-gradient(circle 1px at 82% 30%, var(--color-stars) 100%, transparent 100%),
+    radial-gradient(circle 1px at 18% 48%, var(--color-stars) 100%, transparent 100%),
+    radial-gradient(circle 1px at 92% 78%, var(--color-stars) 100%, transparent 100%),
+    radial-gradient(circle 1px at 5% 28%, var(--color-stars) 100%, transparent 100%),
+    radial-gradient(circle 1px at 28% 82%, var(--color-stars) 100%, transparent 100%),
+    radial-gradient(circle 1px at 48% 8%, var(--color-stars) 100%, transparent 100%),
+    radial-gradient(circle 1px at 72% 65%, var(--color-stars) 100%, transparent 100%),
+    radial-gradient(circle 1px at 88% 18%, var(--color-stars) 100%, transparent 100%),
+    radial-gradient(circle 1px at 35% 35%, var(--color-stars) 100%, transparent 100%),
+    radial-gradient(circle 1px at 58% 75%, var(--color-stars) 100%, transparent 100%),
+    radial-gradient(circle 1px at 15% 58%, var(--color-stars) 100%, transparent 100%),
+    radial-gradient(circle 1px at 42% 42%, var(--color-stars) 100%, transparent 100%),
+    radial-gradient(circle 1px at 78% 92%, var(--color-stars) 100%, transparent 100%),
+    radial-gradient(circle 1px at 25% 25%, var(--color-stars) 100%, transparent 100%),
+    radial-gradient(circle 1px at 65% 35%, var(--color-stars) 100%, transparent 100%),
+    radial-gradient(circle 1px at 52% 52%, var(--color-stars) 100%, transparent 100%),
+    radial-gradient(circle 1px at 3% 92%, var(--color-stars) 100%, transparent 100%),
+    radial-gradient(circle 1px at 95% 55%, var(--color-stars) 100%, transparent 100%);
   -webkit-mask-image: linear-gradient(
     to bottom,
     transparent 0%,

@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Moon } from "lucide-react";
 import "./NightTimeCard.css";
+import Dropdown from "../utils/Dropdown";
 
 interface NightTimeCardProps {
   nightStart: number;
@@ -8,13 +9,17 @@ interface NightTimeCardProps {
   onChange: (start: number, end: number) => void;
 }
 
+const hourOptions = Array.from({ length: 25 }, (_, i) => ({
+  value: i,
+  label: String(i).padStart(2, "0"),
+}));
+
 export default function NightTimeCard({ nightStart, nightEnd, onChange }: NightTimeCardProps) {
   const [start, setStart] = useState(nightStart);
   const [end, setEnd] = useState(nightEnd);
   const startRef = useRef(nightStart);
   const endRef = useRef(nightEnd);
 
-  // Sync local state when props change (after load from disk)
   useEffect(() => {
     setStart(nightStart);
     setEnd(nightEnd);
@@ -22,7 +27,6 @@ export default function NightTimeCard({ nightStart, nightEnd, onChange }: NightT
     endRef.current = nightEnd;
   }, [nightStart, nightEnd]);
 
-  // Keep refs in sync with state on every render
   useEffect(() => {
     startRef.current = start;
     endRef.current = end;
@@ -38,8 +42,6 @@ export default function NightTimeCard({ nightStart, nightEnd, onChange }: NightT
     onChange(startRef.current, val);
   };
 
-  const hourOptions = Array.from({ length: 25 }, (_, i) => i);
-
   return (
     <div className="night-time-card">
       <div className="night-time-header">
@@ -48,25 +50,9 @@ export default function NightTimeCard({ nightStart, nightEnd, onChange }: NightT
       </div>
       <div className="night-time-body">
         <div className="night-time-selects">
-          <select
-            value={start}
-            onChange={(e) => handleStartChange(Number(e.target.value))}
-            className="night-select"
-          >
-            {hourOptions.map((h) => (
-              <option key={h} value={h}>{String(h).padStart(2, "0")}</option>
-            ))}
-          </select>
+          <Dropdown value={start} options={hourOptions} onChange={handleStartChange} style={{ minWidth: 64 }} />
           <span className="night-separator">—</span>
-          <select
-            value={end}
-            onChange={(e) => handleEndChange(Number(e.target.value))}
-            className="night-select"
-          >
-            {hourOptions.map((h) => (
-              <option key={h} value={h}>{String(h).padStart(2, "0")}</option>
-            ))}
-          </select>
+          <Dropdown value={end} options={hourOptions} onChange={handleEndChange} style={{ minWidth: 64 }} />
         </div>
       </div>
     </div>

@@ -1,0 +1,82 @@
+.missions-sidebar {
+  width: 200px;
+  flex-shrink: 0;
+  background-color: var(--color-surface);
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.sidebar-header {
+  padding: 20px 16px 12px;
+}
+
+.sidebar-header h3 {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.class-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 8px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.add-class {
+  display: flex;
+  gap: 6px;
+  padding: 12px 8px;
+  flex-shrink: 0;
+}
+
+.add-class input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  font-size: 0.85rem;
+  background-color: var(--color-surface);
+  color: var(--color-text-primary);
+}
+
+.add-class input:focus {
+  outline: none;
+  border-color: var(--color-info);
+}
+
+.add-class button {
+  background-color: var(--color-info-light);
+  color: var(--color-info-text);
+  border: none;
+  border-radius: 6px;
+  padding: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.add-class button:hover {
+  background-color: var(--color-info-light);
+}
+
+.sidebar-placeholder {
+  margin-top: 8px;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px dashed var(--color-border-strong);
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  flex-shrink: 0;
+}

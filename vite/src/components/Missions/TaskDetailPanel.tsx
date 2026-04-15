@@ -4,6 +4,7 @@ import { Mission, Priority, ShortProps, LongProps, RepeatingProps } from "../../
 import { X } from "lucide-react";
 import { formatDateTime, parseDate } from "./utils";
 import ConfirmDialog from "../ConfirmDialog";
+import Dropdown from "../utils/Dropdown";
 
 interface TaskDetailPanelProps {
   mission: Mission;
@@ -193,28 +194,29 @@ export default function TaskDetailPanel({ mission, onClose }: TaskDetailPanelPro
           </div>
           <div className="form-group">
             <label>类型 {typeLocked && "(已锁定)"}</label>
-            <div className="select-wrapper">
-              <select
-                value={form.type}
-                onChange={(e) => updateField("type", e.target.value)}
-                disabled={typeLocked}
-              >
-                <option value="shortterm">短期任务</option>
-                <option value="longterm">长期任务</option>
-                <option value="repeating">重复任务</option>
-              </select>
-            </div>
+            <Dropdown
+              value={form.type}
+              options={[
+                { value: "shortterm", label: "短期任务" },
+                { value: "longterm", label: "长期任务" },
+                { value: "repeating", label: "重复任务" },
+              ]}
+              onChange={(val) => updateField("type", val)}
+              disabled={typeLocked}
+            />
           </div>
           <div className="form-group">
             <label>优先级</label>
-            <div className="select-wrapper">
-              <select className="priority-select" value={form.priority} onChange={(e) => updateField("priority", Number(e.target.value))}>
-                <option value={1}>重要且紧急</option>
-                <option value={2}>重要但不紧急</option>
-                <option value={3}>紧急但不重要</option>
-                <option value={4}>不重要不紧急</option>
-              </select>
-            </div>
+            <Dropdown
+              value={form.priority}
+              options={[
+                { value: 1, label: "重要且紧急", bgColor: "var(--color-priority-1-light)", color: "var(--color-priority-1-text)" },
+                { value: 2, label: "重要但不紧急", bgColor: "var(--color-priority-2-light)", color: "var(--color-priority-2-text)" },
+                { value: 3, label: "紧急但不重要", bgColor: "var(--color-priority-3-light)", color: "var(--color-priority-3-text)" },
+                { value: 4, label: "不重要不紧急", bgColor: "var(--color-priority-4-light)", color: "var(--color-priority-4-text)" },
+              ]}
+              onChange={(val) => updateField("priority", val)}
+            />
           </div>
 
           {form.type === "shortterm" && (
@@ -252,11 +254,15 @@ export default function TaskDetailPanel({ mission, onClose }: TaskDetailPanelPro
             <>
               <div className="form-group">
                 <label>重复间隔</label>
-                <select value={form.repeatInterval} onChange={(e) => updateField("repeatInterval", e.target.value)}>
-                  <option value="daily">每天</option>
-                  <option value="weekly">每周</option>
-                  <option value="monthly">每月</option>
-                </select>
+                <Dropdown
+                  value={form.repeatInterval}
+                  options={[
+                    { value: "daily", label: "每天" },
+                    { value: "weekly", label: "每周" },
+                    { value: "monthly", label: "每月" },
+                  ]}
+                  onChange={(val) => updateField("repeatInterval", val)}
+                />
               </div>
               <div className="form-group">
                 <label>下次执行</label>

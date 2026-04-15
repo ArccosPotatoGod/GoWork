@@ -28,41 +28,6 @@
   gap: 10px;
 }
 
-.night-select {
-  flex: 1;
-  padding: 8px 10px;
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-  background-color: var(--color-surface-hover);
-  color: var(--color-text-primary);
-  font-size: 0.95rem;
-  font-weight: 500;
-  cursor: pointer;
-  text-align: center;
-  text-align-last: center;
-  appearance: none;
-  -webkit-appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 10px center;
-  padding-right: 32px;
-}
-
-.night-select:focus {
-  outline: none;
-  border-color: var(--color-primary);
-  background-color: var(--color-surface);
-}
-
-.night-select::-webkit-scrollbar {
-  display: none;
-}
-
-.night-select {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-
 .night-separator {
   color: var(--color-text-secondary);
   font-weight: 500;

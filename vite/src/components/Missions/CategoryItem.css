@@ -1,0 +1,88 @@
+.class-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  color: var(--color-text-secondary);
+  transition: all 0.15s ease;
+  margin-bottom: 2px;
+  white-space: nowrap;
+}
+
+.class-item:hover {
+  background-color: var(--color-surface-hover);
+}
+
+.class-item.active {
+  background-color: var(--color-info-light);
+  color: var(--color-info-text);
+  font-weight: 500;
+}
+
+.class-item .count {
+  font-size: 0.75rem;
+  background-color: var(--color-surface-hover);
+  color: var(--color-text-secondary);
+  padding: 2px 8px;
+  border-radius: 10px;
+  margin-left: 8px;
+}
+
+.class-item.active .count {
+  background-color: var(--color-info-light);
+  color: var(--color-info-text);
+}
+
+/* Category editing */
+.class-item-editing {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 8px;
+}
+
+.class-edit-input {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 8px;
+  border: 1px solid var(--color-info);
+  border-radius: 6px;
+  font-size: 0.85rem;
+  background-color: var(--color-surface);
+  color: var(--color-text-primary);
+  outline: none;
+}
+
+.class-edit-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border-radius: 4px;
+  color: var(--color-text-secondary);
+  flex-shrink: 0;
+}
+
+.class-edit-btn.save {
+  color: var(--color-success);
+}
+
+.class-edit-btn.save:hover {
+  background-color: var(--color-success-light);
+}
+
+.class-edit-btn.cancel {
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.class-edit-btn.cancel:hover {
+  background-color: var(--color-error-light);
+  color: var(--color-error);
+}

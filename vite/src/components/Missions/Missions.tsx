@@ -1,17 +1,16 @@
 import { useState, useMemo } from "react";
 import { useMissionList, useMissionDispatch } from "../MissionList/MissionList";
 import { useCategoryList, useCategoryDispatch } from "../CategoryList/CategoryList";
-import { Mission, ShortProps, Category } from "../../types";
+import { Mission, ShortProps } from "../../types";
 import "./Missions.css";
-import { Plus } from "lucide-react";
-import { generateId } from "./utils";
 import TaskCard from "./TaskCard";
 import AddModal from "./AddModal";
 import TaskDetailPanel from "./TaskDetailPanel";
+import CategorySidebar from "./CategorySidebar";
+import TaskHeader from "./TaskHeader";
 import { useToast } from "../Toast/Toast";
 import ConfirmDialog from "../ConfirmDialog";
 
-// 主组件
 export default function Missions() {
   const { missions } = useMissionList();
   const { dispatch } = useMissionDispatch();
@@ -21,31 +20,8 @@ export default function Missions() {
   const [activeCategoryId, setActiveCategoryId] = useState<string | null>(null);
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingMission, setEditingMission] = useState<Mission | null>(null);
-  const [quickTitle, setQuickTitle] = useState("");
-  const [newCategoryName, setNewCategoryName] = useState("");
   const [deleteConfirm, setDeleteConfirm] = useState<{ id: string; title: string } | null>(null);
 
-  // Get category info by ID
-  const getCategoryById = (id: string | null): Category | null => {
-    if (id === null) return null;
-    return categories.find((c) => c.id === id) || null;
-  };
-
-  // Get category name (returns "默认" for null categoryId)
-  const getCategoryName = (id: string | null): string => {
-    if (id === null) return "默认";
-    const cat = categories.find((c) => c.id === id);
-    return cat ? cat.name : "默认";
-  };
-
-  // Get category emoji (returns "" for null categoryId)
-  const getCategoryEmoji = (id: string | null): string => {
-    if (id === null) return "";
-    const cat = categories.find((c) => c.id === id);
-    return cat ? cat.emoji : "";
-  };
-
-  // Top-level missions (not subtasks)
   const topLevelMissions = missions.filter(
     (m) => !(m.type === "shortterm" && (m.timeProps as ShortProps).parentId)
   );
@@ -65,21 +41,30 @@ export default function Missions() {
     [topLevelMissions, missions, activeCategoryId]
   );
 
-  const handleAddCategory = () => {
-    const trimmed = newCategoryName.trim();
-    if (trimmed) {
-      const newCat: Category = {
-        id: crypto.randomUUID(),
-        name: trimmed,
-        emoji: "📁",
-      };
-      categoryDispatch({ type: "ADD", payload: newCat });
-      setActiveCategoryId(newCat.id);
-      setNewCategoryName("");
-    }
+  const missionCountByCategory = useMemo(() => {
+    const counts: Record<string, number> = {};
+    topLevelMissions.forEach((m) => {
+      if (m.categoryId) {
+        counts[m.categoryId] = (counts[m.categoryId] ?? 0) + 1;
+      }
+    });
+    return counts;
+  }, [topLevelMissions]);
+
+  const getCategoryName = (id: string | null): string => {
+    if (id === null) return "全部任务";
+    const cat = categories.find((c) => c.id === id);
+    return cat ? cat.name : "全部任务";
+  };
+
+  const getCategoryTitle = (id: string | null): string => {
+    if (id === null) return "全部任务";
+    const cat = categories.find((c) => c.id === id);
+    return cat ? `${cat.emoji} ${cat.name}` : "全部任务";
   };
 
   const handleAdd = (mission: Mission) => dispatch({ type: "ADD", payload: mission });
+
   const handleToggle = (id: string) => {
     const task = missions.find((m) => m.id === id);
     if (!task) return;
@@ -113,6 +98,7 @@ export default function Missions() {
 
     dispatch({ type: "TOGGLE_MISSION", payload: id });
   };
+
   const handleDelete = (id: string) => {
     const task = missions.find((m) => m.id === id);
     if (task) {
@@ -129,88 +115,23 @@ export default function Missions() {
     setDeleteConfirm(null);
   };
 
-  const handleQuickAdd = () => {
-    const title = quickTitle.trim();
-    if (!title) return;
-    const now = new Date();
-
-    const newMission: Mission = {
-      categoryId: activeCategoryId,
-      id: generateId(),
-      title,
-      description: null,
-      createdDate: now,
-      type: "shortterm",
-      timeProps: { parentId: null, dueDate: now, expectedDuration: 60, startTimeSet: false } as ShortProps,
-      completed: false,
-      priority: 2,
-    };
-
-    dispatch({ type: "ADD", payload: newMission });
-    setQuickTitle("");
-  };
-
   return (
     <div className="missions-page">
-      <aside className="missions-sidebar">
-        <div className="sidebar-header">
-          <h3>分类</h3>
-        </div>
-        <ul className="class-list">
-          <li
-            className={`class-item ${!activeCategoryId ? "active" : ""}`}
-            onClick={() => setActiveCategoryId(null)}
-          >
-            <span>全部</span>
-            <span className="count">{topLevelMissions.length}</span>
-          </li>
-          {categories.map((cat) => (
-            <li
-              key={cat.id}
-              className={`class-item ${activeCategoryId === cat.id ? "active" : ""}`}
-              onClick={() => setActiveCategoryId(cat.id)}
-            >
-              <span>{cat.emoji} {cat.name}</span>
-              <span className="count">
-                {topLevelMissions.filter((m) => m.categoryId === cat.id).length}
-              </span>
-            </li>
-          ))}
-        </ul>
-        <div className="add-class">
-          <input
-            placeholder="新分类"
-            value={newCategoryName}
-            onChange={(e) => setNewCategoryName(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && handleAddCategory()}
-          />
-          <button onClick={handleAddCategory}>
-            <Plus size={16} />
-          </button>
-        </div>
-      </aside>
+      <CategorySidebar
+        categories={categories}
+        activeCategoryId={activeCategoryId}
+        missionCountByCategory={missionCountByCategory}
+        onSelectCategory={setActiveCategoryId}
+        onAddCategory={(cat) => categoryDispatch({ type: "ADD", payload: cat })}
+        onUpdateCategory={(cat) => categoryDispatch({ type: "UPDATE", payload: cat })}
+      />
 
       <main className="missions-main">
-        <div className="main-header">
-          <h2>{activeCategoryId ? `${getCategoryEmoji(activeCategoryId)} ${getCategoryName(activeCategoryId)}` : "全部任务"}</h2>
-          <div className="header-actions">
-            <div className="quick-add">
-              <input
-                placeholder="快速添加..."
-                value={quickTitle}
-                onChange={(e) => setQuickTitle(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && handleQuickAdd()}
-              />
-              <button onClick={handleQuickAdd}>
-                <Plus size={18} />
-              </button>
-            </div>
-            <button className="add-btn" onClick={() => setShowAddModal(true)}>
-              <Plus size={18} />
-              添加任务
-            </button>
-          </div>
-        </div>
+        <TaskHeader
+          title={getCategoryTitle(activeCategoryId)}
+          onQuickAdd={handleAdd}
+          onOpenAddModal={() => setShowAddModal(true)}
+        />
 
         <div className="task-list">
           {filtered.length === 0 ? (

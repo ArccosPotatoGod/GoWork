@@ -3,6 +3,7 @@ import { Mission, Priority, ShortProps, LongProps, RepeatingProps } from "../../
 import { X } from "lucide-react";
 import { generateId, formatDateTime, parseDate } from "./utils";
 import { useToast } from "../Toast/Toast";
+import Dropdown from "../utils/Dropdown";
 
 interface AddModalProps {
   isOpen: boolean;
@@ -101,31 +102,28 @@ export default function AddModal({ isOpen, onClose, onAdd, defaultCategoryId }: 
           </div>
           <div className="form-group">
             <label>类型</label>
-            <div className="select-wrapper">
-              <select
-                value={form.type}
-                onChange={(e) => setForm({ ...form, type: e.target.value as Mission["type"] })}
-              >
-                <option value="shortterm">短期任务</option>
-                <option value="longterm">长期任务</option>
-                <option value="repeating">重复任务</option>
-              </select>
-            </div>
+            <Dropdown
+              value={form.type}
+              options={[
+                { value: "shortterm", label: "短期任务" },
+                { value: "longterm", label: "长期任务" },
+                { value: "repeating", label: "重复任务" },
+              ]}
+              onChange={(val) => setForm({ ...form, type: val })}
+            />
           </div>
           <div className="form-group">
             <label>优先级</label>
-            <div className="select-wrapper">
-              <select
-                className="priority-select"
-                value={form.priority}
-                onChange={(e) => setForm({ ...form, priority: Number(e.target.value) as Priority })}
-              >
-                <option value={1}>重要且紧急</option>
-                <option value={2}>重要但不紧急</option>
-                <option value={3}>紧急但不重要</option>
-                <option value={4}>不重要不紧急</option>
-              </select>
-            </div>
+            <Dropdown
+              value={form.priority}
+              options={[
+                { value: 1, label: "重要且紧急", bgColor: "var(--color-priority-1-light)", color: "var(--color-priority-1-text)" },
+                { value: 2, label: "重要但不紧急", bgColor: "var(--color-priority-2-light)", color: "var(--color-priority-2-text)" },
+                { value: 3, label: "紧急但不重要", bgColor: "var(--color-priority-3-light)", color: "var(--color-priority-3-text)" },
+                { value: 4, label: "不重要不紧急", bgColor: "var(--color-priority-4-light)", color: "var(--color-priority-4-text)" },
+              ]}
+              onChange={(val) => setForm({ ...form, priority: val as Priority })}
+            />
           </div>
           {(form.type === "shortterm" || form.type === "repeating") && (
             <div className="form-group">
@@ -140,14 +138,15 @@ export default function AddModal({ isOpen, onClose, onAdd, defaultCategoryId }: 
           {form.type === "repeating" && (
             <div className="form-group">
               <label>重复周期</label>
-              <select
+              <Dropdown
                 value={form.repeatInterval}
-                onChange={(e) => setForm({ ...form, repeatInterval: e.target.value as "daily" | "weekly" | "monthly" })}
-              >
-                <option value="daily">每天</option>
-                <option value="weekly">每周</option>
-                <option value="monthly">每月</option>
-              </select>
+                options={[
+                  { value: "daily", label: "每天" },
+                  { value: "weekly", label: "每周" },
+                  { value: "monthly", label: "每月" },
+                ]}
+                onChange={(val) => setForm({ ...form, repeatInterval: val })}
+              />
             </div>
           )}
           {form.type === "shortterm" && (
