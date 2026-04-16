@@ -4,6 +4,7 @@ interface TaskCardProps {
   mission: Mission;
   missions: Mission[];
   compact?: boolean;
+  displayDuration?: number;
 }
 
 const formatShortDate = (date: Date | string | null | undefined): string => {
@@ -12,7 +13,7 @@ const formatShortDate = (date: Date | string | null | undefined): string => {
   return `${d.getMonth() + 1}/${d.getDate()}`;
 };
 
-export default function TaskCard({ mission, missions, compact }: TaskCardProps) {
+export default function TaskCard({ mission, missions, compact, displayDuration }: TaskCardProps) {
   const tp = mission.timeProps as ShortProps;
   const parent =
     mission.type === "shortterm" && tp.parentId
@@ -21,6 +22,7 @@ export default function TaskCard({ mission, missions, compact }: TaskCardProps) 
   const priorityClass = `priority-${mission.priority}`;
   const isSubtask = mission.type === "shortterm" && !!tp.parentId;
   const dueDateStr = mission.type === "shortterm" ? formatShortDate(tp.dueDate) : null;
+  const duration = displayDuration ?? tp.expectedDuration ?? 30;
 
   return (
     <div className={`tt-card ${priorityClass} ${isSubtask ? "subtask" : ""} ${compact ? "compact" : ""} ${mission.completed ? "completed" : ""}`}>
@@ -30,7 +32,7 @@ export default function TaskCard({ mission, missions, compact }: TaskCardProps) 
         {!compact && (
           <span className="tt-card-meta">
             {dueDateStr && <span className="tt-card-due-date">{dueDateStr}</span>}
-            <span className="tt-card-duration" style={{ marginLeft: "auto" }}>{tp.expectedDuration}分钟</span>
+            <span className="tt-card-duration" style={{ marginLeft: "auto" }}>{duration}分钟</span>
           </span>
         )}
       </div>
