@@ -253,6 +253,7 @@
   flex: 1;
   gap: var(--column-gap);
   position: relative;
+  overflow: visible;
 }
 
 .day-header {
@@ -291,6 +292,7 @@
   min-width: var(--column-width);
   display: flex;
   flex-direction: column;
+  overflow: visible;
 }
 
 .day-column.today {
@@ -301,6 +303,7 @@
 .day-timeline {
   position: relative;
   height: calc(24 * var(--hour-height));
+  overflow: visible;
 }
 
 .hour-cell {
