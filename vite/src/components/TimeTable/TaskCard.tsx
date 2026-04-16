@@ -1,4 +1,5 @@
 import { Mission, ShortProps } from "../../model/types";
+import { formatShortDate } from "../../model/utils/date";
 
 interface TaskCardProps {
   mission: Mission;
@@ -6,12 +7,6 @@ interface TaskCardProps {
   compact?: boolean;
   displayDuration?: number;
 }
-
-const formatShortDate = (date: Date | string | null | undefined): string => {
-  if (!date) return "";
-  const d = new Date(date);
-  return `${d.getMonth() + 1}/${d.getDate()}`;
-};
 
 export default function TaskCard({ mission, missions, compact, displayDuration }: TaskCardProps) {
   const tp = mission.timeProps as ShortProps;
