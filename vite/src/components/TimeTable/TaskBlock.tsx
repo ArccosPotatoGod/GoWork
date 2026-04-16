@@ -48,7 +48,7 @@ export default function TaskBlock({ mission, missions, isDragging, onPointerDown
       onMouseLeave={() => setIsHovered(false)}
       title={`${mission.title} (${duration}分钟)`}
     >
-      <TaskCard mission={mission} missions={missions} compact={!isExpanded} />
+      <TaskCard mission={mission} missions={missions} compact={isCompact && !isHovered} />
     </div>
   );
 }
