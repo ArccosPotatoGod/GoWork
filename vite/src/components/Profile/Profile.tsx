@@ -20,12 +20,6 @@ export default function Profile() {
   const { missions } = useMissionList();
   const { categories } = useCategoryList();
 
-  // Get category info by ID
-  const getCategoryById = (id: string | null): Category | null => {
-    if (id === null) return null;
-    return categories.find((c) => c.id === id) || null;
-  };
-
   const stats = useMemo((): ProfileStats => {
     const total = missions.length;
     const completed = missions.filter((m) => m.completed).length;

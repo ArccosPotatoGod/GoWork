@@ -1,8 +1,7 @@
-import { useState } from "react";
-import { Mission, Priority, ShortProps, LongProps } from "../../model/types";
+import { useState, useEffect } from "react";
+import { Mission, Priority, ShortProps, LongProps, Category } from "../../model/types";
 import { X } from "lucide-react";
 import { generateId, formatDateTime, parseDate } from "./utils";
-import { useToast } from "../Toast/Toast";
 import Dropdown from "../utils/Dropdown";
 
 interface AddModalProps {
@@ -10,10 +9,10 @@ interface AddModalProps {
   onClose: () => void;
   onAdd: (mission: Mission) => void;
   defaultCategoryId: string | null;
+  categories: Category[];
 }
 
-export default function AddModal({ isOpen, onClose, onAdd, defaultCategoryId }: AddModalProps) {
-  const { showToast } = useToast();
+export default function AddModal({ isOpen, onClose, onAdd, defaultCategoryId, categories }: AddModalProps) {
   const [form, setForm] = useState({
     title: "",
     categoryId: defaultCategoryId,
@@ -24,6 +23,29 @@ export default function AddModal({ isOpen, onClose, onAdd, defaultCategoryId }: 
     startDate: formatDateTime(new Date()),
     endDate: formatDateTime(new Date()),
   });
+
+  // Sync categoryId when user switches category, and reset form on open
+  useEffect(() => {
+    if (defaultCategoryId !== undefined) {
+      setForm((f) => ({ ...f, categoryId: defaultCategoryId }));
+    }
+  }, [defaultCategoryId]);
+
+  useEffect(() => {
+    if (isOpen) {
+      setForm((f) => ({
+        ...f,
+        title: "",
+        categoryId: defaultCategoryId ?? null,
+        type: "shortterm",
+        priority: 2,
+        dueDate: formatDateTime(new Date()),
+        expectedDuration: 60,
+        startDate: formatDateTime(new Date()),
+        endDate: formatDateTime(new Date()),
+      }));
+    }
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -62,16 +84,6 @@ export default function AddModal({ isOpen, onClose, onAdd, defaultCategoryId }: 
 
     onAdd(newMission);
     onClose();
-    setForm({
-      title: "",
-      categoryId: defaultCategoryId,
-      type: "shortterm",
-      priority: 2,
-      dueDate: formatDateTime(new Date()),
-      expectedDuration: 60,
-      startDate: formatDateTime(new Date()),
-      endDate: formatDateTime(new Date()),
-    });
   };
 
   return (
@@ -115,6 +127,17 @@ export default function AddModal({ isOpen, onClose, onAdd, defaultCategoryId }: 
                 { value: 4, label: "不重要不紧急", bgColor: "var(--color-priority-4-light)", color: "var(--color-priority-4-text)" },
               ]}
               onChange={(val) => setForm({ ...form, priority: val as Priority })}
+            />
+          </div>
+          <div className="form-group">
+            <label>分类</label>
+            <Dropdown
+              value={form.categoryId ?? "__none__"}
+              options={[
+                { value: "__none__", label: "默认" },
+                ...categories.map((cat) => ({ value: cat.id, label: `${cat.emoji} ${cat.name}` })),
+              ]}
+              onChange={(val) => setForm((f) => ({ ...f, categoryId: val === "__none__" ? null : val }))}
             />
           </div>
           {form.type === "shortterm" && (

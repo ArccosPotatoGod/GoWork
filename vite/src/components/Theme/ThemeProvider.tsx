@@ -103,7 +103,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   // 注入主题样式到页面
   const injectTheme = useCallback(async (filename: string) => {
-    const result = await window.electronAPI.loadTheme(filename);
+    const result = await window.electronAPI!.loadTheme(filename);
     if (result.success && result.data) {
       // 移除旧的用户自定义主题
       const oldStyle = document.getElementById("user-theme");

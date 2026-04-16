@@ -1,14 +1,14 @@
 import { Mission, ShortProps, LongProps } from "../../model/types";
-import { ServiceResult, ValidationWarning } from "../result";
+import { ValidationWarning } from "../result";
 
 export interface UpdateMissionInput {
   mission: Mission;
   timeProps: ShortProps | LongProps;
 }
 
-export interface UpdateMissionResult extends ServiceResult {
-  warnings?: ValidationWarning[];
-}
+export type UpdateMissionResult =
+  | { ok: true; data: Mission; warnings?: ValidationWarning[] }
+  | { ok: false; error: string };
 
 /**
  * Validates and updates a shortterm mission.

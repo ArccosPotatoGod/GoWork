@@ -11,6 +11,7 @@ interface CategorySidebarProps {
   onSelectCategory: (id: string | null) => void;
   onAddCategory: (category: Category) => void;
   onUpdateCategory: (category: Category) => void;
+  onDeleteCategory: (id: string) => void;
 }
 
 export default function CategorySidebar({
@@ -20,6 +21,7 @@ export default function CategorySidebar({
   onSelectCategory,
   onAddCategory,
   onUpdateCategory,
+  onDeleteCategory,
 }: CategorySidebarProps) {
   const [editingCategoryId, setEditingCategoryId] = useState<string | null>(null);
   const [editingName, setEditingName] = useState("");
@@ -28,6 +30,8 @@ export default function CategorySidebar({
   const isDragging = useRef(false);
 
   const totalCount = Object.values(missionCountByCategory).reduce((a, b) => a + b, 0);
+
+  const defaultCount = missionCountByCategory["__default__"] ?? 0;
 
   const startEditing = (cat: Category) => {
     setEditingCategoryId(cat.id);
@@ -79,6 +83,13 @@ export default function CategorySidebar({
           <span>全部</span>
           <span className="count">{totalCount}</span>
         </li>
+        <li
+          className={`class-item ${activeCategoryId === "__default__" ? "active" : ""}`}
+          onClick={() => onSelectCategory("__default__")}
+        >
+          <span>默认</span>
+          <span className="count">{defaultCount}</span>
+        </li>
         {categories.map((cat) => (
           <CategoryItem
             key={cat.id}
@@ -95,6 +106,7 @@ export default function CategorySidebar({
             onSave={saveEditing}
             onCancel={cancelEditing}
             onPointerDown={() => { isDragging.current = true; }}
+            onDelete={onDeleteCategory}
           />
         ))}
       </ul>

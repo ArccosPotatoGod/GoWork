@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState } from "react";
 import { useIdeaList, useIdeaDispatch } from "../../model/idea/context";
 import { useMissionDispatch } from "../../model/mission/context";
 import { useCategoryList } from "../../model/category/context";
@@ -23,18 +23,6 @@ export default function Inbox() {
   const { categories } = useCategoryList();
   const [newTitle, setNewTitle] = useState("");
   const [converting, setConverting] = useState<ConvertingIdea | null>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  // Auto-focus input when quick-add IPC is received
-  useEffect(() => {
-    if (!window.electronAPI?.onQuickAddRequest) return;
-    window.electronAPI.onQuickAddRequest(() => {
-      inputRef.current?.focus();
-    });
-    return () => {
-      window.electronAPI?.removeQuickAddListener?.();
-    };
-  }, []);
 
   const handleAddIdea = () => {
     if (!newTitle.trim()) return;
@@ -103,7 +91,6 @@ export default function Inbox() {
       <div className="idea-input-section">
         <div className="idea-input-row">
           <input
-            ref={inputRef}
             value={newTitle}
             onChange={(e) => setNewTitle(e.target.value)}
             placeholder="记录一个想法..."

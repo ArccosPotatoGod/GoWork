@@ -292,7 +292,7 @@ export default function SettingsPage() {
               <Info size={20} />
             </div>
             <div className="item-info">
-              <span className="item-title">ToDoList</span>
+              <span className="item-title">GoWork</span>
               <span className="item-desc">{version}</span>
             </div>
           </div>

@@ -21,6 +21,7 @@ export default function Missions() {
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingMission, setEditingMission] = useState<Mission | null>(null);
   const [deleteConfirm, setDeleteConfirm] = useState<{ id: string; title: string } | null>(null);
+  const [deleteCategoryConfirm, setDeleteCategoryConfirm] = useState<{ id: string; name: string } | null>(null);
 
   const topLevelMissions = missions.filter(
     (m) => !(m.type === "shortterm" && (m.timeProps as ShortProps).parentId)
@@ -29,7 +30,11 @@ export default function Missions() {
   const filtered = useMemo(
     () =>
       topLevelMissions
-        .filter((m) => activeCategoryId === null || m.categoryId === activeCategoryId)
+        .filter((m) => {
+          if (activeCategoryId === null) return true;
+          if (activeCategoryId === "__default__") return m.categoryId === null;
+          return m.categoryId === activeCategoryId;
+        })
         .sort((a, b) => {
           const aHasSubs = missions.some((sub) => sub.type === "shortterm" && (sub.timeProps as ShortProps).parentId === a.id);
           const bHasSubs = missions.some((sub) => sub.type === "shortterm" && (sub.timeProps as ShortProps).parentId === b.id);
@@ -44,21 +49,22 @@ export default function Missions() {
   const missionCountByCategory = useMemo(() => {
     const counts: Record<string, number> = {};
     topLevelMissions.forEach((m) => {
-      if (m.categoryId) {
-        counts[m.categoryId] = (counts[m.categoryId] ?? 0) + 1;
-      }
+      const key = m.categoryId ?? "__default__";
+      counts[key] = (counts[key] ?? 0) + 1;
     });
     return counts;
   }, [topLevelMissions]);
 
   const getCategoryName = (id: string | null): string => {
     if (id === null) return "全部任务";
+    if (id === "__default__") return "默认";
     const cat = categories.find((c) => c.id === id);
     return cat ? cat.name : "全部任务";
   };
 
   const getCategoryTitle = (id: string | null): string => {
     if (id === null) return "全部任务";
+    if (id === "__default__") return "📋 默认";
     const cat = categories.find((c) => c.id === id);
     return cat ? `${cat.emoji} ${cat.name}` : "全部任务";
   };
@@ -72,21 +78,20 @@ export default function Missions() {
     const taskParentId = task.type === "shortterm" ? (task.timeProps as ShortProps).parentId : null;
     if (taskParentId) {
       const wasCompleted = task.completed;
-      dispatch({ type: "TOGGLE_MISSION", payload: id });
-
       const siblings = missions.filter((m) => m.type === "shortterm" && (m.timeProps as ShortProps).parentId === taskParentId);
       const parent = missions.find((m) => m.id === taskParentId);
 
       if (parent) {
         if (wasCompleted) {
+          // Uncompleting subtask → parent must become incomplete
           if (parent.completed) dispatch({ type: "TOGGLE_MISSION", payload: parent.id });
         } else {
-          const allDone = siblings.every((s) => s.id === id || s.completed);
-          if (allDone && !parent.completed) {
-            dispatch({ type: "TOGGLE_MISSION", payload: parent.id });
-          }
+          // Completing subtask → check if ALL siblings (including this one) will be done
+          const willAllBeDone = siblings.every((s) => s.id === id || s.completed);
+          if (willAllBeDone && !parent.completed) dispatch({ type: "TOGGLE_MISSION", payload: parent.id });
         }
       }
+      dispatch({ type: "TOGGLE_MISSION", payload: id });
       return;
     }
 
@@ -115,6 +120,27 @@ export default function Missions() {
     setDeleteConfirm(null);
   };
 
+  const handleDeleteCategory = (id: string) => {
+    const cat = categories.find((c) => c.id === id);
+    if (cat) setDeleteCategoryConfirm({ id, name: cat.name });
+  };
+
+  const confirmDeleteCategory = () => {
+    if (!deleteCategoryConfirm) return;
+    // Move missions in this category to default (null)
+    missions.forEach((m) => {
+      if (m.categoryId === deleteCategoryConfirm.id) {
+        dispatch({ type: "UPDATE", payload: { ...m, categoryId: null } });
+      }
+    });
+    categoryDispatch({ type: "REMOVE", payload: deleteCategoryConfirm.id });
+    // If deleting the currently active category, switch to all
+    if (activeCategoryId === deleteCategoryConfirm.id) {
+      setActiveCategoryId(null);
+    }
+    setDeleteCategoryConfirm(null);
+  };
+
   return (
     <div className="missions-page">
       <CategorySidebar
@@ -124,11 +150,13 @@ export default function Missions() {
         onSelectCategory={setActiveCategoryId}
         onAddCategory={(cat) => categoryDispatch({ type: "ADD", payload: cat })}
         onUpdateCategory={(cat) => categoryDispatch({ type: "UPDATE", payload: cat })}
+        onDeleteCategory={handleDeleteCategory}
       />
 
       <main className="missions-main">
         <TaskHeader
           title={getCategoryTitle(activeCategoryId)}
+          defaultCategoryId={activeCategoryId === "__default__" ? null : activeCategoryId}
           onQuickAdd={handleAdd}
           onOpenAddModal={() => setShowAddModal(true)}
         />
@@ -156,7 +184,8 @@ export default function Missions() {
         isOpen={showAddModal}
         onClose={() => setShowAddModal(false)}
         onAdd={handleAdd}
-        defaultCategoryId={activeCategoryId}
+        defaultCategoryId={activeCategoryId === "__default__" ? null : activeCategoryId}
+        categories={categories}
       />
 
       {editingMission && (
@@ -171,6 +200,17 @@ export default function Missions() {
         cancelText="取消"
         onConfirm={confirmDelete}
         onCancel={() => setDeleteConfirm(null)}
+        danger
+      />
+
+      <ConfirmDialog
+        isOpen={deleteCategoryConfirm !== null}
+        title="删除分类"
+        message={`删除分类「${deleteCategoryConfirm?.name}」后，该分类下的所有任务将变为默认分类。确定删除吗？`}
+        confirmText="删除"
+        cancelText="取消"
+        onConfirm={confirmDeleteCategory}
+        onCancel={() => setDeleteCategoryConfirm(null)}
         danger
       />
     </div>

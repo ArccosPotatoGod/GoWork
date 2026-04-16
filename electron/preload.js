@@ -25,10 +25,4 @@ contextBridge.exposeInMainWorld("electronAPI", {
     // Ideas
     saveIdeas: (ideas) => ipcRenderer.invoke("save-ideas", ideas),
     loadIdeas: () => ipcRenderer.invoke("load-ideas"),
-    // Reminders
-    onReminder: (callback) => ipcRenderer.on("reminder-due", (_e, m) => callback(m)),
-    removeReminderListener: () => ipcRenderer.removeAllListeners("reminder-due"),
-    // Quick-add trigger from floating ball
-    onQuickAddRequest: (callback) => ipcRenderer.on("open-quick-add-idea", () => callback()),
-    removeQuickAddListener: () => ipcRenderer.removeAllListeners("open-quick-add-idea"),
 });

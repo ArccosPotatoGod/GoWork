@@ -1,7 +1,7 @@
 :root {
   --column-width: 100px;
   --column-gap: 10px;
-  --hour-height: 40px;
+  --hour-height: 41px;
   --border-height: 1px;
   --time-axis-width: 40px;
 }
@@ -581,7 +581,6 @@
   left: 4px;
   right: 4px;
   border-radius: 8px;
-  padding: 4px 8px;
   overflow: hidden;
   cursor: pointer;
   transition: transform 0.2s ease;
@@ -593,50 +592,102 @@
   z-index: 2;
 }
 
+.task-block.dragging {
+  opacity: 0.0;
+}
+
+/* Shared Task Card */
+.tt-card {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 6px;
+  height: 100%;
+  box-sizing: border-box;
+  transition: background 0.15s;
+  padding: 4px 6px;
+  width: 100%;
+}
+
+.tt-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  flex: 1;
+}
+
+.tt-card-parent {
+  font-size: 0.65rem;
+  color: rgba(255, 255, 255, 0.8);
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tt-card-title {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tt-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.tt-card-duration {
+  font-size: 0.65rem;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.tt-card-due-date {
+  font-size: 0.65rem;
+  color: rgba(255, 255, 255, 0.85);
+  font-weight: 500;
+}
+
+/* Compact mode - hides meta */
+.tt-card.compact .tt-card-meta {
+  display: none;
+}
+
+.tt-card.compact .tt-card-title {
+  font-size: 0.7rem;
+}
+
+/* Priority-based task card colors */
+.tt-card.priority-1 {
+  background: linear-gradient(135deg, var(--color-priority-1), var(--color-priority-1-text));
+}
+
+.tt-card.priority-2 {
+  background: linear-gradient(135deg, var(--color-priority-2), var(--color-priority-2-text));
+}
+
+.tt-card.priority-3 {
+  background: linear-gradient(135deg, var(--color-priority-3), var(--color-priority-3-text));
+}
+
+.tt-card.priority-4 {
+  background: linear-gradient(135deg, var(--color-priority-4), var(--color-priority-4-text));
+}
+
+/* Subtask task card */
+.tt-card.subtask {
+  border-left: 3px solid rgba(255, 255, 255, 0.5);
+}
+
+/* Task Block */
 .task-block.shortterm {
   background: linear-gradient(135deg, var(--color-accent), var(--color-accent-hover));
   color: var(--color-text-inverse);
-}
-
-/* Priority-based task block colors - higher specificity than .subtask to win */
-.task-block.priority-1 {
-  background: linear-gradient(135deg, var(--color-priority-1), var(--color-priority-1-text));
-  color: var(--color-text-inverse);
-}
-
-.task-block.priority-1.subtask {
-  background: linear-gradient(135deg, var(--color-priority-1), var(--color-priority-1-text));
-  border-left: 3px solid var(--color-priority-1-text);
-}
-
-.task-block.priority-2 {
-  background: linear-gradient(135deg, var(--color-priority-2), var(--color-priority-2-text));
-  color: var(--color-text-inverse);
-}
-
-.task-block.priority-2.subtask {
-  background: linear-gradient(135deg, var(--color-priority-2), var(--color-priority-2-text));
-  border-left: 3px solid var(--color-priority-2-text);
-}
-
-.task-block.priority-3 {
-  background: linear-gradient(135deg, var(--color-priority-3), var(--color-priority-3-text));
-  color: var(--color-text-inverse);
-}
-
-.task-block.priority-3.subtask {
-  background: linear-gradient(135deg, var(--color-priority-3), var(--color-priority-3-text));
-  border-left: 3px solid var(--color-priority-3-text);
-}
-
-.task-block.priority-4 {
-  background: linear-gradient(135deg, var(--color-priority-4), var(--color-priority-4-text));
-  color: var(--color-text-inverse);
-}
-
-.task-block.priority-4.subtask {
-  background: linear-gradient(135deg, var(--color-priority-4), var(--color-priority-4-text));
-  border-left: 3px solid var(--color-priority-4-text);
 }
 
 .task-block.dragging {
@@ -911,13 +962,13 @@
 .draggable-task {
   display: flex;
   align-items: center;
-  gap: var(--column-gap);
-  padding: 10px 12px;
   background-color: var(--color-surface-hover);
   border-radius: 8px;
   margin-bottom: 6px;
   cursor: grab;
   transition: all 0.15s ease;
+  height: 56px;
+  box-sizing: border-box;
 }
 
 .draggable-task:hover {
@@ -932,31 +983,6 @@
   opacity: 0.3;
 }
 
-.drag-handle {
-  color: var(--color-text-muted);
-  flex-shrink: 0;
-}
-
-.draggable-task .task-info {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.draggable-task .task-name {
-  font-size: 0.85rem;
-  color: var(--color-text-primary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.draggable-task .task-duration {
-  font-size: 0.7rem;
-  color: var(--color-text-muted);
-}
-
 /* Subtask styling */
 .draggable-task.subtask {
   background-color: var(--color-primary-light);
@@ -967,18 +993,7 @@
   background-color: var(--color-primary-light);
 }
 
-.draggable-task .task-parent-name {
-  font-size: 0.7rem;
-  color: var(--color-primary);
-  font-weight: 500;
-}
-
-/* Task block subtask */
-.task-block.subtask {
-  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-hover));
-  border-left: 3px solid var(--color-primary-hover);
-}
-
+/* DraggableCardClone uses .task-block-title, .task-block-time, .task-block-parent */
 .task-block-parent {
   display: block;
   font-size: 0.65rem;
@@ -987,35 +1002,6 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-/* Compact task block - hidden parent/duration */
-.task-block.compact {
-  min-height: 18px;
-  height: 18px;
-}
-
-.task-block.compact .task-block-title {
-  font-size: 0.7rem;
-}
-
-/* Hover expansion for compact blocks */
-.task-block.compact:hover {
-  min-height: 50px;
-  height: auto;
-  z-index: 10;
-  transform: scale(1.03);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-}
-
-.task-block.compact:hover .task-block-parent,
-.task-block.compact:hover .task-block-time {
-  display: block;
-}
-
-.task-block.compact .task-block-parent,
-.task-block.compact .task-block-time {
-  display: none;
 }
 
 /* Panel Week View */

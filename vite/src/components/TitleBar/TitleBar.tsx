@@ -29,8 +29,15 @@ export default function TitleBar() {
   const handleClose = async () => {
     if (window.electronAPI?.loadConfig) {
       const result = await window.electronAPI.loadConfig();
-      if (result.success && result.data?.closeBehavior !== "ask") {
-        window.electronAPI?.close();
+      if (result.success) {
+        const behavior = result.data?.closeBehavior;
+        if (behavior === "quit") {
+          window.electronAPI?.quitApp();
+        } else if (behavior === "minimize-to-tray") {
+          window.electronAPI?.close();
+        } else {
+          setShowCloseConfirm(true);
+        }
         return;
       }
     }

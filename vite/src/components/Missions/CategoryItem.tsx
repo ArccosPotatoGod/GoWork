@@ -1,5 +1,4 @@
-import { useRef } from "react";
-import { Check } from "lucide-react";
+import { Check, Trash2 } from "lucide-react";
 import IconPicker from "./IconPicker";
 import { Category } from "../../model/types";
 import "./CategoryItem.css";
@@ -18,6 +17,7 @@ interface CategoryItemProps {
   onSave: () => void;
   onCancel: () => void;
   onPointerDown: () => void;
+  onDelete: (id: string) => void;
 }
 
 export default function CategoryItem({
@@ -34,6 +34,7 @@ export default function CategoryItem({
   onSave,
   onCancel,
   onPointerDown,
+  onDelete,
 }: CategoryItemProps) {
   if (isEditing) {
     return (
@@ -67,6 +68,13 @@ export default function CategoryItem({
     >
       <span>{category.emoji} {category.name}</span>
       <span className="count">{missionCount}</span>
+      <button
+        className="class-delete-btn"
+        onClick={(e) => { e.stopPropagation(); onDelete(category.id); }}
+        title="删除分类"
+      >
+        <Trash2 size={14} />
+      </button>
     </li>
   );
 }

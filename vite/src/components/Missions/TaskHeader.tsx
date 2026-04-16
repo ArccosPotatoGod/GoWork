@@ -5,11 +5,12 @@ import { generateId } from "./utils";
 
 interface TaskHeaderProps {
   title: string;
+  defaultCategoryId: string | null;
   onQuickAdd: (mission: Mission) => void;
   onOpenAddModal: () => void;
 }
 
-export default function TaskHeader({ title, onQuickAdd, onOpenAddModal }: TaskHeaderProps) {
+export default function TaskHeader({ title, defaultCategoryId, onQuickAdd, onOpenAddModal }: TaskHeaderProps) {
   const [quickTitle, setQuickTitle] = useState("");
 
   const handleQuickAdd = () => {
@@ -17,7 +18,7 @@ export default function TaskHeader({ title, onQuickAdd, onOpenAddModal }: TaskHe
     if (!trimmed) return;
     const now = new Date();
     const newMission: Mission = {
-      categoryId: null,
+      categoryId: defaultCategoryId,
       id: generateId(),
       title: trimmed,
       description: null,

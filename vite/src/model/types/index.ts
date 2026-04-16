@@ -130,12 +130,6 @@ export interface ElectronAPI {
   // Ideas
   saveIdeas: (ideas: Idea[]) => Promise<{ success: boolean; error?: string }>;
   loadIdeas: () => Promise<{ success: boolean; data: Idea[]; error?: string }>;
-  // Reminders
-  onReminder: (callback: (mission: Mission) => void) => void;
-  removeReminderListener: () => void;
-  // Quick-add trigger from floating ball
-  onQuickAddRequest: (callback: () => void) => void;
-  removeQuickAddListener: () => void;
 }
 
 export interface AppConfig {

@@ -42,7 +42,7 @@ export default function TaskCard({ mission, onToggle, onDelete, onEdit }: TaskCa
     // If parent is longterm, check if subtask's dueDate exceeds parent's endDate
     if (mission.type === "longterm") {
       const parentEndDate = (mission.timeProps as LongProps).endDate;
-      if (newTask.timeProps.dueDate > parentEndDate) {
+      if ((newTask.timeProps as ShortProps).dueDate > parentEndDate) {
         setPendingSubtask(newTask);
         setShowDateWarning(true);
         return;
@@ -72,7 +72,7 @@ export default function TaskCard({ mission, onToggle, onDelete, onEdit }: TaskCa
       });
     } else {
       // Add to existing longterm's subTasks
-      const tp = mission.timeProps as { subTasks: string[] };
+      const tp = mission.timeProps as LongProps;
       dispatch({
         type: "UPDATE",
         payload: {
@@ -98,7 +98,7 @@ export default function TaskCard({ mission, onToggle, onDelete, onEdit }: TaskCa
           ...mission,
           timeProps: {
             ...parentTp,
-            endDate: pendingSubtask.timeProps.dueDate,
+            endDate: (pendingSubtask.timeProps as ShortProps).dueDate,
           },
         },
       });
@@ -107,7 +107,7 @@ export default function TaskCard({ mission, onToggle, onDelete, onEdit }: TaskCa
       dispatch({ type: "ADD", payload: pendingSubtask });
 
       // Update parent's subTasks
-      const tp = mission.timeProps as { subTasks: string[] };
+      const tp = mission.timeProps as LongProps;
       dispatch({
         type: "UPDATE",
         payload: {

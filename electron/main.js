@@ -7,6 +7,11 @@ let tray = null;
 let reminderInterval = null;
 
 const createWindow = () => {
+    if (win && !win.isDestroyed()) {
+        win.show();
+        win.focus();
+        return;
+    }
     win = new BrowserWindow({
         width: 1280,
         height: 800,
@@ -102,6 +107,7 @@ const createTray = () => {
 
     const contextMenu = Menu.buildFromTemplate([
         { label: "Show", click: () => { if (win) { win.show(); win.focus(); } } },
+        { label: "Hide", click: () => { if (win) win.hide(); } },
         { type: "separator" },
         { label: "Quit", click: () => { app.quit(); } },
     ]);

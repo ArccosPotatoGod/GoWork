@@ -1,5 +1,6 @@
 import { Mission, ShortProps } from "../../model/types";
 import { HOUR_HEIGHT } from "./utils";
+import TaskCard from "./TaskCard";
 
 interface TaskBlockProps {
   mission: Mission;
@@ -26,14 +27,9 @@ export default function TaskBlock({ mission, missions, isDragging, onPointerDown
   const top = (actualStartHour * 60 + actualStartMinute) * PX_PER_MINUTE;
   const height = Math.max(duration * PX_PER_MINUTE, 20);
 
-  const parent = mission.type === "shortterm" && (mission.timeProps as ShortProps).parentId
-    ? missions.find((m) => m.id === (mission.timeProps as ShortProps).parentId)
-    : null;
-  const priorityClass = `priority-${mission.priority}`;
-
   return (
     <div
-      className={`task-block ${priorityClass} ${mission.type === "shortterm" && (mission.timeProps as ShortProps).parentId ? "subtask" : ""} ${isDragging ? "dragging" : ""} ${isCompact ? "compact" : ""}`}
+      className={`task-block ${isDragging ? "dragging" : ""}`}
       style={{ top: `${top}px`, height: `${height}px` }}
       onPointerDown={(e) => {
         const cardEl = e.currentTarget as HTMLDivElement;
@@ -41,11 +37,7 @@ export default function TaskBlock({ mission, missions, isDragging, onPointerDown
       }}
       title={`${mission.title} (${duration}分钟)`}
     >
-      {parent && <span className="task-block-parent">{parent.title}</span>}
-      <span className="task-block-title">{mission.title}</span>
-      <span className="task-block-time">
-        {duration}分钟
-      </span>
+      <TaskCard mission={mission} missions={missions} compact={isCompact} />
     </div>
   );
 }

@@ -1,9 +1,8 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { MissionListProvider } from "./model/mission/context";
 import { CategoryListProvider } from "./model/category/context";
 import { ConfigProvider } from "./model/config/context";
 import { IdeaListProvider } from "./model/idea/context";
-import { ReminderProvider } from "./model/reminder/context";
 import { ThemeProvider } from "./components/Theme/ThemeProvider";
 import { ToastProvider } from "./components/Toast/Toast";
 import Sidebar from "./components/sidebar/Sidebar";
@@ -34,17 +33,6 @@ interface MenuItem {
 export default function App() {
   const [active, setActive] = useState("home");
 
-  // Listen for quick-add trigger from floating ball / system tray
-  useEffect(() => {
-    if (!window.electronAPI?.onQuickAddRequest) return;
-    window.electronAPI.onQuickAddRequest(() => {
-      setActive("inbox");
-    });
-    return () => {
-      window.electronAPI?.removeQuickAddListener?.();
-    };
-  }, []);
-
   const components: MenuItem[] = [
     { id: "home", icon: HomeIcon, label: HomePage },
     { id: "inbox", icon: Lightbulb, label: InboxPage },
@@ -68,12 +56,10 @@ export default function App() {
             <MissionListProvider>
               <ToastProvider>
                 <IdeaListProvider>
-                  <ReminderProvider>
-                    <div className="main-content">
-                      <Sidebar active={active} onChange={setActive} menuItems={components} />
-                      <RenderContent active={active} />
-                    </div>
-                  </ReminderProvider>
+                  <div className="main-content">
+                    <Sidebar active={active} onChange={setActive} menuItems={components} />
+                    <RenderContent active={active} />
+                  </div>
                 </IdeaListProvider>
               </ToastProvider>
             </MissionListProvider>

@@ -36,6 +36,28 @@
   color: var(--color-info-text);
 }
 
+.class-item .class-delete-btn {
+  display: none;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 2px;
+  border-radius: 4px;
+  color: var(--color-text-secondary);
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.class-item:hover .class-delete-btn {
+  display: flex;
+  align-items: center;
+}
+
+.class-item .class-delete-btn:hover {
+  background-color: var(--color-error-light);
+  color: var(--color-error);
+}
+
 /* Category editing */
 .class-item-editing {
   display: flex;
