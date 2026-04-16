@@ -1,7 +1,7 @@
 import { useState, useMemo } from "react";
 import { useMissionList, useMissionDispatch } from "../../model/mission/context";
 import { useCategoryList, useCategoryDispatch } from "../../model/category/context";
-import { Mission, ShortProps } from "../../types";
+import { Mission, ShortProps } from "../../model/types";
 import "./Missions.css";
 import TaskCard from "./TaskCard";
 import AddModal from "./AddModal";

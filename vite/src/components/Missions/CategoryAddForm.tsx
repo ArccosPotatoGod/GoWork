@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Plus } from "lucide-react";
 import IconPicker from "./IconPicker";
-import { Category } from "../../types";
+import { Category } from "../../model/types";
 
 interface CategoryAddFormProps {
   onAdd: (category: Category) => void;

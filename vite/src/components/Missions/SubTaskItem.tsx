@@ -1,4 +1,4 @@
-import { Mission } from "../../types";
+import { Mission } from "../../model/types";
 import { Check, Edit3, Trash2 } from "lucide-react";
 
 interface SubTaskItemProps {

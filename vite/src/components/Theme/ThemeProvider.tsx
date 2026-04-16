@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, createContext, useContext, ReactNode } from "react";
-import { ThemeInfo } from "../../types";
+import { ThemeInfo } from "../../model/types";
 
 interface ThemeContextValue {
   themes: ThemeInfo[];

@@ -1,7 +1,7 @@
 import { useState, useRef } from "react";
 import { useMissionDispatch, useMissionList } from "../../model/mission/context";
 import { useCategoryList } from "../../model/category/context";
-import { Mission, Priority, ShortProps, LongProps } from "../../types";
+import { Mission, Priority, ShortProps, LongProps } from "../../model/types";
 import { X } from "lucide-react";
 import { formatDateTime, parseDate } from "./utils";
 import ConfirmDialog from "../ConfirmDialog";
@@ -23,6 +23,7 @@ export default function TaskDetailPanel({ mission, onClose }: TaskDetailPanelPro
     priority: mission.priority,
     dueDate: mission.type === "shortterm" ? formatDateTime((mission.timeProps as ShortProps).dueDate) : "",
     expectedDuration: mission.type === "shortterm" ? (mission.timeProps as ShortProps).expectedDuration : 60,
+    reminderMinutes: mission.type === "shortterm" ? (mission.timeProps as ShortProps).reminderMinutes ?? 0 : 0,
     startDate: mission.type === "longterm" ? formatDateTime((mission.timeProps as LongProps).startDate) : "",
     endDate: mission.type === "longterm" ? formatDateTime((mission.timeProps as LongProps).endDate) : "",
   });
@@ -89,6 +90,7 @@ export default function TaskDetailPanel({ mission, onClose }: TaskDetailPanelPro
         expectedDuration,
         startTimeSet: expectedStartTime ? true : false,
         expectedStartTime,
+        reminderMinutes: form.reminderMinutes,
       } as ShortProps;
 
       // Duration vs deadline check
@@ -271,6 +273,20 @@ export default function TaskDetailPanel({ mission, onClose }: TaskDetailPanelPro
                   value={form.expectedDuration}
                   onChange={(e) => updateField("expectedDuration", parseInt(e.target.value, 10))}
                   min="1"
+                />
+              </div>
+              <div className="form-group">
+                <label>提醒</label>
+                <Dropdown
+                  value={form.reminderMinutes}
+                  options={[
+                    { value: 0, label: "不提醒" },
+                    { value: 15, label: "15分钟前" },
+                    { value: 30, label: "30分钟前" },
+                    { value: 60, label: "1小时前" },
+                    { value: 1440, label: "1天前" },
+                  ]}
+                  onChange={(val) => updateField("reminderMinutes", val)}
                 />
               </div>
             </>

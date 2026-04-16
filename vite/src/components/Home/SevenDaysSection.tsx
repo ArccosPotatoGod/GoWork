@@ -1,5 +1,5 @@
-import { Mission, ShortProps, LongProps } from "../../types";
-import { formatDate } from "../../utils/date";
+import { Mission, ShortProps, LongProps } from "../../model/types";
+import { formatDate } from "../../model/utils/date";
 
 const formatFullDate = (date: Date | string | null | undefined): string => {
   if (!date) return "";

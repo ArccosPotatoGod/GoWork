@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { Check } from "lucide-react";
 import IconPicker from "./IconPicker";
-import { Category } from "../../types";
+import { Category } from "../../model/types";
 import "./CategoryItem.css";
 
 interface CategoryItemProps {

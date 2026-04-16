@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { Category } from "../../types";
+import { Category } from "../../model/types";
 import CategoryItem from "./CategoryItem";
 import CategoryAddForm from "./CategoryAddForm";
 import "./CategorySidebar.css";

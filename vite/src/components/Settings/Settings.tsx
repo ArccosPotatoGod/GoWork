@@ -1,13 +1,16 @@
 import { useState, useEffect } from "react";
-import { Settings as SettingsIcon, Download, Upload, Trash2, Info, Palette, FilePlus, FileDown } from "lucide-react";
+import { Settings as SettingsIcon, Download, Upload, Trash2, Info, Palette, FilePlus, FileDown, Monitor } from "lucide-react";
 import { useMissionList } from "../../model/mission/context";
 import { useTheme } from "../Theme/ThemeProvider";
+import { useConfig } from "../../model/config/context";
 import ConfirmDialog from "../ConfirmDialog";
+import Dropdown from "../utils/Dropdown";
 import "./Settings.css";
 
 export default function SettingsPage() {
   const { missions, reload } = useMissionList();
   const { themes, currentTheme, switchTheme } = useTheme();
+  const { config, updateConfig } = useConfig();
   const [message, setMessage] = useState("");
   const [showClearConfirm, setShowClearConfirm] = useState(false);
   const [version, setVersion] = useState("0.4.0-alpha");
@@ -171,6 +174,31 @@ export default function SettingsPage() {
       </div>
 
       {message && <div className="toast">{message}</div>}
+
+      <div className="settings-section">
+        <h3>窗口行为</h3>
+        <div className="settings-list">
+          <div className="settings-item">
+            <div className="item-icon" style={{ background: "var(--color-primary-light)", color: "var(--color-primary)" }}>
+              <Monitor size={20} />
+            </div>
+            <div className="item-info">
+              <span className="item-title">关闭窗口时</span>
+              <span className="item-desc">选择关闭按钮的行为</span>
+            </div>
+            <Dropdown
+              value={config.closeBehavior ?? "ask"}
+              options={[
+                { value: "ask", label: "每次询问" },
+                { value: "minimize-to-tray", label: "隐藏到托盘" },
+                { value: "quit", label: "直接退出" },
+              ]}
+              onChange={(val) => updateConfig({ closeBehavior: val as "ask" | "minimize-to-tray" | "quit" })}
+              style={{ minWidth: 120 }}
+            />
+          </div>
+        </div>
+      </div>
 
       <div className="settings-section">
         <h3>数据管理</h3>

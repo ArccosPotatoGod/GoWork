@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Plus } from "lucide-react";
-import { Mission, ShortProps } from "../../types";
+import { Mission, ShortProps } from "../../model/types";
 import { generateId } from "./utils";
 
 interface TaskHeaderProps {

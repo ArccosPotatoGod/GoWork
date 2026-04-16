@@ -1,4 +1,4 @@
-import { Mission, LongProps, ShortProps } from "../../types";
+import { Mission, LongProps, ShortProps } from "../../model/types";
 import { formatDate, getLongtermProgress } from "./utils";
 
 interface LongtermCardProps {

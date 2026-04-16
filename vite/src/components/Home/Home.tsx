@@ -1,8 +1,8 @@
 import { useMemo } from "react";
 import { useMissionList } from "../../model/mission/context";
-import { Mission, ShortProps, LongProps } from "../../types";
+import { Mission, ShortProps, LongProps } from "../../model/types";
 import { CheckCircle, Clock, AlertCircle, Calendar } from "lucide-react";
-import { formatShortDate } from "../../utils/date";
+import { formatShortDate } from "../../model/utils/date";
 import OverdueSection from "./OverdueSection";
 import TodaySection from "./TodaySection";
 import SevenDaysSection from "./SevenDaysSection";

@@ -1,6 +1,6 @@
-import { Mission, LongProps, ShortProps } from "../../types";
+import { Mission, LongProps, ShortProps } from "../../model/types";
 import { useMissionList } from "../../model/mission/context";
-import { getLongtermProgress } from "../../utils/date";
+import { getLongtermProgress } from "../../model/utils/date";
 
 const formatDate = (date: Date | string | null | undefined): string => {
   if (!date) return "";

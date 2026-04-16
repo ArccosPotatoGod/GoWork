@@ -8,7 +8,7 @@ import {
   useState,
   ReactNode,
 } from "react";
-import { Mission, MissionAction, ShortProps, LongProps } from "../../types";
+import { Mission, MissionAction, ShortProps, LongProps } from "../../model/types";
 import { updateMission } from "./service";
 
 export const MissionListContext = createContext<{

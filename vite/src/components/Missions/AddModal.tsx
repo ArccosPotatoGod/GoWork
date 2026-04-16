@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Mission, Priority, ShortProps, LongProps } from "../../types";
+import { Mission, Priority, ShortProps, LongProps } from "../../model/types";
 import { X } from "lucide-react";
 import { generateId, formatDateTime, parseDate } from "./utils";
 import { useToast } from "../Toast/Toast";

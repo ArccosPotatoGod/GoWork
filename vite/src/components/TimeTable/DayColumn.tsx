@@ -1,4 +1,4 @@
-import { Mission } from "../../types";
+import { Mission } from "../../model/types";
 import { HOURS, formatDate, getDateKey, isToday } from "./utils";
 import TaskBlock from "./TaskBlock";
 import NowLine from "./NowLine";

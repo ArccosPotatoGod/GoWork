@@ -1,4 +1,4 @@
-import { Mission, ShortProps } from "../../types";
+import { Mission, ShortProps } from "../../model/types";
 import { HOUR_HEIGHT } from "./utils";
 
 interface TaskBlockProps {

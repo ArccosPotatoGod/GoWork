@@ -1,5 +1,5 @@
-import { Mission, ShortProps } from "../../types";
-import { formatDate } from "../../utils/date";
+import { Mission, ShortProps } from "../../model/types";
+import { formatDate } from "../../model/utils/date";
 
 interface OverdueSectionProps {
   overdue: Mission[];

@@ -1,5 +1,5 @@
-import { Mission, ShortProps } from "../../types";
-import { formatDate, isSameDay, getLongtermProgress } from "../../utils/date";
+import { Mission, ShortProps } from "../../model/types";
+import { formatDate, isSameDay, getLongtermProgress } from "../../model/utils/date";
 export { formatDate, isSameDay, getLongtermProgress };
 
 export const HOURS = Array.from({ length: 24 }, (_, i) => i);

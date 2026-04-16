@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { Mission, ShortProps } from "../../types";
+import { Mission, ShortProps } from "../../model/types";
 import { ChevronDown, ChevronRight } from "lucide-react";
 
 interface FourQuadrantsViewProps {

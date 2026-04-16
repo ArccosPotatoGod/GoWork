@@ -1,4 +1,4 @@
-import { Mission, ShortProps, LongProps } from "../../types";
+import { Mission, ShortProps, LongProps } from "../../model/types";
 import { ServiceResult, ValidationWarning } from "../result";
 
 export interface UpdateMissionInput {

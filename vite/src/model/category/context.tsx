@@ -7,7 +7,7 @@ import {
   useState,
   ReactNode,
 } from "react";
-import { Category, CategoryAction } from "../../types";
+import { Category, CategoryAction } from "../../model/types";
 
 export const CategoryListContext = createContext<{
   categories: Category[];

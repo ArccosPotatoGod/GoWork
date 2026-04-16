@@ -1,4 +1,4 @@
-import { Mission, ShortProps } from "../../types";
+import { Mission, ShortProps } from "../../model/types";
 
 interface DraggableCardCloneProps {
   mission: Mission;

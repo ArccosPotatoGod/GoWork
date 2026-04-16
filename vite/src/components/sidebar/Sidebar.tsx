@@ -16,6 +16,7 @@ interface SidebarProps {
 export default function Sidebar({ active, onChange, menuItems }: SidebarProps) {
   const iconLabels: Record<string, string> = {
     home: "首页",
+    inbox: "收件箱",
     profile: "个人",
     timetable: "时间表",
     missions: "任务",
