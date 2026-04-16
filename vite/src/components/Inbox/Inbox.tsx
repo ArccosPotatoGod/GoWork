@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useIdeaList, useIdeaDispatch } from "../../model/idea/context";
 import { useMissionDispatch } from "../../model/mission/context";
 import { useCategoryList } from "../../model/category/context";
 import { Idea, Mission, ShortProps, Priority } from "../../model/types";
-import { Lightbulb, Trash2, Plus, CheckCircle, X } from "lucide-react";
+import { Lightbulb, Trash2, Plus, CheckCircle, X, Check } from "lucide-react";
 import Dropdown from "../utils/Dropdown";
 import { formatDateTime, parseDate } from "../Missions/utils";
 import "./Inbox.css";
@@ -32,6 +32,7 @@ export default function Inbox() {
       content: "",
       createdDate: new Date(),
       categoryId: null,
+      completed: false,
     };
     ideaDispatch({ type: "ADD", payload: idea });
     setNewTitle("");
@@ -40,6 +41,17 @@ export default function Inbox() {
   const handleDeleteIdea = (id: string) => {
     ideaDispatch({ type: "REMOVE", payload: id });
   };
+
+  const handleToggleIdea = (id: string) => {
+    ideaDispatch({ type: "TOGGLE_IDEA", payload: id });
+  };
+
+  const sortedIdeas = useMemo(() => {
+    return [...ideas].sort((a, b) => {
+      if (a.completed !== b.completed) return a.completed ? 1 : -1;
+      return 0;
+    });
+  }, [ideas]);
 
   const handleStartConvert = (idea: Idea) => {
     setConverting({
@@ -105,15 +117,15 @@ export default function Inbox() {
 
       {/* Ideas list */}
       <div className="ideas-list">
-        {ideas.length === 0 ? (
+        {sortedIdeas.length === 0 ? (
           <div className="ideas-empty">
             <Lightbulb size={40} strokeWidth={1.5} />
             <p>暂无想法</p>
             <span>在上方输入框记录你的想法</span>
           </div>
         ) : (
-          ideas.map((idea) => (
-            <div key={idea.id} className="idea-card">
+          sortedIdeas.map((idea) => (
+            <div key={idea.id} className={`idea-card ${idea.completed ? "completed" : ""}`}>
               {converting?.idea.id === idea.id ? (
                 /* Convert form */
                 <div className="idea-convert-form">
@@ -173,6 +185,13 @@ export default function Inbox() {
               ) : (
                 /* Normal card */
                 <>
+                  <button
+                    className={`idea-checkbox ${idea.completed ? "checked" : ""}`}
+                    onClick={() => handleToggleIdea(idea.id)}
+                    aria-label={idea.completed ? "取消完成" : "标记完成"}
+                  >
+                    {idea.completed && <Check size={14} />}
+                  </button>
                   <div className="idea-info">
                     <div className="idea-title">{idea.title}</div>
                     <div className="idea-meta">

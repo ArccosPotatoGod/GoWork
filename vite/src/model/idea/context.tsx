@@ -35,6 +35,10 @@ export const reduceIdeas = (state: Idea[], action: IdeaAction): Idea[] => {
       return state.map((i) =>
         i.id === action.payload.id ? { ...i, ...action.payload } : i
       );
+    case "TOGGLE_IDEA":
+      return state.map((i) =>
+        i.id === action.payload ? { ...i, completed: !i.completed } : i
+      );
     case "LOAD":
       return action.payload;
     default:

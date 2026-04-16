@@ -39,12 +39,14 @@ export interface Idea {
   content: string;
   createdDate: Date;
   categoryId: string | null;
+  completed: boolean;
 }
 
 export type IdeaAction =
   | { type: "ADD"; payload: Idea }
   | { type: "REMOVE"; payload: string }
   | { type: "UPDATE"; payload: Idea }
+  | { type: "TOGGLE_IDEA"; payload: string }
   | { type: "LOAD"; payload: Idea[] };
 
 // ============================================================

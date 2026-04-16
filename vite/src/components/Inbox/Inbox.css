@@ -128,6 +128,39 @@
   box-shadow: var(--shadow-sm);
 }
 
+.idea-card.completed {
+  opacity: 0.6;
+}
+
+.idea-card.completed .idea-title {
+  text-decoration: line-through;
+  color: var(--color-text-secondary);
+}
+
+.idea-checkbox {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--color-border);
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.2s;
+  color: white;
+}
+
+.idea-checkbox:hover {
+  border-color: var(--color-primary, #667eea);
+}
+
+.idea-checkbox.checked {
+  background: var(--color-success, #28a745);
+  border-color: var(--color-success, #28a745);
+}
+
 .idea-info {
   flex: 1;
   min-width: 0;
