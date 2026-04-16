@@ -212,12 +212,15 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 20px;
+  max-height: 280px;
+  overflow-y: auto;
 }
 
 .seven-days-column {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  min-width: 0;
 }
 
 .seven-days-column h4 {
