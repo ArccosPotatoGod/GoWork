@@ -29,6 +29,7 @@ interface WeekViewProps {
   scrollContainerRef: React.RefObject<HTMLDivElement | null>;
   onTimelineScroll: () => void;
   onPointerDown: (e: React.PointerEvent, mission: Mission, cardEl: HTMLDivElement) => void;
+  isOverUnscheduled: boolean;
 }
 
 export default function WeekView({
@@ -42,6 +43,7 @@ export default function WeekView({
   scrollContainerRef,
   onTimelineScroll,
   onPointerDown,
+  isOverUnscheduled,
 }: WeekViewProps) {
   const { config, updateConfig } = useConfig();
   const { nightStart, nightEnd } = config;
@@ -67,7 +69,7 @@ export default function WeekView({
           nightEnd={nightEnd}
           onChange={(start, end) => updateConfig({ nightStart: start, nightEnd: end })}
         />
-        <div className="unscheduled-list">
+        <div className={`unscheduled-list ${isOverUnscheduled ? "drop-target" : ""}`}>
           <div className="list-header">
             <Clock size={16} />
             <span>待排任务</span>

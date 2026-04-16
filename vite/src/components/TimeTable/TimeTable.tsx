@@ -33,6 +33,7 @@ export default function TimeTable() {
   } | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [pendingDragUpdate, setPendingDragUpdate] = useState<{ mission: Mission; newStartTime: Date } | null>(null);
+  const [isOverUnscheduled, setIsOverUnscheduled] = useState(false);
 
   // 同步滚动 header 和 timeline
   const handleTimelineScroll = () => {
@@ -93,12 +94,18 @@ export default function TimeTable() {
 
       const preview = calcPreview(e.clientX, e.clientY, draggingCard.cardHeight);
       setReschedulePreview(preview);
+
+      // Check if over unscheduled list
+      const target = document.elementFromPoint(e.clientX, e.clientY);
+      const unscheduled = target?.closest(".unscheduled-list");
+      setIsOverUnscheduled(!!unscheduled);
     };
 
     const handlePointerUp = (e: PointerEvent) => {
       if (!draggingCard) return;
 
       const preview = calcPreview(e.clientX, e.clientY, draggingCard.cardHeight);
+
       if (preview) {
         const dropTime = new Date(
           preview.date.getFullYear(),
@@ -138,6 +145,26 @@ export default function TimeTable() {
             },
           },
         });
+      } else {
+        // Dropped on unscheduled list → revert to unscheduled
+        const target = document.elementFromPoint(e.clientX, e.clientY);
+        const unscheduled = target?.closest(".unscheduled-list");
+        if (unscheduled) {
+          const tp = draggingCard.mission.timeProps as ShortProps;
+          if (tp.startTimeSet) {
+            dispatch({
+              type: "UPDATE",
+              payload: {
+                ...draggingCard.mission,
+                timeProps: {
+                  ...tp,
+                  expectedStartTime: undefined,
+                  startTimeSet: false,
+                },
+              },
+            });
+          }
+        }
       }
 
       setDraggingCard(null);
@@ -250,6 +277,7 @@ export default function TimeTable() {
           scrollContainerRef={scrollContainerRef}
           onTimelineScroll={handleTimelineScroll}
           onPointerDown={handlePointerDown}
+          isOverUnscheduled={isOverUnscheduled}
         />
         ) : (
           <FourQuadrantsView missions={missions} />

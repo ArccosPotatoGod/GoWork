@@ -923,6 +923,13 @@
   flex: 1;
   min-height: 0;
   overflow: hidden;
+  transition: box-shadow 0.2s, border-color 0.2s;
+  border: 2px solid transparent;
+}
+
+.unscheduled-list.drop-target {
+  border-color: var(--color-primary, #667eea);
+  box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.2);
 }
 
 .unscheduled-list .list-header {
