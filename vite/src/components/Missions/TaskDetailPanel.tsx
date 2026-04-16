@@ -249,7 +249,7 @@ export default function TaskDetailPanel({ mission, onClose }: TaskDetailPanelPro
             />
           </div>
           <div className="form-group">
-            <label>分类</label>
+            <label>分类 {isSubtask && "(继承自父任务)"}</label>
             <Dropdown
               value={form.categoryId ?? "__none__"}
               options={[
@@ -257,6 +257,7 @@ export default function TaskDetailPanel({ mission, onClose }: TaskDetailPanelPro
                 ...categories.map((cat) => ({ value: cat.id, label: `${cat.emoji} ${cat.name}` })),
               ]}
               onChange={(val) => updateField("categoryId", val === "__none__" ? null : val)}
+              disabled={isSubtask}
             />
           </div>
 
