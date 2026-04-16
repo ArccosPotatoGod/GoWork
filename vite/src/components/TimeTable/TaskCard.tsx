@@ -25,7 +25,7 @@ export default function TaskCard({ mission, missions, compact }: TaskCardProps) 
   return (
     <div className={`tt-card ${priorityClass} ${isSubtask ? "subtask" : ""} ${compact ? "compact" : ""} ${mission.completed ? "completed" : ""}`}>
       <div className="tt-card-body">
-        {parent && <span className="tt-card-parent">{parent.title}</span>}
+        {parent && !compact && <span className="tt-card-parent">{parent.title}</span>}
         <span className="tt-card-title">{mission.title}</span>
         {!compact && (
           <span className="tt-card-meta">
