@@ -51,7 +51,7 @@ export default function TitleBar() {
     <>
       <div className="titlebar">
         <div className="titlebar-drag">
-          <span className="titlebar-title">Todo</span>
+          <span className="titlebar-title">GoWork</span>
         </div>
         <div className="titlebar-controls">
           <button className="titlebar-btn minimize" onClick={handleMinimize} title="最小化" aria-label="最小化">

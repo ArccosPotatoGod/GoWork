@@ -11,9 +11,9 @@
     "tailwindcss": "^4.2.2",
     "vite": "^8.0.3"
   },
-  "name": "todolist",
+  "name": "gowork",
   "version": "0.5.0-alpha",
-  "description": "A to-do list app",
+  "description": "A personal task and time management application",
   "main": "electron/main.js",
   "scripts": {
     "start": "concurrently \"npm run dev\" \"wait-on http://localhost:5173 && npm run electron\"",
@@ -25,8 +25,8 @@
     "pack:linux": "npm run build && electron-builder --linux"
   },
   "build": {
-    "appId": "com.todolist.app",
-    "productName": "TodoList",
+    "appId": "com.gowork.app",
+    "productName": "GoWork",
     "directories": {
       "output": "release"
     },

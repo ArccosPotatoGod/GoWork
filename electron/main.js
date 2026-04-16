@@ -106,7 +106,7 @@ const createTray = () => {
         { label: "Quit", click: () => { app.quit(); } },
     ]);
 
-    tray.setToolTip("TodoList");
+    tray.setToolTip("GoWork");
     tray.setContextMenu(contextMenu);
 
     tray.on("double-click", () => {

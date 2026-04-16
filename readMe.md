@@ -1,1 +1,0 @@
-To do list 是一个用来管理日程和待办事项的应用，使用electron+vite+react 构建。
