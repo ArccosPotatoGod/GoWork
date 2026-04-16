@@ -49,7 +49,10 @@ export default function Inbox() {
   const sortedIdeas = useMemo(() => {
     return [...ideas].sort((a, b) => {
       if (a.completed !== b.completed) return a.completed ? 1 : -1;
-      return 0;
+      // 未完成的按创建时间倒序（最新的在前），完成的按创建时间正序（最早的在最前）
+      const dateA = new Date(a.createdDate).getTime();
+      const dateB = new Date(b.createdDate).getTime();
+      return a.completed ? dateA - dateB : dateB - dateA;
     });
   }, [ideas]);
 
