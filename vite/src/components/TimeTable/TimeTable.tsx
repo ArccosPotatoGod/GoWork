@@ -2,7 +2,7 @@ import { useState, useMemo, useEffect, useRef } from "react";
 import { useMissionList, useMissionDispatch } from "../../model/mission/context";
 import { Mission, ShortProps } from "../../model/types";
 import "./TimeTable.css";
-import { getWeekDates, getWeekLabel, snapToHalfHour, HOUR_HEIGHT } from "./utils";
+import { getWeekDates, getWeekLabel, snapToHalfHour, getHourHeight } from "./utils";
 import WeekView from "./WeekView";
 import NavigationBar, { ViewMode } from "./NavigationBar";
 import DraggableCardClone from "./DraggableCardClone";
@@ -49,7 +49,7 @@ export default function TimeTable() {
     const timeline = target?.closest(".day-timeline") as HTMLElement | null;
     if (!timeline) return null;
 
-    const PX_PER_MINUTE = HOUR_HEIGHT / 60;
+    const PX_PER_MINUTE = getHourHeight() / 60;
 
     const rect = timeline.getBoundingClientRect();
     const scrollTop = timeline.scrollTop;

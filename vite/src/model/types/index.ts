@@ -139,6 +139,8 @@ export interface AppConfig {
   nightEnd?: number;
   // 关闭窗口时的行为： "ask" | "minimize-to-tray" | "quit"
   closeBehavior?: "ask" | "minimize-to-tray" | "quit";
+  // 时间表每小时的高度（像素）
+  hourHeight?: number;
 }
 
 export interface ThemeInfo {

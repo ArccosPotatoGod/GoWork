@@ -1,6 +1,6 @@
 import { useState, useRef } from "react";
 import { Mission, ShortProps } from "../../model/types";
-import { HOUR_HEIGHT } from "./utils";
+import { getHourHeight } from "./utils";
 import TaskCard from "./TaskCard";
 
 interface TaskBlockProps {
@@ -14,7 +14,6 @@ interface TaskBlockProps {
 }
 
 const MIN_FULL_HEIGHT = 35;
-const PX_PER_MINUTE = HOUR_HEIGHT / 60;
 const EXPAND_HEIGHT = 60;
 
 export default function TaskBlock({ mission, missions, isDragging, onPointerDown, startHour, startMinute, duration: customDuration }: TaskBlockProps) {
@@ -25,11 +24,13 @@ export default function TaskBlock({ mission, missions, isDragging, onPointerDown
   const actualStartHour = startHour ?? (tp.expectedStartTime ? new Date(tp.expectedStartTime).getHours() : 0);
   const actualStartMinute = startMinute ?? (tp.expectedStartTime ? new Date(tp.expectedStartTime).getMinutes() : 0);
 
-  const pixelHeight = Math.max(duration * PX_PER_MINUTE, 20);
+  const hourHeight = getHourHeight();
+  const pxPerMinute = hourHeight / 60;
+  const pixelHeight = Math.max(duration * pxPerMinute, 20);
   const isCompact = pixelHeight < MIN_FULL_HEIGHT;
 
-  const top = (actualStartHour * 60 + actualStartMinute) * PX_PER_MINUTE;
-  const height = Math.max(duration * PX_PER_MINUTE, 20);
+  const top = (actualStartHour * 60 + actualStartMinute) * pxPerMinute;
+  const height = Math.max(duration * pxPerMinute, 20);
 
   // When compact and hovered, expand to show full content
   const isExpanded = isCompact && isHovered;

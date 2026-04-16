@@ -11,12 +11,14 @@ export interface AppConfig {
   nightStart: number;
   nightEnd: number;
   closeBehavior?: "ask" | "minimize-to-tray" | "quit";
+  hourHeight?: number;
 }
 
 const defaultConfig: AppConfig = {
   nightStart: 22,
   nightEnd: 6,
   closeBehavior: "ask",
+  hourHeight: 41,
 };
 
 interface ConfigContextValue {
@@ -36,6 +38,7 @@ export function ConfigProvider({ children }: { children: ReactNode }) {
       if (window.electronAPI) {
         const result = await window.electronAPI.loadConfig();
         if (result.success && result.data) {
+          const loadedHourHeight = typeof result.data.hourHeight === "number" ? result.data.hourHeight : defaultConfig.hourHeight;
           setConfig({
             nightStart:
               typeof result.data.nightStart === "number"
@@ -46,7 +49,9 @@ export function ConfigProvider({ children }: { children: ReactNode }) {
                 ? result.data.nightEnd
                 : defaultConfig.nightEnd,
             closeBehavior: result.data.closeBehavior ?? defaultConfig.closeBehavior,
+            hourHeight: loadedHourHeight,
           });
+          document.documentElement.style.setProperty("--hour-height", `${loadedHourHeight}px`);
         }
       }
       setLoading(false);
@@ -59,6 +64,10 @@ export function ConfigProvider({ children }: { children: ReactNode }) {
       const newConfig = { ...prev, ...updates };
       if (window.electronAPI) {
         window.electronAPI.saveConfig(newConfig);
+      }
+      // Update CSS variable for hourHeight
+      if (updates.hourHeight !== undefined) {
+        document.documentElement.style.setProperty("--hour-height", `${updates.hourHeight}px`);
       }
       return newConfig;
     });

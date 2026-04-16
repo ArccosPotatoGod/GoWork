@@ -1,4 +1,4 @@
-import { HOURS, HOUR_HEIGHT } from "./utils";
+import { HOURS, getHourHeight } from "./utils";
 
 export default function TimeAxis() {
   return (
@@ -7,7 +7,7 @@ export default function TimeAxis() {
         <div
           key={hour}
           className="time-label"
-          style={{ top: `${hour * HOUR_HEIGHT - 10}px` }}
+          style={{ top: `${hour * getHourHeight() - 10}px` }}
         >
           {hour === 0 ? "" : `${hour}:00`}
         </div>

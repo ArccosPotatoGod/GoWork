@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Settings as SettingsIcon, Download, Upload, Trash2, Info, Palette, FilePlus, FileDown, Monitor } from "lucide-react";
+import { Settings as SettingsIcon, Download, Upload, Trash2, Info, Palette, FilePlus, FileDown, Monitor, Clock } from "lucide-react";
 import { useMissionList } from "../../model/mission/context";
 import { useTheme } from "../Theme/ThemeProvider";
 import { useConfig } from "../../model/config/context";
@@ -176,7 +176,7 @@ export default function SettingsPage() {
       {message && <div className="toast">{message}</div>}
 
       <div className="settings-section">
-        <h3>窗口行为</h3>
+        <h3>配置</h3>
         <div className="settings-list">
           <div className="settings-item">
             <div className="item-icon" style={{ background: "var(--color-primary-light)", color: "var(--color-primary)" }}>
@@ -195,6 +195,27 @@ export default function SettingsPage() {
               ]}
               onChange={(val) => updateConfig({ closeBehavior: val as "ask" | "minimize-to-tray" | "quit" })}
               style={{ minWidth: 120 }}
+            />
+          </div>
+
+          <div className="settings-item">
+            <div className="item-icon" style={{ background: "var(--color-accent-light)", color: "var(--color-accent)" }}>
+              <Clock size={20} />
+            </div>
+            <div className="item-info">
+              <span className="item-title">小时高度</span>
+              <span className="item-desc">时间表每小时的行高（像素）</span>
+            </div>
+            <Dropdown
+              value={config.hourHeight ?? 41}
+              options={[
+                { value: 35, label: "35px（紧凑）" },
+                { value: 41, label: "41px（标准）" },
+                { value: 50, label: "50px（宽松）" },
+                { value: 60, label: "60px（宽敞）" },
+              ]}
+              onChange={(val) => updateConfig({ hourHeight: val as number })}
+              style={{ minWidth: 140 }}
             />
           </div>
         </div>

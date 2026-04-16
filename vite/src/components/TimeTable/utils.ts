@@ -3,9 +3,16 @@ import { formatDate, isSameDay, getLongtermProgress } from "../../model/utils/da
 export { formatDate, isSameDay, getLongtermProgress };
 
 export const HOURS = Array.from({ length: 24 }, (_, i) => i);
-// Must match --hour-height + 1 in CSS, as
-// the hour cell has a 1px border-bottom
-export const HOUR_HEIGHT = 41;
+// Uses CSS variable --hour-height (default 41), fallback to config or 41
+export const getHourHeight = (): number => {
+  const style = getComputedStyle(document.documentElement);
+  const cssVal = style.getPropertyValue("--hour-height").trim();
+  if (cssVal) {
+    const parsed = parseInt(cssVal.replace("px", ""), 10);
+    if (!isNaN(parsed) && parsed > 0) return parsed;
+  }
+  return 41;
+};
 
 export const getWeekDates = (startDate: Date): Date[] => {
   const dates: Date[] = [];
