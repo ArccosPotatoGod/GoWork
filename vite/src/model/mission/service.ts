@@ -1,15 +1,6 @@
 import { Mission, ShortProps, LongProps } from "../../model/types";
 import { ValidationWarning } from "../result";
 
-export interface UpdateMissionInput {
-  mission: Mission;
-  timeProps: ShortProps | LongProps;
-}
-
-export type UpdateMissionResult =
-  | { ok: true; data: Mission; warnings?: ValidationWarning[] }
-  | { ok: false; error: string };
-
 /**
  * Validates and updates a shortterm mission.
  * Checks:
@@ -19,7 +10,7 @@ export type UpdateMissionResult =
 export function updateMission(
   missions: Mission[],
   updated: Mission
-): UpdateMissionResult {
+): { ok: true; data: Mission; warnings?: ValidationWarning[] } | { ok: false; error: string } {
   const warnings: ValidationWarning[] = [];
 
   if (updated.type === "shortterm") {
