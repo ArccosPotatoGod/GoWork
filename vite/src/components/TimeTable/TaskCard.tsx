@@ -23,7 +23,7 @@ export default function TaskCard({ mission, missions, compact }: TaskCardProps) 
   const dueDateStr = mission.type === "shortterm" ? formatShortDate(tp.dueDate) : null;
 
   return (
-    <div className={`tt-card ${priorityClass} ${isSubtask ? "subtask" : ""} ${compact ? "compact" : ""}`}>
+    <div className={`tt-card ${priorityClass} ${isSubtask ? "subtask" : ""} ${compact ? "compact" : ""} ${mission.completed ? "completed" : ""}`}>
       <div className="tt-card-body">
         {parent && <span className="tt-card-parent">{parent.title}</span>}
         <span className="tt-card-title">{mission.title}</span>

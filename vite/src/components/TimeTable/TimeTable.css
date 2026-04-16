@@ -684,6 +684,22 @@
   border-left: 3px solid rgba(255, 255, 255, 0.5);
 }
 
+/* Completed task card */
+.tt-card.completed {
+  background: var(--color-completed-card-bg);
+  opacity: 0.75;
+}
+
+.tt-card.completed .tt-card-title,
+.tt-card.completed .tt-card-duration,
+.tt-card.completed .tt-card-due-date {
+  color: var(--color-completed-card-text);
+}
+
+.tt-card.completed .tt-card-parent {
+  color: rgba(156, 163, 175, 0.8);
+}
+
 /* Task Block */
 .task-block.shortterm {
   background: linear-gradient(135deg, var(--color-accent), var(--color-accent-hover));

@@ -63,6 +63,10 @@ const DEFAULT_CSS_VARIABLES = `
   /* Complete */
   --color-complete-bg: #d1fae5;
   --color-complete-text: #065f46;
+  /* Completed task card */
+  --color-completed-card-bg: #e5e7eb;
+  --color-completed-card-text: #9ca3af;
+  --color-completed-card-border: #d1d5db;
   /* Titlebar */
   --color-titlebar-bg: #ffffff;
   --color-titlebar-border: #e5e7eb;

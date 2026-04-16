@@ -199,7 +199,6 @@ export default function TimeTable() {
       missions.filter(
         (m) =>
           m.type === "shortterm" &&
-          !m.completed &&
           (m.timeProps as ShortProps).startTimeSet
       ),
     [missions]
@@ -220,7 +219,6 @@ export default function TimeTable() {
       missions.filter(
         (m) =>
           m.type === "shortterm" &&
-          !m.completed &&
           !(m.timeProps as ShortProps).startTimeSet
       ),
     [missions]
