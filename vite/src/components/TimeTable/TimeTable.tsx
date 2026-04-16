@@ -215,12 +215,19 @@ export default function TimeTable() {
   );
 
   const unscheduledTasks = useMemo(
-    () =>
-      missions.filter(
+    () => {
+      const tasks = missions.filter(
         (m) =>
           m.type === "shortterm" &&
           !(m.timeProps as ShortProps).startTimeSet
-      ),
+      );
+      return [...tasks].sort((a, b) => {
+        if (a.completed !== b.completed) return a.completed ? 1 : -1;
+        const aDue = (a.timeProps as ShortProps).dueDate;
+        const bDue = (b.timeProps as ShortProps).dueDate;
+        return new Date(aDue).getTime() - new Date(bDue).getTime();
+      });
+    },
     [missions]
   );
 
