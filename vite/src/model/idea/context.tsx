@@ -28,7 +28,7 @@ export const IdeaDispatchContext = createContext<{
 export const reduceIdeas = (state: Idea[], action: IdeaAction): Idea[] => {
   switch (action.type) {
     case "ADD":
-      return [action.payload, ...state];
+      return [...state, action.payload];
     case "REMOVE":
       return state.filter((i) => i.id !== action.payload);
     case "UPDATE":
