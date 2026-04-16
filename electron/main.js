@@ -1,8 +1,10 @@
-const { app, BrowserWindow, ipcMain } = require("electron");
+const { app, BrowserWindow, ipcMain, Tray, Menu, Notification, nativeImage } = require("electron");
 const path = require("path");
 const fs = require("fs");
 
 let win = null;
+let tray = null;
+let reminderInterval = null;
 
 const createWindow = () => {
     win = new BrowserWindow({
@@ -78,9 +80,99 @@ const ensureUserThemes = () => {
     });
 };
 
+const getIdeasFilePath = () => {
+    return path.join(app.getPath("userData"), "ideas.json");
+};
+
+const createTray = () => {
+    // Try to load icon file first; otherwise create a 16x16 programmatic icon
+    const iconPath = path.join(__dirname, "icon.png");
+    let trayIcon;
+    if (fs.existsSync(iconPath)) {
+        trayIcon = nativeImage.createFromPath(iconPath);
+    } else {
+        // Create a simple 16x16 purple gradient icon as data URL
+        // This works cross-platform without needing an external file
+        trayIcon = nativeImage.createFromDataURL(
+            "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAABHNCSVQICAgIfAhkiAAAAAlwSFlzAAAAdgAAAHYBTnsmCAAAABl0RVh0U29mdHdhcmUAd3d3Lmlua3NjYXBlLm9yZ5vuPBoAAADXSURBVDiNpZMxDsIwDEV/ki7oHOCEDTgAN2BiduAy3IITMGAEGjSCE0hDxzCQxhEKG8dVpBIxIn7Jln/5f7xEVQNYA7PWr1NVPQdWRB4+gfe6oZ8dXwIrAETeiFwD76o6Az5FxPXl8l0C7wO4EJHfqvodWBARAdD0F4HvuwDuiMh7M+ZGVX+o6jsAFnEJjETkXkQ+A9fA0K8BEXlV1VcAFhFxCdwAhUeYiMjS9kVE2kRkwC3wCJQWcQ5Mi8hT1Y9EpA0cikjpO/gC/o5a/AFvG0z8T3pCmgAAAABJRU5ErkJggg=="
+        );
+    }
+
+    tray = new Tray(trayIcon);
+
+    const contextMenu = Menu.buildFromTemplate([
+        { label: "Show", click: () => { if (win) { win.show(); win.focus(); } } },
+        { type: "separator" },
+        { label: "Quit", click: () => { app.quit(); } },
+    ]);
+
+    tray.setToolTip("TodoList");
+    tray.setContextMenu(contextMenu);
+
+    tray.on("double-click", () => {
+        if (win) { win.show(); win.focus(); }
+    });
+
+    tray.on("click", () => {
+        if (win) { win.show(); win.focus(); }
+    });
+};
+
+const checkReminders = () => {
+    try {
+        const filePath = getMissionsFilePath();
+        if (!fs.existsSync(filePath)) return;
+
+        const data = fs.readFileSync(filePath, "utf-8");
+        const missions = JSON.parse(data);
+        const now = new Date();
+
+        let changed = false;
+
+        for (const mission of missions) {
+            if (mission.type !== "shortterm") continue;
+            if (mission.completed) continue;
+
+            const tp = mission.timeProps;
+            if (!tp.reminderMinutes) continue;
+
+            const dueDate = new Date(tp.dueDate);
+            const reminderTime = new Date(dueDate.getTime() - tp.reminderMinutes * 60 * 1000);
+
+            // Check if reminder time has passed but due date hasn't
+            if (now >= reminderTime && now < dueDate) {
+                const lastNotified = mission.lastNotifiedAt ? new Date(mission.lastNotifiedAt) : null;
+
+                if (!lastNotified || (now - lastNotified) > 60000) {
+                    if (Notification.isSupported()) {
+                        const notification = new Notification({
+                            title: mission.title,
+                            body: `Due at ${dueDate.toLocaleTimeString()}`,
+                        });
+                        notification.show();
+                    }
+
+                    mission.lastNotifiedAt = now.toISOString();
+                    changed = true;
+                }
+            }
+        }
+
+        if (changed) {
+            fs.writeFileSync(filePath, JSON.stringify(missions, null, 2), "utf-8");
+        }
+    } catch (error) {
+        console.error("Error checking reminders:", error);
+    }
+};
+
 app.whenReady().then(() => {
     createWindow();
+    createTray();
     ensureUserThemes();
+
+    // Start reminder polling every minute
+    reminderInterval = setInterval(checkReminders, 60000);
 
     // 保存任务列表到用户数据目录
     ipcMain.handle("save-missions", async (event, missions) => {
@@ -111,7 +203,9 @@ app.whenReady().then(() => {
 
     // 窗口控制
     ipcMain.on("window-minimize", () => {
-        if (win) win.minimize();
+        if (win) {
+            win.hide();
+        }
     });
 
     ipcMain.on("window-maximize", () => {
@@ -125,7 +219,13 @@ app.whenReady().then(() => {
     });
 
     ipcMain.on("window-close", () => {
-        if (win) win.close();
+        if (win) win.hide();
+    });
+
+    ipcMain.on("quit-app", () => {
+        if (tray) { tray.destroy(); tray = null; }
+        if (win) { win.destroy(); win = null; }
+        app.quit();
     });
 
     ipcMain.handle("window-is-maximized", () => {
@@ -262,6 +362,34 @@ app.whenReady().then(() => {
             return { success: false, error: error.message, data: null };
         }
     });
+
+    // 保存想法列表
+    ipcMain.handle("save-ideas", async (event, ideas) => {
+        try {
+            const filePath = getIdeasFilePath();
+            fs.writeFileSync(filePath, JSON.stringify(ideas, null, 2), "utf-8");
+            return { success: true };
+        } catch (error) {
+            console.error("Failed to save ideas:", error);
+            return { success: false, error: error.message };
+        }
+    });
+
+    // 加载想法列表
+    ipcMain.handle("load-ideas", async () => {
+        try {
+            const filePath = getIdeasFilePath();
+            if (fs.existsSync(filePath)) {
+                const data = fs.readFileSync(filePath, "utf-8");
+                return { success: true, data: JSON.parse(data) };
+            }
+            return { success: true, data: [] };
+        } catch (error) {
+            console.error("Failed to load ideas:", error);
+            return { success: false, error: error.message, data: [] };
+        }
+    });
+
 });
 
 app.on("window-all-closed", () => {
@@ -274,4 +402,9 @@ app.on("activate", () => {
     if (BrowserWindow.getAllWindows().length === 0) {
         createWindow();
     }
+});
+
+app.on("will-quit", () => {
+    if (reminderInterval) clearInterval(reminderInterval);
+    if (tray) { tray.destroy(); tray = null; }
 });

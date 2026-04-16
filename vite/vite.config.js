@@ -7,7 +7,10 @@ export default defineConfig({
     root: "./vite",
     base: "./",
     build: {
-        outDir: "../dist"
+        outDir: "../dist",
+        rollupOptions: {
+            input: "./vite/index.html",
+        },
     },
     server: {
         port: 5173

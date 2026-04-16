@@ -10,11 +10,13 @@ import {
 export interface AppConfig {
   nightStart: number;
   nightEnd: number;
+  closeBehavior?: "ask" | "minimize-to-tray" | "quit";
 }
 
 const defaultConfig: AppConfig = {
   nightStart: 22,
   nightEnd: 6,
+  closeBehavior: "ask",
 };
 
 interface ConfigContextValue {
@@ -43,6 +45,7 @@ export function ConfigProvider({ children }: { children: ReactNode }) {
               typeof result.data.nightEnd === "number"
                 ? result.data.nightEnd
                 : defaultConfig.nightEnd,
+            closeBehavior: result.data.closeBehavior ?? defaultConfig.closeBehavior,
           });
         }
       }

@@ -29,6 +29,25 @@ export interface Category {
 export const DEFAULT_CATEGORY_ID = null;
 
 // ============================================================
+// Idea (收集的想法)
+// ============================================================
+// 快速捕获的想法/灵感，之后可以转化为短期任务
+// ============================================================
+export interface Idea {
+  id: string;
+  title: string;
+  content: string;
+  createdDate: Date;
+  categoryId: string | null;
+}
+
+export type IdeaAction =
+  | { type: "ADD"; payload: Idea }
+  | { type: "REMOVE"; payload: string }
+  | { type: "UPDATE"; payload: Idea }
+  | { type: "LOAD"; payload: Idea[] };
+
+// ============================================================
 // 任务时间属性说明
 // ============================================================
 // 注意：所有 Date 类型的时间属性精确到分钟（不是天）
@@ -43,6 +62,7 @@ export interface ShortProps {
   expectedStartTime?: Date;
   expectedDuration: number;
   startTimeSet?: boolean;
+  reminderMinutes?: number; // 截止前多少分钟提醒（如 15、30、60、1440）
 }
 
 // LongProps: 长期任务属性，subTasks 存储子任务ID列表
@@ -92,6 +112,7 @@ export interface ElectronAPI {
   minimize: () => void;
   maximize: () => void;
   close: () => void;
+  quitApp: () => void;
   isMaximized: () => Promise<boolean>;
   // 主题
   getThemes: () => Promise<{ success: boolean; data: ThemeInfo[]; error?: string }>;
@@ -106,11 +127,22 @@ export interface ElectronAPI {
   // 应用配置
   saveConfig: (config: AppConfig) => Promise<{ success: boolean; error?: string }>;
   loadConfig: () => Promise<{ success: boolean; data: AppConfig | null; error?: string }>;
+  // Ideas
+  saveIdeas: (ideas: Idea[]) => Promise<{ success: boolean; error?: string }>;
+  loadIdeas: () => Promise<{ success: boolean; data: Idea[]; error?: string }>;
+  // Reminders
+  onReminder: (callback: (mission: Mission) => void) => void;
+  removeReminderListener: () => void;
+  // Quick-add trigger from floating ball
+  onQuickAddRequest: (callback: () => void) => void;
+  removeQuickAddListener: () => void;
 }
 
 export interface AppConfig {
   nightStart?: number;
   nightEnd?: number;
+  // 关闭窗口时的行为： "ask" | "minimize-to-tray" | "quit"
+  closeBehavior?: "ask" | "minimize-to-tray" | "quit";
 }
 
 export interface ThemeInfo {

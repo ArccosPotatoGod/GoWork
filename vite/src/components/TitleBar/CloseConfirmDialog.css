@@ -1,0 +1,119 @@
+.close-dialog-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.4);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+.close-dialog {
+  background: var(--color-surface, #ffffff);
+  border-radius: 14px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+  min-width: 320px;
+  max-width: 90vw;
+  overflow: hidden;
+  border: 1px solid var(--color-border, #e0e0e0);
+}
+
+.close-dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--color-border, #e0e0e0);
+  background: var(--color-surface, #ffffff);
+}
+
+.close-dialog-header span {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-text-primary, #1a1a1a);
+}
+
+.close-dialog-x {
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: transparent;
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-secondary, #888888);
+  transition: background 0.15s;
+}
+
+.close-dialog-x:hover {
+  background: var(--color-bg, #f5f5f5);
+  color: var(--color-text-primary, #1a1a1a);
+}
+
+.close-dialog-body {
+  padding: 20px 18px;
+}
+
+.close-dialog-body p {
+  margin: 0 0 16px;
+  font-size: 0.95rem;
+  color: var(--color-text-primary, #1a1a1a);
+}
+
+.close-dialog-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.close-dialog-actions .action-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--color-border, #e0e0e0);
+  background: var(--color-surface, #ffffff);
+  color: var(--color-text-primary, #1a1a1a);
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.15s;
+  width: 100%;
+  text-align: left;
+}
+
+.close-dialog-actions .action-btn:hover {
+  background: var(--color-bg, #f5f5f5);
+  border-color: var(--color-primary, #667eea);
+  color: var(--color-primary, #667eea);
+}
+
+.close-dialog-actions .action-btn.quit:hover {
+  border-color: #dc3545;
+  color: #dc3545;
+  background: #fff5f5;
+}
+
+.dont-show-again {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--color-text-secondary, #888888);
+  cursor: pointer;
+  user-select: none;
+}
+
+.dont-show-again input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  accent-color: var(--color-primary, #667eea);
+}
